@@ -388,6 +388,9 @@
   .step-row.done {
     opacity: .55;
   }
+  .step-row.bypass {
+    box-shadow: inset 0 0 0 1.5px var(--key);
+  }
   .step-top {
     display: flex;
     align-items: center;
@@ -1825,18 +1828,22 @@ const BEANS = {
     baseGrind: '2시 반~3시 방향 (MEDIUM +11클릭)',
     largeGrind: 'COARSE 쪽으로 1~2클릭 더 풀기 (원두량 많아 막힘 방지)',
     tip: '미분이 많은 고지대 원두라 본추출 중 드리퍼를 돌리지 말고 가운데 500원 동전 크기로만 잔잔하게 부어.',
-    cutOffset: 0
+    cutOffset: 0,
+    defaultRatio: 15
   },
   kirkland: {
     id: 'kirkland',
     label: '커클랜드 디카페인',
     title: '커클랜드 시그니처 디카페인 블렌드',
     meta: '스위스 워터 · 미디엄~다크',
-    temp: '88',
-    baseGrind: '2시 반~3시 시작 (물 빠지면 MEDIUM 쪽 1~2칸)',
-    largeGrind: '2시 반~3시 방향 그대로 (350ml↑에서는 너무 곱지 않게)',
-    tip: '미디엄~다크 디카페인이라 온도를 낮추고 목표 시간 안에 끊어야 떫고 탄 맛이 안 올라와. 1:15가 진하면 1:16(연하게) 또는 추출 후 뜨거운 물 20~30ml 가수가 깔끔해.',
-    cutOffset: -15
+    temp: '84',
+    baseGrind: '3시 반~4시 방향 (MEDIUM +14클릭 · COARSE 쪽 3칸 더)',
+    largeGrind: '3시 반~4시 방향 유지 (물 빠짐 보며 조절)',
+    tip: '미디엄~다크 디카페인이라 물 온도를 84°C(83~85°C)로 낮추고 3시 반~4시로 굵게 갈아. 180ml 기준 끝물(2분대 후반 이후)까지 다 받지 말고 150~160ml에서 일찍 끊은 뒤 뜨거운 물 +20~30ml 가수 추천! 아래 계산기는 드립 물과 가수 물을 자동으로 나눠서 계산해.',
+    cutOffset: -15,
+    defaultRatio: 18,
+    dialHot: 14,
+    bypass: true
   },
   momos: {
     id: 'momos',
@@ -1847,7 +1854,8 @@ const BEANS = {
     baseGrind: '2시 반~3시 시작 (더 묵직하게면 MEDIUM 쪽 1~2칸)',
     largeGrind: '2시 반~3시 방향 유지 (물 빠짐 보며 조절)',
     tip: '산미가 거의 없고 다크초콜릿·견과류 고소함이 살아나. 90~91°C로 부으면 탄맛 없이 달콤하게 떨어져.',
-    cutOffset: -5
+    cutOffset: -5,
+    defaultRatio: 15
   }
 };
 
@@ -1860,15 +1868,23 @@ const RATIOS = {
   18: { name: '티라이크', desc: '차처럼 산뜻하게' }
 };
 
+function beanDefaultRatio(beanId) {
+  return (BEANS[beanId] && BEANS[beanId].defaultRatio) || 15;
+}
+function savedRatioFor(beanId) {
+  const v = Number(localStorage.getItem('ratio_' + beanId));
+  return RATIOS[v] ? v : beanDefaultRatio(beanId);
+}
+
 let state = {
   bean: localStorage.getItem('bean') || 'yirgacheffe',
   mode: localStorage.getItem('mode') === 'ice' ? 'ice' : 'hot',
   ml: Number(localStorage.getItem('ml')) || 300,
-  ratio: Number(localStorage.getItem('ratio')) || 15
+  ratio: 15
 };
 if (!BEANS[state.bean]) state.bean = 'yirgacheffe';
 if (!Number.isFinite(state.ml) || state.ml < 100) state.ml = 300;
-if (!RATIOS[state.ratio]) state.ratio = 15;
+state.ratio = savedRatioFor(state.bean);
 
 let timerSec = 0;
 let timerId = null;
@@ -1946,11 +1962,21 @@ function computePlan(beanId, mode, ml, ratio) {
 
   const isIce = mode === 'ice';
   const iceG = isIce ? round5(clampedMl * 0.4) : 0;
-  const pourMl = isIce ? clampedMl - iceG : clampedMl;
+
+  // 커클랜드 디카페인 HOT: 목표량을 '드립 추출 물'과 '뜨거운 물 가수(약 12%)'로 나눠 계산
+  const hasBypass = !isIce && !!b.bypass;
+  const bypass = hasBypass ? Math.max(10, Math.min(round5(clampedMl * 0.12), clampedMl - 60)) : 0;
+  const pourMl = hasBypass ? clampedMl - bypass : (isIce ? clampedMl - iceG : clampedMl);
 
   const isLarge = pourMl >= 360;
-  const bloom = pourMl <= 200 ? 30 : pourMl <= 330 ? 40 : Math.min(90, round5(pourMl * 0.13));
-  const bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+  let bloom, bloomSec;
+  if (hasBypass) {
+    bloom = Math.max(20, Math.min(round5(dose * 2), round5(pourMl * 0.4)));
+    bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+  } else {
+    bloom = pourMl <= 200 ? 30 : pourMl <= 330 ? 40 : Math.min(90, round5(pourMl * 0.13));
+    bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+  }
 
   let steps = [];
   if (!isLarge) {
@@ -1961,7 +1987,7 @@ function computePlan(beanId, mode, ml, ratio) {
     steps = [
       { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기` },
       { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: `가운데 500원 동전 크기로 ${p1Water}ml까지 잔잔하게` },
-      { start: p2Start, end: p2End, name: '2차 추출', water: pourMl, add: pourMl - p1Water, desc: `${pourMl}ml까지 채우고 드리퍼 돌리지 말고 대기` }
+      { start: p2Start, end: p2End, name: '2차 추출', water: pourMl, add: pourMl - p1Water, desc: hasBypass ? `${pourMl}ml까지 채우고 끝물 받지 말고 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 드리퍼 돌리지 말고 대기` }
     ];
   } else {
     const rem = pourMl - bloom;
@@ -1971,8 +1997,18 @@ function computePlan(beanId, mode, ml, ratio) {
       { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기` },
       { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: `가운데 500원 동전 크기로 ${p1Water}ml까지 붓기` },
       { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: `${p2Water}ml까지 잔잔하게 채우기` },
-      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기` }
+      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: hasBypass ? `${pourMl}ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기` }
     ];
+  }
+  if (hasBypass) {
+    steps.push({
+      start: null, end: null, noTimer: true, bypass: true,
+      timeLabel: '드리퍼 뺀 뒤',
+      name: '마무리 가수',
+      water: clampedMl,
+      add: bypass,
+      desc: `드리퍼를 뺀 뒤 서버에 뜨거운 물 +${bypass}ml를 부어 총 ${clampedMl}ml 완성 (끝물 대신 뜨거운 물 가수)`
+    });
   }
 
   let baseMin = Math.round(130 + (pourMl - 180) * 0.156) + b.cutOffset;
@@ -1988,6 +2024,8 @@ function computePlan(beanId, mode, ml, ratio) {
   return {
     bean: b,
     isIce,
+    hasBypass,
+    bypass,
     iceG,
     pourMl,
     ml: clampedMl,
@@ -2020,7 +2058,7 @@ function render() {
   const ratioDescEl = document.getElementById('ratio-desc');
   if (ratioDescEl) ratioDescEl.innerHTML = `<b>1:${state.ratio} ${ratioInfo.name}</b> · ${ratioInfo.desc}`;
 
-  document.getElementById('ml-label').textContent = plan.isIce ? '완성 목표량' : '추출 물 양';
+  document.getElementById('ml-label').textContent = (plan.isIce || plan.hasBypass) ? '완성 목표량' : '추출 물 양';
   document.getElementById('bean-title').textContent = plan.bean.title;
   document.getElementById('bean-meta').textContent = plan.bean.meta;
   document.getElementById('stat-dose').innerHTML = `${plan.doseText}<small>g</small>`;
@@ -2030,20 +2068,28 @@ function render() {
   const iceBanner = plan.isIce
     ? `<b>아이스 배합</b> · 서버에 얼음 <b>${plan.iceG}g</b> 먼저 넣고, 뜨거운 물 <b>${plan.pourMl}ml</b>만 진하게 내려서 흔들어 식히기<br><br>`
     : '';
-  document.getElementById('grind-note').innerHTML = `${iceBanner}<b>그라인더</b> · ${plan.grind}`;
+  const bypassBanner = plan.hasBypass
+    ? `<b>가수(바이패스) 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 바로 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 <b>${plan.ml}ml</b> 완성<br><br>`
+    : '';
+  document.getElementById('grind-note').innerHTML = `${iceBanner}${bypassBanner}<b>그라인더</b> · ${plan.grind}`;
   document.getElementById('bean-tip').innerHTML = `<b>포인트</b> · ${plan.bean.tip}`;
 
-  let dialIdx = 11;
-  let dialTitle = '오른쪽 12번째 점 (2시 반~3시)';
-  let dialSub = '인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행';
+  const hotDialIdx = typeof plan.bean.dialHot === 'number' ? plan.bean.dialHot : 11;
+  let dialIdx = hotDialIdx;
+  let dialTitle = hotDialIdx === 11 ? '오른쪽 12번째 점 (2시 반~3시)' : `오른쪽 ${hotDialIdx + 1}번째 점 (3시 반~4시)`;
+  let dialSub = hotDialIdx === 11 ? '인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행' : '인쇄 점 40개 기준 · COARSE 끝에서 위로 2칸 · 조절은 작동 중에 진행';
   if (plan.isIce) {
-    dialIdx = 9;
-    dialTitle = '오른쪽 10번째 점 (MEDIUM 쪽 -2칸)';
-    dialSub = '아이스 급랭용 · 기본(12번째)보다 2칸 곱게 · 조절은 작동 중에 진행';
+    dialIdx = Math.max(0, hotDialIdx - 2);
+    dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (기본보다 2칸 곱게)`;
+    dialSub = `아이스 급랭용 · 기본(${hotDialIdx + 1}번째)보다 2칸 곱게 · 조절은 작동 중에 진행`;
   } else if (plan.pourMl >= 360 && plan.bean.id === 'yirgacheffe') {
     dialIdx = 13;
     dialTitle = '오른쪽 14번째 점 (COARSE 쪽 +2칸)';
     dialSub = '대용량 추출용 · 기본(12번째)보다 2칸 굵게 · 조절은 작동 중에 진행';
+  } else if (plan.bean.id === 'kirkland') {
+    dialIdx = hotDialIdx;
+    dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (3시 반~4시)`;
+    dialSub = '커클랜드 디카페인 추천 · 기본(12번째)보다 COARSE 쪽 3칸 더 굵게 · 조절은 작동 중에 진행';
   } else if (plan.bean.id !== 'yirgacheffe') {
     dialIdx = 11;
     dialTitle = '오른쪽 12번째 점 시작 (2시 반~3시)';
@@ -2059,7 +2105,8 @@ function render() {
   plan.steps.forEach((s, idx) => {
     const row = document.createElement('div');
     let cls = 'step-row';
-    if (timerSec > 0) {
+    if (s.bypass) cls += ' bypass';
+    if (!s.noTimer && timerSec > 0) {
       if (timerSec >= s.start && timerSec <= s.end) cls += ' now';
       else if (timerSec > s.end) cls += ' done';
     }
@@ -2068,7 +2115,7 @@ function render() {
       <div class="step-top">
         <div class="step-left">
           <span>${s.name}</span>
-          <span class="step-time">${fmtSec(s.start)}~${fmtSec(s.end)}</span>
+          <span class="step-time">${s.timeLabel ? s.timeLabel : `${fmtSec(s.start)}~${fmtSec(s.end)}`}</span>
         </div>
         <div class="step-amount">${s.water}ml <span class="sub">(+${s.add})</span></div>
       </div>
@@ -2089,6 +2136,7 @@ function init() {
     btn.textContent = b.label;
     btn.addEventListener('click', () => {
       state.bean = b.id;
+      state.ratio = savedRatioFor(state.bean);
       localStorage.setItem('bean', state.bean);
       render();
     });
@@ -2141,6 +2189,7 @@ function init() {
     btn.addEventListener('click', () => {
       state.ratio = Number(btn.dataset.ratio);
       localStorage.setItem('ratio', String(state.ratio));
+      localStorage.setItem('ratio_' + state.bean, String(state.ratio));
       render();
     });
   });
@@ -2547,29 +2596,43 @@ const RECIPE_GUIDE = {
     notes: ['고소함', '부드러움', '밸런스'],
     specs: [['공법', '스위스 워터 (Swiss Water)'], ['로스팅', '미디엄~다크'], ['맛', '고소·부드러운 밸런스']],
     tips: [
-      { label: 'TIP', text: '미디엄~다크 디카페인 — 길게 우리면 떫고 탄 맛이 올라옴. → 물 온도 88~90°C로 낮춰(예가체프보다 3~5°C↓) 짧게 끊기.' },
+      { label: 'TIP', text: '미디엄~다크 디카페인 — 84°C(83~85°C)로 낮추고 3시 반~4시로 굵게 갈아 짧게 끊기. 180ml 기준 끝물(2분대 후반 이후)까지 다 받지 말고 150~160ml에서 일찍 끊은 뒤 뜨거운 물 +20~30ml 가수 추천!' },
       { label: '아이스·라떼', text: '얼음 100g 위에 150ml만 진하게 내려 아이스로 마시거나, 우유와 섞어 라떼로도 잘 어울림.' }
     ],
     volumes: [
       {
-        vol: '180ml', note: '1잔용',
-        prep: [['원두', '12g'], ['물', '180~190ml'], ['물 온도', '88~90°C']],
+        vol: '180ml', note: '1잔용 · 가수 포함', badge: '1:18 · 드립 160ml + 가수 20ml · 84°C',
+        prep: [['원두', '10g'], ['물', '180ml (드립 160 + 가수 20)'], ['물 온도', '84°C (83~85°C)']],
         steps: [
-          ['0:00~0:30', '뜸 · 30ml', '30ml 붓고 골고루 적신 뒤 30초 대기'],
-          ['0:30~0:55', '1차 · 110ml까지', '가운데 500원 동전 크기로 110ml까지 잔잔하게 (누적)'],
-          ['1:05~1:25', '2차 · 180ml까지', '180ml까지 채우고 드리퍼 돌리지 않고 대기']
+          ['0:00~0:30', '뜸 · 20ml', '20ml 붓고 골고루 적신 뒤 30초 대기'],
+          ['0:30~0:55', '1차 · 95ml까지', '가운데 500원 동전 크기로 95ml까지 잔잔하게 (누적)'],
+          ['1:05~1:25', '2차 · 160ml까지', '160ml까지 채우고 끝물 받지 말고 드리퍼 바로 치우기'],
+          ['드리퍼 뺀 뒤', '마무리 가수 · +20ml', '서버에 뜨거운 물 20ml를 부어 총 180ml 완성']
         ],
-        goal: '2분 ~ 2분 20초', warn: '2분 20초 넘기면 떫은맛·탄맛 → 드리퍼 바로 빼기'
+        goal: '1분 50초 ~ 2분 10초', warn: '2분 20초 넘기면 끝물 받지 말고 드리퍼 바로 빼기 → 뜨거운 물 20ml 가수'
       },
       {
-        vol: '300ml', note: '2잔용',
-        prep: [['원두', '20g'], ['물', '300ml'], ['물 온도', '88~90°C']],
+        vol: '300ml', note: '2잔용 · 가수 포함', badge: '1:18 · 드립 265ml + 가수 35ml · 84°C',
+        prep: [['원두', '16.5g'], ['물', '300ml (드립 265 + 가수 35)'], ['물 온도', '84°C (83~85°C)']],
         steps: [
-          ['0:00~0:30', '뜸 · 40ml', '40ml 붓고 30초 대기'],
-          ['0:30~1:00', '1차 · 180ml까지', '가운데 위주로 180ml까지 붓기 (누적)'],
-          ['1:10~1:35', '2차 · 300ml까지', '300ml까지 채우고 드리퍼 돌리지 않고 대기']
+          ['0:00~0:35', '뜸 · 35ml', '35ml 붓고 골고루 적신 뒤 35초 대기'],
+          ['0:35~1:05', '1차 · 155ml까지', '가운데 500원 동전 크기로 155ml까지 잔잔하게 (누적)'],
+          ['1:15~1:40', '2차 · 265ml까지', '265ml까지 채우고 끝물 받지 말고 드리퍼 바로 치우기'],
+          ['드리퍼 뺀 뒤', '마무리 가수 · +35ml', '서버에 뜨거운 물 35ml를 부어 총 300ml 완성']
         ],
-        goal: '2분 15초 ~ 2분 35초', warn: '2분 35초 넘기면 떫은맛·탄맛 → 드리퍼 바로 빼기'
+        goal: '2분 10초 ~ 2분 30초', warn: '2분 40초 넘기면 끝물 받지 말고 드리퍼 바로 빼기 → 뜨거운 물 35ml 가수'
+      },
+      {
+        vol: '500ml', note: '3~4잔용 · 가수 포함', badge: '1:18 · 드립 440ml + 가수 60ml · 84°C',
+        prep: [['원두', '28g'], ['물', '500ml (드립 440 + 가수 60)'], ['물 온도', '84°C (83~85°C)']],
+        steps: [
+          ['0:00~0:40', '뜸 · 55ml', '55ml 붓고 골고루 적신 뒤 40초 대기'],
+          ['0:40~1:15', '1차 · 195ml까지', '가운데 500원 동전 크기로 195ml까지 붓기 (누적)'],
+          ['1:20~1:55', '2차 · 330ml까지', '330ml까지 잔잔하게 채우기 (누적)'],
+          ['2:00~2:30', '3차 · 440ml까지', '440ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기'],
+          ['드리퍼 뺀 뒤', '마무리 가수 · +60ml', '서버에 뜨거운 물 60ml를 부어 총 500ml 완성']
+        ],
+        goal: '2분 35초 ~ 2분 55초', warn: '3분 5초 넘기면 끝물 받지 말고 드리퍼 바로 빼기 → 뜨거운 물 60ml 가수'
       }
     ]
   },
@@ -2619,8 +2682,8 @@ function initRecipeGuide() {
     },
     kirkland: {
       sub: '스위스 워터 · 미디엄~다크', balance: { '산미': 1, '바디': 3, '단맛': 3 },
-      tip: '미디엄~다크 디카페인 — 길게 우리면 떫고 탄 맛이 올라옴. 물 온도를 88~90°C로 낮춰(예가체프보다 3~5°C↓) 짧게 끊기. 얼음 100g 위에 150ml만 진하게 내려 아이스로, 우유와 섞어 라떼로도 잘 어울림.',
-      temp: '88~90°C', ratio: '1:15 (진하면 1:16 또는 가수 20~30ml)', goals: '180ml 2:00~2:20 · 300ml 2:15~2:35'
+      tip: '미디엄~다크 디카페인 — 길게 우리면 떫고 탄 맛이 올라옴. 84°C(83~85°C)로 낮추고 3시 반~4시로 굵게 갈아 짧게 끊기. 180ml 기준 끝물(2분대 후반 이후)까지 다 받지 말고 150~160ml에서 일찍 끊은 뒤 뜨거운 물 +20~30ml 가수 추천! 얼음 100g 위에 150ml만 진하게 내려 아이스로, 우유와 섞어 라떼로도 잘 어울림.',
+      temp: '84°C (83~85°C)', ratio: '1:18 기본 (180ml = 드립 160ml + 가수 +20ml)', goals: '180ml 1:50~2:10 · 300ml 2:10~2:30 · 500ml 2:35~2:55'
     },
     momos: {
       sub: '워시드·화이트허니 · 중강배전', balance: { '산미': 1, '바디': 4, '단맛': 4 },
@@ -2660,6 +2723,7 @@ function initRecipeGuide() {
     btn.addEventListener('click', () => {
       state.bean = btn.dataset.bean;
       localStorage.setItem('bean', state.bean);
+      state.ratio = savedRatioFor(state.bean);
       render();
       const item = document.querySelector('.drawer-item[data-screen="coffee-calc"]');
       if (item) item.click();
@@ -2670,17 +2734,18 @@ function initRecipeGuide() {
   const compareEl = document.getElementById('recipe-compare-body');
   if (compareEl) compareEl.innerHTML = `
     <div class="gloss-list">
-      <div class="gloss-item"><div class="gloss-name">물 온도</div><div class="gloss-desc">① 예가체프 92~93°C · ② 커클랜드 디카페인 88~90°C · ③ 모모스 에스쇼콜라 90~91°C</div></div>
-      <div class="gloss-item"><div class="gloss-name">180ml 완료</div><div class="gloss-desc">① 2분 10초~2분 30초 · ② 2분~2분 20초 · ③ 2분 10초~2분 30초</div></div>
-      <div class="gloss-item"><div class="gloss-name">300ml 완료</div><div class="gloss-desc">① 2분 30초~2분 50초 · ② 2분 15초~2분 35초 · ③ 2분 25초~2분 45초</div></div>
-      <div class="gloss-item"><div class="gloss-name">그라인더</div><div class="gloss-desc">3종 모두 2시 반~3시 방향에서 시작 → 물이 빨리 빠지거나 더 묵직하게 마시려면 MEDIUM 쪽 1~2칸 당기기</div></div>
+      <div class="gloss-item"><div class="gloss-name">물 온도</div><div class="gloss-desc">① 예가체프 92~93°C · ② 커클랜드 디카페인 84°C (83~85°C) · ③ 모모스 에스쇼콜라 90~91°C</div></div>
+      <div class="gloss-item"><div class="gloss-name">180ml 완료</div><div class="gloss-desc">① 2분 10초~2분 30초 · ② 1분 50초~2분 10초 (드립 160ml) · ③ 2분 10초~2분 30초</div></div>
+      <div class="gloss-item"><div class="gloss-name">300ml 완료</div><div class="gloss-desc">① 2분 30초~2분 50초 · ② 2분 10초~2분 30초 (드립 265ml) · ③ 2분 25초~2분 45초</div></div>
+      <div class="gloss-item"><div class="gloss-name">그라인더</div><div class="gloss-desc">① 예가체프·③ 에스쇼콜라 2시 반~3시 방향 · ② 커클랜드 디카페인은 3시 반~4시 방향(COARSE 쪽 3칸 더) — 물이 빨리 빠지거나 더 묵직하게 마시려면 MEDIUM 쪽으로 당기기</div></div>
     </div>`;
 
   const grinderEl = document.getElementById('recipe-grinder-body');
   if (grinderEl) grinderEl.innerHTML = `
     <div class="gloss-list">
-      <div class="gloss-item"><div class="gloss-name">다이얼 2시 반~3시 방향<small>MEDIUM~COARSE 사이 · COARSE 쪽</small></div><div class="gloss-desc">지금 = MEDIUM에서 +11클릭 (오른쪽 12번째 점 · 81.9°) · COARSE 끝에서 위로 5칸 · 인쇄 점 40개 기준</div></div>
-      <div class="note-box"><b>주의</b> · 다이얼 조절은 그라인더 작동 중에 진행. 커클랜드 디카페인·모모스 에스쇼콜라도 2시 반~3시 방향에서 시작 — 물이 빨리 빠지거나 더 묵직하게 마시려면 MEDIUM 쪽 1~2칸 당기기.</div>
+      <div class="gloss-item"><div class="gloss-name">다이얼 2시 반~3시 방향<small>예가체프 · 모모스 에스쇼콜라 · MEDIUM~COARSE 사이</small></div><div class="gloss-desc">지금 = MEDIUM에서 +11클릭 (오른쪽 12번째 점 · 81.9°) · COARSE 끝에서 위로 5칸 · 인쇄 점 40개 기준</div></div>
+      <div class="gloss-item"><div class="gloss-name">다이얼 3시 반~4시 방향<small>커클랜드 디카페인 · COARSE 쪽</small></div><div class="gloss-desc">커클랜드 디카페인 = MEDIUM에서 +14클릭 (오른쪽 15번째 점 · 102.8°) · COARSE 끝에서 위로 2칸 · 아이스는 2칸 더 곱게(3시 방향)</div></div>
+      <div class="note-box"><b>주의</b> · 다이얼 조절은 그라인더 작동 중에 진행. 커클랜드 디카페인은 3시 반~4시 방향에서 시작 — 물이 빨리 빠지거나 더 묵직하게 마시려면 MEDIUM 쪽 1~2칸 당기기.</div>
     </div>`;
 
   const preventEl = document.getElementById('recipe-prevent-body');
@@ -2690,7 +2755,7 @@ function initRecipeGuide() {
       <div class="gloss-item"><div class="gloss-name">2. 스월링 금지</div><div class="gloss-desc">본추출 중 스월링(돌리기) 금지 — 에티오피아 원두 미분이 바닥을 막는 원인</div></div>
       <div class="gloss-item"><div class="gloss-name">3. 시간 지키기</div><div class="gloss-desc">목표 시간 넘기면 끝물 받지 말고 드리퍼 바로 치우기</div></div>
     </div>
-    <div class="tip-box">예가체프 92~93°C · 에스쇼콜라 90~91°C · 커클랜드 디카페인 88~90°C — 같은 순서로, 목표 시간 안에 끊기 (길면 떫고 탄 맛)</div>`;
+    <div class="tip-box">예가체프 92~93°C · 에스쇼콜라 90~91°C · 커클랜드 디카페인 84°C (83~85°C) — 같은 순서로, 목표 시간 안에 끊기 (길면 떫고 탄 맛). 커클랜드 디카페인 HOT은 드립 160ml + 뜨거운 물 +20ml 가수(180ml 기준)로 마무리!</div>`;
 }
 
 /* ── 와인 화면 데이터 & 렌더 ── */
