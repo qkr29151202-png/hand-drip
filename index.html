@@ -53,9 +53,16 @@
     }
   }
   * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
     background: var(--ground);
     color: var(--text);
     font-family: Pretendard, system-ui, -apple-system, sans-serif;
@@ -63,14 +70,24 @@
     word-break: keep-all;
     overflow-wrap: break-word;
     -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y pinch-zoom;
   }
+  @supports (overflow-x: clip) {
+    html, body { overflow-x: clip; }
+  }
+  body { overscroll-behavior-x: none; }
   .wrap {
+    width: 100%;
     max-width: 780px;
     margin: 0 auto;
     padding: 8px 16px calc(28px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
+    overflow-x: hidden;
+  }
+  @supports (overflow-x: clip) {
+    .wrap { overflow-x: clip; }
   }
   .grid {
     display: grid;
@@ -479,10 +496,17 @@
     position: sticky;
     top: 0;
     z-index: 20;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
     background: var(--ground);
     padding-top: env(safe-area-inset-top);
   }
+  @supports (overflow-x: clip) {
+    .topbar { overflow-x: clip; }
+  }
   .topbar-inner {
+    width: 100%;
     max-width: 780px;
     margin: 0 auto;
     display: flex;
@@ -540,13 +564,20 @@
     background: var(--card);
     box-shadow: 10px 0 30px rgb(0 0 0 / .20);
     transform: translateX(-102%);
-    transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1), visibility 0s linear 220ms;
     display: flex;
     flex-direction: column;
     padding: calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));
     overflow-y: auto;
   }
-  .drawer.open { transform: translateX(0); }
+  .drawer.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1), visibility 0s;
+  }
   .drawer-head {
     display: flex;
     align-items: center;
@@ -698,7 +729,7 @@
     width: 100%;
     min-width: 0;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--text);
     outline: none;
@@ -745,7 +776,7 @@
     background: var(--fill);
     color: var(--text);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     padding: 0 12px;
     min-height: 44px;
@@ -802,8 +833,13 @@
     line-height: 1.3;
     white-space: nowrap;
     letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
+  .vivino-badge:active { opacity: .7; }
   .vivino-badge .v-star { font-size: 11px; color: var(--amber); }
+  .vivino-badge .v-open { font-size: 10.5px; opacity: .7; margin-left: 1px; }
   .vivino-badge em { font-style: normal; font-weight: 700; opacity: .75; }
   .vivino-badge.low { background: var(--amber-bg); color: var(--amber); }
   .vivino-line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
@@ -938,6 +974,58 @@
   .log-date { font-size: 11.5px; font-weight: 700; color: var(--faint); white-space: nowrap; }
   .log-memo-text { font-size: 13px; line-height: 1.45; color: var(--text); font-weight: 600; }
   .log-memo-text.empty { color: var(--faint); font-weight: 500; }
+  .log-edit-btn {
+    appearance: none;
+    border: 0;
+    flex-shrink: 0;
+    min-width: 38px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .log-edit-btn:active { background: var(--fill-strong); }
+  .log-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .log-edit-chips { gap: 6px; }
+  .log-edit-chips .chip {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .log-edit .log-memo { width: 100%; flex: none; min-height: 44px; }
+  .log-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .log-edit-actions .mini-btn,
+  .log-edit-actions .btn-key { min-height: 40px; padding: 0 14px; font-size: 13px; }
+  .wl-view { display: flex; flex-direction: column; gap: 10px; }
+  .wl-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wl-edit .tf-chips { gap: 6px; }
+  .wl-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .wl-edit-actions .mini-btn,
+  .wl-edit-actions .btn-key { min-height: 40px; padding: 0 14px; font-size: 13px; }
+  .log-actions { gap: 8px; }
   /* ── 지도 산지 상세 바텀시트 ── */
   #gl-origin-map, #region-map-card { scroll-margin-top: 68px; }
   .map-pin circle.ring { fill: none; stroke-width: 1.3; opacity: 0; }
@@ -1044,7 +1132,7 @@
     width: 100%; min-height: 46px;
     border: 0; border-radius: 12px;
     background: var(--fill); color: var(--text);
-    font-family: inherit; font-size: 15px; font-weight: 600;
+    font-family: inherit; font-size: 16px; font-weight: 600;
     padding: 10px 12px; outline: none;
   }
   .form-input::placeholder { color: var(--faint); font-weight: 500; }
@@ -1057,8 +1145,36 @@
   .wine-memo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .wine-memo-label { font-size: 12px; font-weight: 800; color: var(--quiet); }
   .wine-memo-status { font-size: 12px; font-weight: 800; color: var(--green); }
+  .wine-memo-status.warn { color: var(--red); }
   .wine-memo-row { display: flex; gap: 6px; align-items: stretch; }
-  .wine-memo-row .form-input { min-height: 44px; font-size: 14px; }
+  .wine-memo-form[hidden] { display: none !important; }
+  .wine-memo-saved {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wine-memo-saved[hidden] { display: none !important; }
+  .wine-memo-box {
+    background: var(--wine-soft);
+    color: var(--wine);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .wine-memo-k { font-weight: 800; }
+  .wine-memo-k::after { content: " · "; opacity: .75; }
+  .wine-memo-saved-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .wine-memo-saved-actions .mini-btn { min-height: 40px; padding: 0 14px; font-size: 13px; }
+  .wine-memo-row .mini-btn.wine-memo-save { font-size: 15px; }
+  .wine-memo-row .form-input { min-height: 44px; font-size: 16px; }
   .wine-memo-save { flex-shrink: 0; min-height: 44px; padding: 0 14px; }
   .my-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green); white-space: nowrap; }
   .my-tag.air-tag { background: var(--wine-soft); color: var(--wine); }
@@ -2128,10 +2244,60 @@ function initBrewLogs() {
     if (r === '연함') return 'r-light';
     return '';
   }
-  function makeLogCard(log, onDelete) {
+  let editingId = null;
+  function makeLogCard(log) {
     const row = document.createElement('div');
     row.className = 'log-item log-card';
+    row.dataset.id = log.id;
     const meta = [log.mode, log.volume, log.time].filter(Boolean).join(' · ');
+    if (editingId === log.id) {
+      row.classList.add('editing');
+      const ratings = ['진함', '딱 좋음', '연함'];
+      const current = ['진함', '딱 좋음', '연함'].includes(log.rating) ? log.rating : '딱 좋음';
+      row.innerHTML = `
+        <div class="log-top">
+          <div class="log-main">
+            <span class="log-bean">${esc(log.bean || '원두')}</span>
+            ${meta ? `<span class="log-meta">${esc(meta)}</span>` : ''}
+          </div>
+          <div class="log-side">
+            <span class="log-date">${esc(log.date || '')}</span>
+          </div>
+        </div>
+        <div class="log-edit">
+          <div class="chips log-edit-chips" role="tablist" aria-label="추출 평가">
+            ${ratings.map(r => `<button type="button" class="chip${current === r ? ' active' : ''}" data-rating="${r}">${r}</button>`).join('')}
+          </div>
+          <input class="log-memo log-edit-memo" type="text" maxlength="80" placeholder="한줄 메모" aria-label="추출 한줄 메모" enterkeyhint="done" autocomplete="off" value="${esc(log.memo || '')}">
+          <div class="log-edit-actions">
+            <button type="button" class="mini-btn log-edit-cancel">취소</button>
+            <button type="button" class="btn-key log-edit-save">저장</button>
+          </div>
+        </div>`;
+      const chips = Array.from(row.querySelectorAll('.log-edit-chips .chip'));
+      let chosen = current;
+      chips.forEach(c => c.addEventListener('click', () => {
+        chosen = c.dataset.rating;
+        chips.forEach(x => x.classList.toggle('active', x === c));
+      }));
+      const memoInput = row.querySelector('.log-edit-memo');
+      const commit = () => {
+        log.rating = chosen;
+        log.memo = memoInput.value.trim();
+        editingId = null;
+        persist();
+        renderLogs();
+      };
+      row.querySelector('.log-edit-save').addEventListener('click', commit);
+      memoInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); memoInput.blur(); }
+      });
+      row.querySelector('.log-edit-cancel').addEventListener('click', () => {
+        editingId = null;
+        renderLogs();
+      });
+      return row;
+    }
     row.innerHTML = `
       <div class="log-top">
         <div class="log-main">
@@ -2141,11 +2307,21 @@ function initBrewLogs() {
         </div>
         <div class="log-side">
           <span class="log-date">${esc(log.date || '')}</span>
+          <button type="button" class="log-edit-btn" aria-label="기록 수정">수정</button>
           <button type="button" class="log-del" aria-label="기록 삭제">✕</button>
         </div>
       </div>
       <div class="log-memo-text${log.memo ? '' : ' empty'}">${log.memo ? esc(log.memo) : '메모 없음'}</div>`;
-    row.querySelector('.log-del').addEventListener('click', onDelete);
+    row.querySelector('.log-edit-btn').addEventListener('click', () => {
+      editingId = log.id;
+      renderLogs();
+    });
+    row.querySelector('.log-del').addEventListener('click', () => {
+      logs = logs.filter(x => x.id !== log.id);
+      if (editingId === log.id) editingId = null;
+      persist();
+      renderLogs();
+    });
     return row;
   }
   function emptyNote(text) {
@@ -2162,16 +2338,13 @@ function initBrewLogs() {
     const mine = logs.filter(l => l.bean === label);
     if (calcTitleEl) calcTitleEl.textContent = `내 추출 기록 · ${label}`;
     if (calcCountEl) calcCountEl.textContent = `${mine.length}건`;
+    if (editingId && calcListEl.querySelector('.log-item.editing')) return;
     calcListEl.innerHTML = '';
     if (!mine.length) {
       calcListEl.appendChild(emptyNote(`${label} 기록이 아직 없어. 위에서 추출 후 기록을 저장해 봐.`));
       return;
     }
-    mine.forEach(log => calcListEl.appendChild(makeLogCard(log, () => {
-      logs = logs.filter(x => x.id !== log.id);
-      persist();
-      renderLogs();
-    })));
+    mine.forEach(log => calcListEl.appendChild(makeLogCard(log)));
   }
   function renderLogs() {
     listEl.innerHTML = '';
@@ -2190,11 +2363,7 @@ function initBrewLogs() {
       renderCalcLogs();
       return;
     }
-    shown.forEach(log => listEl.appendChild(makeLogCard(log, () => {
-      logs = logs.filter(x => x.id !== log.id);
-      persist();
-      renderLogs();
-    })));
+    shown.forEach(log => listEl.appendChild(makeLogCard(log)));
     renderCalcLogs();
   }
   window.__renderCalcLogs = renderCalcLogs;
@@ -2529,6 +2698,7 @@ function initWine() {
       name: '8 Years in the Desert',
       sub: '2026-12-01 · 미국 나파 밸리 · 15.4~16%',
       price: '8~10만',
+      url: 'https://www.vivino.com/en/orin-swift-eight-years-in-the-desert/w/6044826',
       vivino: { score: '4.4', meta: '38,430개 평가 · 전 빈티지 (2022·2023 4.3)' },
       specs: [
         ['날짜', '2026-12-01'],
@@ -2549,6 +2719,7 @@ function initWine() {
       name: 'Macán 2020',
       sub: '2026-12-01 · 스페인 리오하 · 템프라니요 100%',
       price: '13~16만',
+      url: 'https://www.vivino.com/en/benjamin-de-rothschild-and-vega-macan/w/1994112',
       vivino: { score: '4.4', meta: '2020 빈티지 765개 평가 · 전 빈티지 4.4' },
       specs: [
         ['날짜', '2026-12-01'],
@@ -2568,6 +2739,7 @@ function initWine() {
       name: '카니버 진판델 2022',
       sub: '2026-12-17 · 미국 캘리포니아 · 진판델 100% · 14.5%',
       price: '~2만',
+      url: 'https://www.vivino.com/en/carnivor-zinfandel-california/w/5217652',
       vivino: { score: '4.0', meta: '2022 빈티지 1,005개 평가 · 전 빈티지 4.0' },
       specs: [
         ['날짜', '2026-12-17'],
@@ -2588,6 +2760,7 @@ function initWine() {
       name: '1879 W 까사미엔또 레드',
       sub: '2026-12-19 · 스페인 무르시아 · 모나스트렐+보발 · 12%',
       price: '1만 원대',
+      url: 'https://www.vivino.com/en/capel-vinos-eighteen-seventynine-w-castillo-del-casamiento/w/9407103',
       vivino: { score: '2.7', meta: '90개 평가 · 평가 수 적음 (Capel Vinos 1879 W Castillo del Casamiento)', low: true },
       specs: [
         ['날짜', '2026-12-19'],
@@ -2997,9 +3170,9 @@ function initWine() {
       <div class="acc-body">${opts.body}</div>`;
     return d;
   }
-  function vivinoBadge(v) {
+  function vivinoBadge(v, url) {
     if (!v) return '';
-    return `<span class="vivino-badge${v.low ? ' low' : ''}"><span class="v-star" aria-hidden="true">★</span>${v.score}<em>Vivino</em></span><span class="vivino-note">${v.meta}</span>`;
+    return `<a class="vivino-badge${v.low ? ' low' : ''}" href="${escHtml(url)}" target="_blank" rel="noopener" aria-label="Vivino에서 보기"><span class="v-star" aria-hidden="true">★</span>${v.score}<em>Vivino</em><span class="v-open" aria-hidden="true">↗</span></a><span class="vivino-note">${v.meta}</span>`;
   }
   const VIVINO_NOTE = '<b>Vivino 평점</b> · 2026-12-20 Vivino 검색 결과 기준. 표시 점수는 전 빈티지 평균이고 빈티지·시장에 따라 달라질 수 있어. 확인되지 않은 와인은 표시하지 않았어.';
   const vn1 = document.getElementById('vivino-note-tasting');
@@ -3033,47 +3206,105 @@ function initWine() {
     const body = specHtml(w.specs) + notesHtml(w.notes) + (w.quote ? `<div class="quote-box">${w.quote}</div>` : '') + `
       <div class="wine-memo">
         <div class="wine-memo-head"><span class="wine-memo-label">내 메모</span><span class="wine-memo-status" aria-live="polite"></span></div>
-        <div class="wine-memo-row">
-          <input type="text" class="form-input wine-memo-input" maxlength="140" placeholder="한줄 메모 (예: 자두 향 강함, 재구매 의사 있음)" aria-label="${escHtml(w.name)} 내 메모">
-          <button type="button" class="mini-btn wine-memo-save">저장</button>
+        <div class="wine-memo-saved" hidden>
+          <div class="wine-memo-box"><span class="wine-memo-k">내 메모</span><span class="wine-memo-v"></span></div>
+          <div class="wine-memo-saved-actions">
+            <button type="button" class="mini-btn wine-memo-edit">수정</button>
+            <button type="button" class="mini-btn danger wine-memo-del">삭제</button>
+          </div>
         </div>
+        <form class="wine-memo-row wine-memo-form" novalidate>
+          <input type="text" class="form-input wine-memo-input" maxlength="140" placeholder="한줄 메모 (예: 자두 향 강함, 재구매 의사 있음)" aria-label="${escHtml(w.name)} 내 메모" enterkeyhint="done" autocomplete="off">
+          <button type="submit" class="mini-btn wine-memo-save">저장</button>
+        </form>
       </div>`;
-    const card = makeAcc({ title: w.name, sub: w.sub, price: w.price, badge: vivinoBadge(w.vivino), body });
+    const card = makeAcc({ title: w.name, sub: w.sub, price: w.price, badge: vivinoBadge(w.vivino, w.url), body });
+    card.querySelectorAll('a.vivino-badge').forEach(a => {
+      a.addEventListener('click', e => e.stopPropagation());
+    });
+    const memoForm = card.querySelector('.wine-memo-form');
     const memoInput = card.querySelector('.wine-memo-input');
-    const memoBtn = card.querySelector('.wine-memo-save');
+    const memoSaved = card.querySelector('.wine-memo-saved');
+    const memoBoxV = card.querySelector('.wine-memo-v');
     const memoStatus = card.querySelector('.wine-memo-status');
-    if (memoInput && memoBtn) {
+    const memoEditBtn = card.querySelector('.wine-memo-edit');
+    const memoDelBtn = card.querySelector('.wine-memo-del');
+    const memoSaveBtn = card.querySelector('.wine-memo-save');
+    let memoTimer = null;
+    const flashStatus = (text, ok) => {
+      memoStatus.textContent = text;
+      memoStatus.classList.toggle('warn', !ok);
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(() => { memoStatus.textContent = ''; memoStatus.classList.remove('warn'); }, 3200);
+    };
+    const showView = () => {
+      const saved = wineMemos[w.name] || '';
+      if (saved) {
+        memoBoxV.textContent = saved;
+        memoSaved.hidden = false;
+        memoForm.hidden = true;
+      } else {
+        memoSaved.hidden = true;
+        memoForm.hidden = false;
+      }
+    };
+    const saveMemo = () => {
+      const v = memoInput.value.trim();
+      if (!v) {
+        memoStatus.textContent = '메모를 입력해 줘';
+        memoStatus.classList.add('warn');
+        memoInput.focus({ preventScroll: true });
+        return;
+      }
+      wineMemos[w.name] = v;
+      persistWineMemos();
+      memoInput.blur();
+      showView();
+      flashStatus('저장됨 ✓', true);
+    };
+    const startEdit = () => {
       memoInput.value = wineMemos[w.name] || '';
-      let memoTimer = null;
-      const saveMemo = () => {
-        const v = memoInput.value.trim();
-        if (v) wineMemos[w.name] = v; else delete wineMemos[w.name];
-        persistWineMemos();
-        memoStatus.textContent = v ? '저장됨 ✓' : '메모 삭제됨';
-        clearTimeout(memoTimer);
-        memoTimer = setTimeout(() => { memoStatus.textContent = ''; }, 2200);
-      };
-      memoBtn.addEventListener('click', saveMemo);
-      memoInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); saveMemo(); memoInput.blur(); }
-      });
-    }
+      memoSaved.hidden = true;
+      memoForm.hidden = false;
+      memoStatus.textContent = '';
+      memoStatus.classList.remove('warn');
+      memoInput.focus({ preventScroll: true });
+    };
+    const deleteMemo = () => {
+      delete wineMemos[w.name];
+      persistWineMemos();
+      memoInput.value = '';
+      showView();
+      flashStatus('메모 삭제됨', true);
+    };
+    memoForm.addEventListener('submit', e => { e.preventDefault(); saveMemo(); });
+    memoEditBtn.addEventListener('click', startEdit);
+    memoDelBtn.addEventListener('click', deleteMemo);
+    // iOS: 키보드가 열린 상태에서 저장을 눌러도 클릭이 유실되지 않도록 터치업에서도 저장
+    memoSaveBtn.addEventListener('pointerup', e => {
+      if (e.pointerType === 'touch') saveMemo();
+    });
+    showView();
     tastingList.appendChild(card);
   });
 
+  const WL_AROMAS = ['🍒 붉은 과일', '🫐 검은 과일', '🍫 초콜릿·오크', '🌶️ 향신료·후추', '🌿 허브·삼나무', '🍯 바닐라·바디', '🍋 상큼한 산미'];
+  const WL_AIRS = ['바로', '30분', '1시간', '2시간+'];
   function makeCustomLogCard(log) {
     const rating = Math.min(5, Math.max(1, Number(log.rating) || 1));
     const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    const aromaList = Array.isArray(log.aroma) ? log.aroma : [];
     const specs = [
       ['날짜', escHtml(log.date || '—')],
       ...(log.detail ? [['품종/산지', escHtml(log.detail)]] : []),
       ['내 평점', `${stars} (${rating}/5)`],
-      ...(log.aroma && log.aroma.length ? [['향·맛', escHtml(log.aroma.join(' · '))]] : []),
+      ...(aromaList.length ? [['향·맛', escHtml(aromaList.join(' · '))]] : []),
       ...(log.air ? [['에어링', escHtml(log.air)]] : []),
       ...(log.memo ? [['한줄 메모', escHtml(log.memo)]] : [])
     ];
     const d = document.createElement('details');
     d.className = 'acc custom-log';
+    d.dataset.logId = log.id;
     d.innerHTML = `
       <summary>
         <span class="acc-left">
@@ -3087,9 +3318,89 @@ function initWine() {
         </span>
       </summary>
       <div class="acc-body">
-        ${specHtml(specs)}
-        <div class="log-actions"><button type="button" class="mini-btn danger wl-del">기록 삭제</button></div>
+        <div class="wl-view">
+          ${specHtml(specs)}
+          <div class="log-actions">
+            <button type="button" class="mini-btn wl-edit-open">수정</button>
+            <button type="button" class="mini-btn danger wl-del">기록 삭제</button>
+          </div>
+        </div>
+        <div class="wl-edit" hidden>
+          <span class="tf-label">내 평점</span>
+          <div class="tf-chips wl-edit-rating" role="tablist" aria-label="내 평점">
+            ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip${n === rating ? ' active' : ''}" data-rating="${n}">★ ${n}</button>`).join('')}
+          </div>
+          <span class="tf-label">향 · 맛 (여러 개 선택)</span>
+          <div class="tf-chips wl-edit-aroma" role="group" aria-label="향과 맛">
+            ${WL_AROMAS.map(a => `<button type="button" class="chip${aromaList.includes(a) ? ' active' : ''}" data-aroma="${a}">${a}</button>`).join('')}
+          </div>
+          <span class="tf-label">에어링 시간</span>
+          <div class="tf-chips wl-edit-air" role="tablist" aria-label="에어링 시간">
+            ${WL_AIRS.map(a => `<button type="button" class="chip${log.air === a ? ' active' : ''}" data-air="${a}">${a}</button>`).join('')}
+          </div>
+          <label class="tf-label" for="wl-edit-memo-${escHtml(log.id)}">한줄 메모</label>
+          <input class="form-input wl-edit-memo" id="wl-edit-memo-${escHtml(log.id)}" type="text" maxlength="120" placeholder="예: 바닐라 단맛 강함, 다음엔 30분 브리딩" enterkeyhint="done" autocomplete="off" value="${escHtml(log.memo || '')}">
+          <div class="wl-edit-actions">
+            <button type="button" class="mini-btn wl-edit-cancel">취소</button>
+            <button type="button" class="btn-key wl-edit-save">저장</button>
+          </div>
+        </div>
       </div>`;
+    const view = d.querySelector('.wl-view');
+    const edit = d.querySelector('.wl-edit');
+    const ratingWrap = d.querySelector('.wl-edit-rating');
+    const aromaWrap = d.querySelector('.wl-edit-aroma');
+    const airWrap = d.querySelector('.wl-edit-air');
+    const memoInput = d.querySelector('.wl-edit-memo');
+    let editRating = rating;
+    let editAroma = aromaList.slice();
+    let editAir = log.air || '바로';
+    ratingWrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+      editRating = Number(c.dataset.rating);
+      ratingWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    }));
+    aromaWrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+      const v = c.dataset.aroma;
+      const on = c.classList.toggle('active');
+      if (on) { if (!editAroma.includes(v)) editAroma.push(v); }
+      else editAroma = editAroma.filter(x => x !== v);
+    }));
+    airWrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+      editAir = c.dataset.air;
+      airWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    }));
+    d.querySelector('.wl-edit-open').addEventListener('click', () => {
+      editRating = Math.min(5, Math.max(1, Number(log.rating) || 1));
+      editAroma = Array.isArray(log.aroma) ? log.aroma.slice() : [];
+      editAir = log.air || '바로';
+      ratingWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', Number(x.dataset.rating) === editRating));
+      aromaWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', editAroma.includes(x.dataset.aroma)));
+      airWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.air === editAir));
+      memoInput.value = log.memo || '';
+      d.open = true;
+      view.hidden = true;
+      edit.hidden = false;
+    });
+    d.querySelector('.wl-edit-cancel').addEventListener('click', () => {
+      edit.hidden = true;
+      view.hidden = false;
+    });
+    d.querySelector('.wl-edit-save').addEventListener('click', () => {
+      log.rating = editRating;
+      log.aroma = editAroma.slice();
+      log.air = editAir;
+      log.memo = memoInput.value.trim();
+      persistWineLogs();
+      renderWineLogs();
+      const fresh = tastingList.querySelector(`details.custom-log[data-log-id="${log.id}"]`);
+      if (fresh) fresh.open = true;
+      if (wlSaved) {
+        wlSaved.textContent = `수정됨 ✓ · ${log.name || '와인'} (★ ${log.rating})`;
+        wlSaved.hidden = false;
+        clearTimeout(wlSavedTimer);
+        wlSavedTimer = setTimeout(() => { wlSaved.hidden = true; }, 2800);
+      }
+    });
     const delBtn = d.querySelector('.wl-del');
     delBtn.addEventListener('click', () => {
       wineLogs = wineLogs.filter(x => x.id !== log.id);
