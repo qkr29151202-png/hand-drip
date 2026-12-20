@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="핸드드립">
+<meta name="apple-mobile-web-app-title" content="커피&와인">
 <meta name="theme-color" content="#F6F7F9">
-<title>핸드드립 레시피 계산기</title>
+<title>커피 &amp; 와인</title>
 <style>
   :root {
     --ground: #F6F7F9;
@@ -25,6 +25,8 @@
     --green-bg: #DCFCE7;
     --red: #B91C1C;
     --red-bg: #FEE2E2;
+    --wine: #6B1D33;
+    --wine-soft: #F6ECEF;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -43,6 +45,8 @@
       --green-bg: rgb(74 222 128 / .14);
       --red: #F87171;
       --red-bg: rgb(248 113 113 / .14);
+      --wine: #E8A7B8;
+      --wine-soft: rgb(232 167 184 / .13);
     }
   }
   * { box-sizing: border-box; }
@@ -60,7 +64,7 @@
   .wrap {
     max-width: 780px;
     margin: 0 auto;
-    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    padding: 8px 16px calc(28px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -426,34 +430,139 @@
   .pdf-link-inline {
     background: var(--fill);
   }
-  .tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    background: var(--fill);
-    border-radius: 14px;
-    padding: 4px;
+  [hidden] { display: none !important; }
+  /* ── 상단 바 + 슬라이드 드로어 ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--ground);
+    padding-top: env(safe-area-inset-top);
   }
-  .tab {
+  .topbar-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 6px;
+  }
+  .menu-btn {
     appearance: none;
     border: 0;
-    border-radius: 10px;
-    min-height: 44px;
-    padding: 0 12px;
-    background: transparent;
-    color: var(--quiet);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
-  }
-  .tab:active { transform: scale(.98); }
-  .tab.active {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 14px;
     background: var(--card);
     color: var(--text);
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
     box-shadow: 0 1px 3px rgb(0 0 0 / .10);
+    transition: transform 120ms ease-out;
   }
+  .menu-btn:active { transform: scale(.95); }
+  .screen-title {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgb(0 0 0 / .42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: min(80vw, 300px);
+    background: var(--card);
+    box-shadow: 10px 0 30px rgb(0 0 0 / .20);
+    transform: translateX(-102%);
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+    display: flex;
+    flex-direction: column;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px 10px;
+  }
+  .drawer-brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .drawer-close {
+    appearance: none;
+    border: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .drawer-section {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--quiet);
+    padding: 14px 12px 6px;
+    letter-spacing: 0.01em;
+  }
+  .drawer-item {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .drawer-item:active { background: var(--fill); }
+  .drawer-item.active { background: var(--fill-strong); }
+  .drawer-item.active::after {
+    content: "✓";
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--quiet);
+  }
+  body.drawer-open { overflow: hidden; }
   .panel {
     display: flex;
     flex-direction: column;
@@ -473,22 +582,179 @@
     background: var(--card);
     box-shadow: 0 1px 3px rgb(0 0 0 / .08);
   }
+  /* ── 와인 화면 ── */
+  details.acc {
+    background: var(--card);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  details.acc summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 56px;
+    padding: 12px 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  details.acc summary::-webkit-details-marker { display: none; }
+  .acc-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .acc-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+  .acc-title small { font-size: 12px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
+  .acc-sub { font-size: 12.5px; color: var(--quiet); line-height: 1.4; }
+  .acc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .acc-price { font-size: 13px; font-weight: 800; color: var(--wine); white-space: nowrap; }
+  .acc-arrow { font-size: 11px; color: var(--faint); transition: transform 150ms ease-out; }
+  details.acc[open] .acc-arrow { transform: rotate(180deg); }
+  .acc-body {
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .acc-body .spec {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 5px 10px;
+    margin: 0;
+  }
+  .acc-body .spec dt { color: var(--quiet); font-weight: 600; }
+  .acc-body .spec dd { margin: 0; font-weight: 600; }
+  .acc-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--quiet); }
+  .acc-body li b { color: var(--text); }
+  .quote-box {
+    background: var(--wine-soft);
+    color: var(--wine);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .wine-list { display: flex; flex-direction: column; gap: 10px; }
+  .section-label { font-size: 13px; font-weight: 700; color: var(--quiet); padding: 6px 4px 0; }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 0 14px;
+    min-height: 48px;
+  }
+  .search-box:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .search-input {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    padding: 12px 0;
+  }
+  .search-input::placeholder { color: var(--faint); font-weight: 500; }
+  .empty-note {
+    text-align: center;
+    color: var(--quiet);
+    font-size: 13.5px;
+    padding: 16px 8px;
+    background: var(--card);
+    border-radius: 18px;
+  }
+  .note-box {
+    background: var(--wine-soft);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .note-box b { color: var(--wine); }
+  .gloss-list { display: flex; flex-direction: column; gap: 8px; }
+  .gloss-item {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .gloss-name { font-size: 14px; font-weight: 800; }
+  .gloss-name small { font-size: 12px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
+  .gloss-desc { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  /* ── 내 추출 기록 ── */
+  .log-form { display: flex; gap: 8px; }
+  .log-memo {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 12px;
+    min-height: 44px;
+    outline: none;
+  }
+  .log-memo::placeholder { color: var(--faint); font-weight: 500; }
+  .log-memo:focus { box-shadow: 0 0 0 2px var(--key); }
+  .log-form .btn-key { flex-shrink: 0; }
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .log-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 10px 10px 14px;
+  }
+  .log-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .log-del {
+    appearance: none;
+    border: 0;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .log-del:active { background: var(--fill-strong); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card">
-    <div class="header-row">
-      <h1>핸드드립 레시피 계산기</h1>
-      <span class="sub">Hario V60 02 기준</span>
-    </div>
-    <div class="tabs" role="tablist" aria-label="화면 전환">
-      <button type="button" class="tab active" id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc">계산기</button>
-      <button type="button" class="tab" id="tab-guide" role="tab" aria-selected="false" aria-controls="panel-guide">레시피 가이드</button>
-    </div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">☰</button>
+    <h1 class="screen-title" id="screen-title">☕ 커피 · 계산기</h1>
   </div>
+</header>
 
-  <div class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+<div class="wrap">
+  <div class="panel" id="panel-calc">
   <div class="card">
     <div class="ratio-row">
       <div class="chips" id="bean-chips" role="tablist" aria-label="원두 선택"></div>
@@ -574,27 +840,26 @@
     </div>
   </div>
 
-  <div class="card" style="padding: 10px 18px;">
-    <button type="button" class="glossary-toggle" id="glossary-btn" aria-expanded="false">
-      <span>로스팅·가공 용어 정리 보기</span>
-      <span id="glossary-arrow">열기</span>
-    </button>
-    <div class="glossary-body" id="glossary-body">
-      <div><b>약배전(라이트)</b> · 산미·꽃·과일향 중심, 높은 온도(92~94°C) 추천</div>
-      <div><b>중강배전(미디엄-다크)</b> · 초콜릿·견과류 고소함 중심, 온도 낮춰(88~91°C) 탄맛 방지</div>
-      <div><b>워시드</b> · 물로 과육 세척 후 건조 → 깔끔하고 또렷한 맛</div>
-      <div><b>허니 / 내추럴</b> · 과육 일부 또는 통째 건조 → 꿀 같은 단맛·묵직한 바디</div>
-      <div><b>스위스 워터</b> · 물로만 카페인 제거하는 디카페인 공법</div>
+  <div class="card" id="brew-log-card">
+    <div class="header-row">
+      <h1 style="font-size:17px;">내 추출 기록</h1>
+      <span class="sub" id="brew-log-count"></span>
     </div>
+    <div class="chips" id="brew-rating-chips" role="tablist" aria-label="추출 평가">
+      <button type="button" class="chip" data-rating="진함">진함</button>
+      <button type="button" class="chip active" data-rating="딱 좋음">딱 좋음</button>
+      <button type="button" class="chip" data-rating="연함">연함</button>
+    </div>
+    <div class="log-form">
+      <input class="log-memo" id="brew-memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 3:07 / 499.1g 완벽 추출)" aria-label="추출 한줄 메모">
+      <button type="button" class="btn-key" id="brew-save">기록 저장</button>
+    </div>
+    <div class="log-list" id="brew-log-list"></div>
   </div>
 
-  <a class="pdf-link" href="recipe.pdf" target="_blank" rel="noopener">
-    <span>레시피 PDF 전체 보기</span>
-    <span class="pdf-arrow" aria-hidden="true">↗</span>
-  </a>
   </div>
 
-  <div class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+  <div class="panel" id="panel-guide" hidden>
     <div class="card" style="padding: 14px 18px;">
       <div class="header-row">
         <h1 style="font-size:17px;">레시피 가이드</h1>
@@ -618,7 +883,177 @@
       <span class="pdf-arrow" aria-hidden="true">↗</span>
     </a>
   </div>
+
+  <div class="panel" id="panel-glossary" hidden>
+    <div class="card">
+      <div class="header-row">
+        <h1 style="font-size:17px;">로스팅 4단계</h1>
+        <span class="sub">배전도별 맛과 추천 온도</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">약배전<small>라이트</small></div>
+          <div class="gloss-desc">산미·꽃·과일향 중심 · 높은 온도(92~94°C) 추천</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">중배전<small>미디엄</small></div>
+          <div class="gloss-desc">산미와 고소함이 균형 · 90~92°C</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">중강배전<small>미디엄-다크</small></div>
+          <div class="gloss-desc">초콜릿·견과류 고소함 중심 · 온도 낮춰(88~91°C) 탄맛 방지</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">강배전<small>다크</small></div>
+          <div class="gloss-desc">다크초콜릿·스모키한 쌉싸름함 중심 · 86~89°C로 낮춰 쓴맛·탄맛 억제</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="header-row">
+        <h1 style="font-size:17px;">가공 방식</h1>
+        <span class="sub">워시드 · 허니 · 내추럴 · 디카페인</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">워시드</div>
+          <div class="gloss-desc">물로 과육을 세척한 뒤 건조 → 깔끔하고 또렷한 맛</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">허니</div>
+          <div class="gloss-desc">과육 일부를 남긴 채 건조 → 꿀 같은 단맛, 부드러운 바디</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">내추럴</div>
+          <div class="gloss-desc">과육을 통째로 말림 → 과일 잼 같은 단맛, 묵직한 바디</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">스위스 워터</div>
+          <div class="gloss-desc">물로만 카페인을 제거하는 디카페인 공법</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="header-row">
+        <h1 style="font-size:17px;">추출 핵심 팁 3줄</h1>
+        <span class="sub">Hario V60 02 기준</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">1. 뜸 들이기</div>
+          <div class="gloss-desc">첫 물로 원두 전체를 골고루 적시고 30~40초 두어 CO₂를 뺀다</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">2. 잔잔하게 붓기</div>
+          <div class="gloss-desc">가운데 500원 동전 크기로만 붓고, 본추출 중에는 드리퍼를 돌리지 않는다</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">3. 시간 지키기</div>
+          <div class="gloss-desc">완료 목표 시간을 넘기면 끝물은 받지 말고 드리퍼를 바로 치운다</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="wp-tasting" hidden>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">시음 기록</h1>
+      <span class="sub" id="tasting-count"></span>
+    </div>
+    <div class="wine-list" id="tasting-list"></div>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div class="panel" id="wp-recommend" hidden>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">추천 · 구매 후보</h1>
+      <span class="sub" id="rec-count"></span>
+    </div>
+    <div class="chips" id="rec-filter" role="tablist" aria-label="가격대 필터">
+      <button type="button" class="chip active" data-band="all">전체</button>
+      <button type="button" class="chip" data-band="daily">데일리 2~4만</button>
+      <button type="button" class="chip" data-band="high">10~20만 고숙성</button>
+    </div>
+    <div class="wine-list" id="rec-list"></div>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div class="panel" id="wp-variety" hidden>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">품종 가이드</h1>
+      <span class="sub" id="variety-count"></span>
+    </div>
+    <label class="search-box">
+      <span aria-hidden="true">🔎</span>
+      <input class="search-input" id="variety-search" type="search" placeholder="품종 검색 (예: 진판델, 까쇼)" aria-label="품종 검색">
+    </label>
+    <div class="wine-list" id="variety-list"></div>
+    <div class="empty-note" id="variety-empty" hidden>검색 결과가 없어</div>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div class="panel" id="wp-storage" hidden>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">와인 보관</h1>
+      <span class="sub">코라뱅 대체 · 단기 vs 장기</span>
+    </div>
+    <div class="section-label">단기 보관</div>
+    <div class="wine-list" id="storage-short-list"></div>
+    <div class="section-label">장기 보관</div>
+    <div class="wine-list" id="storage-long-list"></div>
+    <div class="note-box" id="storage-note"></div>
+    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
+      <span>와인 가이드 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
 </div>
+
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="메뉴" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-brand">커피 &amp; 와인</div>
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="메뉴 닫기">✕</button>
+  </div>
+  <nav aria-label="화면 메뉴">
+    <div class="drawer-section">☕ 커피</div>
+    <button type="button" class="drawer-item" data-screen="coffee-calc">계산기</button>
+    <button type="button" class="drawer-item" data-screen="coffee-recipe">레시피</button>
+    <button type="button" class="drawer-item" data-screen="coffee-glossary">용어</button>
+    <div class="drawer-section">🍷 와인</div>
+    <button type="button" class="drawer-item" data-screen="wine-tasting">시음 기록</button>
+    <button type="button" class="drawer-item" data-screen="wine-recommend">추천 후보</button>
+    <button type="button" class="drawer-item" data-screen="wine-variety">품종 가이드</button>
+    <button type="button" class="drawer-item" data-screen="wine-storage">보관 (코라뱅)</button>
+  </nav>
+</aside>
 
 <script>
 const BEANS = {
@@ -638,10 +1073,10 @@ const BEANS = {
     label: '커클랜드 디카페인',
     title: '커클랜드 시그니처 디카페인 블렌드',
     meta: '스위스 워터 · 미디엄~다크',
-    temp: '88~90',
+    temp: '88',
     baseGrind: '2시 반~3시 시작 (물 빠지면 MEDIUM 쪽 1~2칸)',
     largeGrind: '2시 반~3시 방향 그대로 (350ml↑에서는 너무 곱지 않게)',
-    tip: '미디엄~다크 디카페인이라 온도를 낮추고 목표 시간 안에 끊어야 떫고 탄 맛이 안 올라와.',
+    tip: '미디엄~다크 디카페인이라 온도를 낮추고 목표 시간 안에 끊어야 떫고 탄 맛이 안 올라와. 1:15가 진하면 1:16(연하게) 또는 추출 후 뜨거운 물 20~30ml 가수가 깔끔해.',
     cutOffset: -15
   },
   momos: {
@@ -967,31 +1402,567 @@ function init() {
     render();
   });
 
-  const gBtn = document.getElementById('glossary-btn');
-  const gBody = document.getElementById('glossary-body');
-  const gArrow = document.getElementById('glossary-arrow');
-  gBtn.addEventListener('click', () => {
-    const open = gBody.classList.toggle('open');
-    gBtn.setAttribute('aria-expanded', String(open));
-    gArrow.textContent = open ? '닫기' : '열기';
+  initBrewLogs();
+  initDrawer();
+  initWine();
+  render();
+}
+
+/* ── 내 추출 기록 (localStorage 'brew_logs') ── */
+function initBrewLogs() {
+  const DEFAULT_LOGS = [
+    { id: 'seed-1', date: '2026-12-20', bean: '예가체프', mode: 'HOT', volume: '500ml (1:15)', rating: '딱 좋음', time: '', memo: '3:07 / 499.1g 완벽 추출' },
+    { id: 'seed-2', date: '2026-12-20', bean: '커클랜드 디카페인', mode: 'HOT', volume: '1:15', rating: '진함', time: '', memo: '농도 셈 → 다음엔 1:16 · 88°C 또는 가수 25ml' }
+  ];
+  let logs;
+  try {
+    const raw = localStorage.getItem('brew_logs');
+    const parsed = raw ? JSON.parse(raw) : null;
+    logs = Array.isArray(parsed) ? parsed : DEFAULT_LOGS.slice();
+  } catch (e) {
+    logs = DEFAULT_LOGS.slice();
+  }
+  let rating = localStorage.getItem('brewRating') || '딱 좋음';
+  if (!['진함', '딱 좋음', '연함'].includes(rating)) rating = '딱 좋음';
+
+  const listEl = document.getElementById('brew-log-list');
+  const countEl = document.getElementById('brew-log-count');
+  const memoEl = document.getElementById('brew-memo');
+  const saveBtn = document.getElementById('brew-save');
+  const ratingChips = Array.from(document.querySelectorAll('#brew-rating-chips .chip'));
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function persist() {
+    try { localStorage.setItem('brew_logs', JSON.stringify(logs)); } catch (e) {}
+  }
+  function paintRating() {
+    ratingChips.forEach(c => c.classList.toggle('active', c.dataset.rating === rating));
+  }
+  function renderLogs() {
+    listEl.innerHTML = '';
+    countEl.textContent = `총 ${logs.length}건`;
+    if (!logs.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.style.background = 'var(--fill)';
+      empty.style.borderRadius = '12px';
+      empty.textContent = '아직 기록이 없어. 추출 후 위에서 저장해 봐.';
+      listEl.appendChild(empty);
+      return;
+    }
+    logs.forEach(log => {
+      const row = document.createElement('div');
+      row.className = 'log-item';
+      const line = [log.date, log.bean, log.mode, log.volume, log.rating, log.time, log.memo].filter(Boolean).join(' · ');
+      row.innerHTML = `<div class="log-text">${esc(line)}</div><button type="button" class="log-del" aria-label="기록 삭제">✕</button>`;
+      row.querySelector('.log-del').addEventListener('click', () => {
+        logs = logs.filter(x => x.id !== log.id);
+        persist();
+        renderLogs();
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+  ratingChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      rating = chip.dataset.rating;
+      localStorage.setItem('brewRating', rating);
+      paintRating();
+    });
   });
 
-  const panels = { calc: document.getElementById('panel-calc'), guide: document.getElementById('panel-guide') };
-  const tabs = document.querySelectorAll('.tab');
-  function setTab(name) {
-    if (!panels[name]) name = 'calc';
-    tabs.forEach(t => {
-      const on = t.id === 'tab-' + name;
-      t.classList.toggle('active', on);
-      t.setAttribute('aria-selected', String(on));
+  saveBtn.addEventListener('click', () => {
+    const now = new Date();
+    const p2 = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const bean = BEANS[state.bean];
+    logs.unshift({
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      date: stamp,
+      bean: bean.label,
+      mode: state.mode === 'ice' ? 'ICE' : 'HOT',
+      volume: `${state.ml}ml (1:${state.ratio})`,
+      rating: rating,
+      time: timerSec > 0 ? fmtSec(timerSec) : '',
+      memo: memoEl.value.trim()
     });
-    Object.keys(panels).forEach(k => { panels[k].hidden = k !== name; });
-    localStorage.setItem('tab', name);
-  }
-  tabs.forEach(t => t.addEventListener('click', () => setTab(t.id.slice(4))));
-  setTab(localStorage.getItem('tab') === 'guide' ? 'guide' : 'calc');
+    persist();
+    renderLogs();
+    memoEl.value = '';
+  });
 
-  render();
+  paintRating();
+  persist();
+  renderLogs();
+}
+
+/* ── 슬라이드 드로어 메뉴 ── */
+function initDrawer() {
+  const SCREENS = {
+    'coffee-calc': { title: '☕ 커피 · 계산기', panel: 'panel-calc' },
+    'coffee-recipe': { title: '☕ 커피 · 레시피', panel: 'panel-guide' },
+    'coffee-glossary': { title: '☕ 커피 · 용어', panel: 'panel-glossary' },
+    'wine-tasting': { title: '🍷 와인 · 시음 기록', panel: 'wp-tasting' },
+    'wine-recommend': { title: '🍷 와인 · 추천 후보', panel: 'wp-recommend' },
+    'wine-variety': { title: '🍷 와인 · 품종 가이드', panel: 'wp-variety' },
+    'wine-storage': { title: '🍷 와인 · 보관 (코라뱅)', panel: 'wp-storage' }
+  };
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const menuBtn = document.getElementById('menu-btn');
+  const closeBtn = document.getElementById('drawer-close');
+  const titleEl = document.getElementById('screen-title');
+  const items = Array.from(document.querySelectorAll('.drawer-item'));
+
+  function openDrawer() {
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  function setScreen(id) {
+    const key = SCREENS[id] ? id : 'coffee-calc';
+    Object.keys(SCREENS).forEach(k => {
+      const p = document.getElementById(SCREENS[k].panel);
+      if (p) p.hidden = k !== key;
+    });
+    items.forEach(it => {
+      const on = it.dataset.screen === key;
+      it.classList.toggle('active', on);
+      it.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+    titleEl.textContent = SCREENS[key].title;
+    localStorage.setItem('screen', key);
+    closeDrawer();
+  }
+
+  menuBtn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+  items.forEach(it => it.addEventListener('click', () => setScreen(it.dataset.screen)));
+  setScreen(localStorage.getItem('screen') || 'coffee-calc');
+}
+
+/* ── 와인 화면 데이터 & 렌더 ── */
+function initWine() {
+  const TASTINGS = [
+    {
+      name: '8 Years in the Desert',
+      sub: '2026-12-01 · 미국 나파 밸리 · 15.4~16%',
+      price: '8~10만',
+      specs: [
+        ['날짜', '2026-12-01'],
+        ['산지', '미국 나파 밸리'],
+        ['생산자', '오린 스위프트 (Orin Swift)'],
+        ['블렌드', '진판델 + 쁘띠 시라 + 시라'],
+        ['도수', '15.4~16%'],
+        ['가격대', '8~10만 원대']
+      ],
+      notes: [
+        '프렌치 오크만 사용 → 미국 오크 특유의 <b>바닐라·코코넛 단맛이 덜함</b>',
+        '같은 진판델 계열 카니버(아메리칸 오크·직관적 바닐라)와 대비되는 절제된 스타일'
+      ],
+      quote: '도협 한줄 · “먼가 미국와인 같지 않은데?”'
+    },
+    {
+      name: 'Macán 2020',
+      sub: '2026-12-01 · 스페인 리오하 · 템프라니요 100%',
+      price: '13~16만',
+      specs: [
+        ['날짜', '2026-12-01'],
+        ['산지', '스페인 리오하'],
+        ['품종·도수', '템프라니요 100% · 14%'],
+        ['가격대', '13~16만 원대'],
+        ['스타일', '향이 잘 피어나는 스타일']
+      ],
+      notes: [
+        '베가 시실리아 × 로칠드 합작 · 오크 + 장기 병숙성',
+        '체리·삼나무·가죽·코코아 향'
+      ],
+      quote: '도협 메모 · “8 Years보다 향이 훨씬 잘 피어남”'
+    },
+    {
+      name: '카니버 진판델 2022',
+      sub: '2026-12-17 · 미국 캘리포니아 · 진판델 100% · 14.5%',
+      price: '~2만',
+      specs: [
+        ['날짜', '2026-12-17'],
+        ['산지', '미국 캘리포니아'],
+        ['품종·도수', '진판델 100% · 14.5%'],
+        ['가격대', '데일리 ~2만 원대'],
+        ['시음량', '동호회 모임 · 반 병(375ml, 약 315 kcal)']
+      ],
+      notes: [
+        '아메리칸 오크의 <b>직관적인 바닐라 단맛</b> — 블랙베리 잼·검은 체리·자두 + 바닐라·모카·후추',
+        '오픈 직후 시큼하면 <b>10~15분 브리딩</b>(잔에 스월링) → 단맛이 올라옴',
+        '식초·매니큐어 냄새가 나면 산화 변질이니 주의'
+      ],
+      quote: '오픈 직후 한마디 · “이거 왜 시큼함??”'
+    },
+    {
+      name: '1879 W 까사미엔또 레드',
+      sub: '2026-12-19 · 스페인 무르시아 · 모나스트렐+보발 · 12%',
+      price: '1만 원대',
+      specs: [
+        ['날짜', '2026-12-19'],
+        ['산지', '스페인 무르시아'],
+        ['블렌드·도수', '모나스트렐(Monastrell) + 보발(Bobal) · 12%'],
+        ['레스토랑', '보틀 3.5~3.9만 원 · 글라스 7,000원'],
+        ['소매가', '1만 원대 초중반 데일리']
+      ],
+      notes: [
+        '가볍고 무난한 연회·테이블용 데일리 와인 (Casamiento = 스페인어로 ‘결혼’)',
+        '수입사 공식몰은 주류법상 가격 비공개(전화상담 전용)'
+      ],
+      quote: ''
+    }
+  ];
+
+  const RECS = [
+    {
+      band: 'high',
+      name: '토레스 마스 라 플라나',
+      sub: '스페인 · 12~16만 · 카베르네 소비뇽 100% 고숙성',
+      price: '12~16만',
+      specs: [
+        ['분류', '10~20만 고숙성'],
+        ['산지', '스페인'],
+        ['품종', '카베르네 소비뇽 100% 고숙성']
+      ],
+      notes: ['10~20만 원대 까쇼 100% 고숙성 가성비 후보 (2026-12-01 추천)']
+    },
+    {
+      band: 'high',
+      name: '산타 리타 카사 레알',
+      sub: '칠레 · 15~19만 · 카베르네 소비뇽 100% 고숙성',
+      price: '15~19만',
+      specs: [
+        ['분류', '10~20만 고숙성'],
+        ['산지', '칠레'],
+        ['품종', '카베르네 소비뇽 100% 고숙성']
+      ],
+      notes: ['10~20만 원대 까쇼 100% 고숙성 후보 (2026-12-01 추천)']
+    },
+    {
+      band: 'high',
+      name: '케이머스 나파 밸리',
+      sub: '미국 · 13~17만 · 카베르네 소비뇽 100% 고숙성',
+      price: '13~17만',
+      specs: [
+        ['분류', '10~20만 고숙성'],
+        ['산지', '미국'],
+        ['품종', '카베르네 소비뇽 100% 고숙성']
+      ],
+      notes: ['10~20만 원대 까쇼 100% 고숙성 후보 (2026-12-01 추천)']
+    },
+    {
+      band: 'high',
+      name: '샤또 디쌍 (Château d\'Issan)',
+      sub: '프랑스 마고 3등급 · 까쇼 + 메를로 블렌드',
+      price: '가격 미확인',
+      specs: [
+        ['분류', '고숙성 후보'],
+        ['산지', '프랑스 보르도 마고 (Margaux)'],
+        ['등급', '그랑 크뤼 클라세 3등급'],
+        ['블렌드', '카베르네 소비뇽 55~65% + 메를로 30~40% + 카베르네 프랑·말벡·쁘띠 베르도 1~3%씩']
+      ],
+      notes: [
+        '보르도 좌안 마고 지역 · 빈티지에 따라 소량 품종 비율이 조금씩 달라짐',
+        '가격은 확인되지 않아 시세 확인 필요'
+      ]
+    },
+    {
+      band: 'daily',
+      name: '몬테스 알파 까쇼',
+      sub: '칠레 · 39,000원 · 프렌치 오크 숙성',
+      price: '39,000원',
+      specs: [
+        ['분류', '데일리 2~4만'],
+        ['가격', '39,000원'],
+        ['산지', '칠레'],
+        ['특징', '프렌치 오크 숙성 · 가장 탄탄한 밸런스']
+      ],
+      notes: ['2026-12-19 편의점 진열대 추천']
+    },
+    {
+      band: 'daily',
+      name: '한(HAHN) 까쇼',
+      sub: '미국 캘리포니아 · 35,000원 · 진한 과실',
+      price: '35,000원',
+      specs: [
+        ['분류', '데일리 2~4만'],
+        ['가격', '35,000원'],
+        ['산지', '미국 캘리포니아'],
+        ['특징', '진한 과실 · 바닐라 오크']
+      ],
+      notes: ['2026-12-19 편의점 진열대 추천']
+    },
+    {
+      band: 'daily',
+      name: '페레즈 크루즈 그란 리제르바 까쇼',
+      sub: '칠레 마이포 밸리 · 25,800원 · 가성비',
+      price: '25,800원',
+      specs: [
+        ['분류', '데일리 2~4만'],
+        ['가격', '25,800원'],
+        ['산지', '칠레 마이포 밸리'],
+        ['특징', '가성비']
+      ],
+      notes: ['2026-12-19 편의점 진열대 추천']
+    }
+  ];
+
+  const VARIETIES = [
+    {
+      name: '까베르네 소비뇽', en: 'Cabernet Sauvignon', aliases: '까쇼 cabernet sauvignon',
+      skin: '작음 · 매우 두꺼움', tannin: '최강', acid: '중~높음', body: '풀바디',
+      role: '뼈대 · 척추', roleDesc: '구조감 · 장기 숙성',
+      desc: '잉크색에 블랙커런트·삼나무 향. 작은 포도알+두꺼운 껍질로 색·타닌·바디가 모두 최상급.',
+      rep: '5대 샤또 · 오퍼스 원'
+    },
+    {
+      name: '메를로', en: 'Merlot', aliases: 'merlot',
+      skin: '큼 · 중간~얇음', tannin: '중하(둥글)', acid: '중', body: '중바디',
+      role: '살집 · 완충재', roleDesc: '부드러움 보강',
+      desc: '까쇼의 떫음을 둥글게 매워 주는 역할. 잘 익은 자두·초콜릿 같은 부드러운 질감.',
+      rep: '덕혼 · 보르도 우안'
+    },
+    {
+      name: '진판델', en: 'Zinfandel', aliases: 'zinfandel',
+      skin: '큼(빡빡) · 얇음', tannin: '중하', acid: '낮음~중', body: '풀바디',
+      role: '과실미 · 볼륨', roleDesc: '고도수 풍만함',
+      desc: '껍질은 얇지만 당도가 폭발해 도수 15~16%까지 올라가는 풍만한 스타일.',
+      rep: '8 Years in the Desert · 카니버'
+    },
+    {
+      name: '템프라니요', en: 'Tempranillo', aliases: 'tempranillo',
+      skin: '중간 · 두꺼운 편', tannin: '중상(실키)', acid: '중', body: '중바디',
+      role: '단독 주연 · 중용', roleDesc: '균형감',
+      desc: '가죽·삼나무·체리 향, 병 숙성으로 아로마가 폭발하는 스타일.',
+      rep: '마칸 2020'
+    },
+    {
+      name: '시라 / 쉬라즈', en: 'Syrah / Shiraz', aliases: '시라 쉬라즈 syrah shiraz',
+      skin: '중간 · 두꺼움', tannin: '강함', acid: '중간', body: '풀바디',
+      role: '향신료 · 색감', roleDesc: '후추 · 보랏빛',
+      desc: '프랑스 시라는 후추·훈연, 호주 쉬라즈는 과일잼·초콜릿. 100% 같은 품종이고 1830년대 호주로 건너갔어.',
+      rep: '북부 론 단독 · 호주 바로사 고목'
+    },
+    {
+      name: '산지오베제', en: 'Sangiovese', aliases: 'sangiovese',
+      skin: '중간 · 중간~얇음', tannin: '중상', acid: '매우 높음', body: '중바디',
+      role: '산도 · 식욕 자극', roleDesc: '메인 배역',
+      desc: '맑은 루비색과 쨍한 산도. 까쇼를 섞으면 슈퍼 투스칸이 된다.',
+      rep: '티냐넬로'
+    },
+    {
+      name: '모나스트렐', en: 'Monastrell', aliases: '모나스트렐 무르베드르 mourvedre monastrell',
+      skin: '작음 · 매우 두꺼움', tannin: '강함', acid: '낮음~중', body: '풀바디',
+      role: '탱커 · 근육', roleDesc: '색 · 도수 · 파워',
+      desc: '15%대 고도수에 다크초콜릿·블랙베리 잼.',
+      rep: '브루토 · 까사미엔또(모나스트렐+보발)'
+    },
+    {
+      name: '카베르네 프랑', en: 'Cabernet Franc', aliases: '카베르네 프랑 cabernet franc',
+      skin: '중간 · 얇은 편', tannin: '중하', acid: '높음', body: '중~라이트',
+      role: '조미료', roleDesc: '꽃 · 라즈베리 · 허브 향',
+      desc: '까쇼의 부모 품종으로 우아함을 보태는 역할.',
+      rep: '티냐넬로 5%'
+    },
+    {
+      name: '그르나슈', en: 'Grenache / Garnacha', aliases: '그르나슈 가르나차 grenache garnacha',
+      skin: '큼 · 매우 얇음', tannin: '약함', acid: '낮음~중', body: '중~라이트',
+      role: '단내 · 부드러움', roleDesc: 'GSM 완충',
+      desc: '딸기잼·시나몬 향에 도수 14.5~15.5%까지 오르는 남부 론의 주연.',
+      rep: '남부 론 GSM'
+    },
+    {
+      name: '쁘띠 베르도', en: 'Petit Verdot', aliases: '쁘띠 베르도 petit verdot',
+      skin: '매우 작음 · 두꺼움', tannin: '매우 강함', acid: '중', body: '풀바디',
+      role: '소금 · 후추', roleDesc: '색 · 타닌 · 제비꽃 향',
+      desc: '보르도 블렌딩에 2~5% 넣어 마지막을 딱 조여 주는 역할.',
+      rep: '보르도 블렌딩 2~5%'
+    },
+    {
+      name: '말벡', en: 'Malbec', aliases: '말벡 malbec',
+      skin: '작음 · 두꺼움', tannin: '중~강', acid: '중간', body: '풀바디',
+      role: '살집 · 색', roleDesc: '보조 → 아르헨티나 단독 주연',
+      desc: '짙은 자주색에 블랙베리·자두·제비꽃·코코아. 보르도에서는 소량 보조 품종이고, 아르헨티나 멘도사에서는 고도 재배로 신선한 산도를 살린 단독 주연.',
+      rep: '아르헨티나 멘도사'
+    }
+  ];
+
+  const SHORT_STORAGE = [
+    {
+      name: '프라이빗 프리저브',
+      sub: '아르곤 스프레이 · 단기',
+      price: '2만 원대',
+      specs: [
+        ['종류', '아르곤 가스 스프레이'],
+        ['가격대', '2만 원대'],
+        ['구분', '단기 보관']
+      ],
+      notes: ['병 속 공기를 아르곤 가스로 밀어내 산화를 늦추는 스프레이']
+    },
+    {
+      name: '바큐빈',
+      sub: '진공 마개 · 단기',
+      price: '1~2만 원대',
+      specs: [
+        ['종류', '진공 펌프 마개'],
+        ['가격대', '1~2만 원대'],
+        ['구분', '단기 보관']
+      ],
+      notes: ['펌프로 병 안 공기를 빼는 가장 간단한 대안']
+    },
+    {
+      name: '코라뱅 피벗',
+      sub: '코라뱅 단기 라인 · 10~15만',
+      price: '10~15만 원대',
+      specs: [
+        ['종류', '코르크를 통과해 한 잔씩 따르는 방식'],
+        ['가격대', '10~15만 원대'],
+        ['구분', '단기 보관']
+      ],
+      notes: ['장기 보관용 타임리스보다 저렴한 단기 보관 라인']
+    }
+  ];
+
+  const LONG_STORAGE = [
+    {
+      name: '타임리스 모델 3',
+      sub: '코르크를 따지 않는 방식 · 직구',
+      price: '15~20만 원대',
+      specs: [
+        ['종류', '코르크를 따지 않고 한 잔씩 따르는 방식'],
+        ['가격대', '직구 15~20만 원대'],
+        ['구분', '장기 보관'],
+        ['핵심 특허', 'US 8,746,502 → 2031-12-11 만료'],
+        ['개량 특허', '2033~2034년 만료']
+      ],
+      notes: [
+        '장기 보관은 사실상 유일한 대안',
+        '2032년쯤 가성비 대체품이 풀릴 것으로 예상'
+      ]
+    }
+  ];
+
+  function specHtml(rows) {
+    return '<dl class="spec">' + rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('') + '</dl>';
+  }
+  function notesHtml(notes) {
+    if (!notes || !notes.length) return '';
+    return '<ul>' + notes.map(n => `<li>${n}</li>`).join('') + '</ul>';
+  }
+  function makeAcc(opts) {
+    const d = document.createElement('details');
+    d.className = 'acc';
+    d.innerHTML = `
+      <summary>
+        <span class="acc-left">
+          <span class="acc-title">${opts.title}</span>
+          <span class="acc-sub">${opts.sub}</span>
+        </span>
+        <span class="acc-right">
+          <span class="acc-price">${opts.price}</span>
+          <span class="acc-arrow" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <div class="acc-body">${opts.body}</div>`;
+    return d;
+  }
+
+  // 1) 시음 기록
+  const tastingList = document.getElementById('tasting-list');
+  TASTINGS.forEach(w => {
+    const body = specHtml(w.specs) + notesHtml(w.notes) + (w.quote ? `<div class="quote-box">${w.quote}</div>` : '');
+    tastingList.appendChild(makeAcc({ title: w.name, sub: w.sub, price: w.price, body }));
+  });
+  document.getElementById('tasting-count').textContent = `내가 마신 ${TASTINGS.length}병`;
+
+  // 2) 추천 · 구매 후보
+  const recList = document.getElementById('rec-list');
+  RECS.forEach(r => {
+    const el = makeAcc({ title: r.name, sub: r.sub, price: r.price, body: specHtml(r.specs) + notesHtml(r.notes) });
+    el.dataset.band = r.band;
+    recList.appendChild(el);
+  });
+  const recFilter = document.getElementById('rec-filter');
+  const recCount = document.getElementById('rec-count');
+  function applyRecFilter(band) {
+    let n = 0;
+    recList.querySelectorAll('details.acc').forEach(el => {
+      const show = band === 'all' || el.dataset.band === band;
+      el.hidden = !show;
+      if (show) n++;
+    });
+    recCount.textContent = `${n}개`;
+  }
+  recFilter.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      recFilter.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
+      applyRecFilter(btn.dataset.band);
+    });
+  });
+  applyRecFilter('all');
+
+  // 3) 품종 가이드
+  const varietyList = document.getElementById('variety-list');
+  VARIETIES.forEach(v => {
+    const body = specHtml([
+      ['껍질 두께', v.skin],
+      ['타닌 / 산도', `${v.tannin} / 산도 ${v.acid}`],
+      ['바디', v.body],
+      ['블렌딩 역할', `${v.role} — ${v.roleDesc}`],
+      ['대표 사례', v.rep]
+    ]) + notesHtml([v.desc]);
+    const el = makeAcc({
+      title: `${v.name}<small>${v.en}</small>`,
+      sub: `타닌 ${v.tannin} · ${v.body}`,
+      price: v.role,
+      body
+    });
+    el.dataset.keywords = [v.name, v.en, v.aliases, v.skin, v.tannin, v.acid, v.body, v.role, v.roleDesc, v.desc, v.rep].join(' ').toLowerCase();
+    varietyList.appendChild(el);
+  });
+  const varietyCount = document.getElementById('variety-count');
+  const varietySearch = document.getElementById('variety-search');
+  const varietyEmpty = document.getElementById('variety-empty');
+  varietyCount.textContent = `${VARIETIES.length}개 품종`;
+  varietySearch.addEventListener('input', () => {
+    const q = varietySearch.value.trim().toLowerCase();
+    let n = 0;
+    varietyList.querySelectorAll('details.acc').forEach(el => {
+      const hit = !q || el.dataset.keywords.includes(q);
+      el.hidden = !hit;
+      if (hit) n++;
+    });
+    varietyEmpty.hidden = n > 0;
+    varietyCount.textContent = q ? `${n}개 결과` : `${VARIETIES.length}개 품종`;
+  });
+
+  // 4) 보관 (코라뱅)
+  const storageShort = document.getElementById('storage-short-list');
+  SHORT_STORAGE.forEach(s => {
+    storageShort.appendChild(makeAcc({ title: s.name, sub: s.sub, price: s.price, body: specHtml(s.specs) + notesHtml(s.notes) }));
+  });
+  const storageLong = document.getElementById('storage-long-list');
+  LONG_STORAGE.forEach(s => {
+    storageLong.appendChild(makeAcc({ title: s.name, sub: s.sub, price: s.price, body: specHtml(s.specs) + notesHtml(s.notes) }));
+  });
+  document.getElementById('storage-note').innerHTML = '<b>특허 만료 타임라인</b> · 핵심 특허 US 8,746,502는 2031-12-11, 개량 특허는 2033~2034년 만료 → 2032년쯤 가성비 대체품이 풀릴 전망. 그 전까지 짧게 마실 거면 프라이빗 프리저브·바큐빈·코라뱅 피벗, 장기 보관은 타임리스 모델 3.';
 }
 
 init();
