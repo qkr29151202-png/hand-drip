@@ -206,6 +206,46 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .ratio-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ratio-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+    flex-wrap: wrap;
+  }
+  .ratio-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .ratio-desc {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--quiet);
+    margin-left: auto;
+    text-align: right;
+  }
+  .ratio-desc b {
+    color: var(--text);
+    font-weight: 800;
+  }
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ratio-btn {
+    padding: 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -925,17 +965,25 @@
       <span class="ml-unit">ml</span>
     </div>
 
-    <div class="ratio-row">
-      <div class="presets" id="ml-presets">
-        <button type="button" class="mini-btn" data-ml="180">180ml</button>
-        <button type="button" class="mini-btn" data-ml="250">250ml</button>
-        <button type="button" class="mini-btn" data-ml="300">300ml</button>
-        <button type="button" class="mini-btn" data-ml="500">500ml</button>
+    <div class="presets" id="ml-presets">
+      <button type="button" class="mini-btn" data-ml="180">180ml</button>
+      <button type="button" class="mini-btn" data-ml="250">250ml</button>
+      <button type="button" class="mini-btn" data-ml="300">300ml</button>
+      <button type="button" class="mini-btn" data-ml="500">500ml</button>
+    </div>
+
+    <div class="ratio-block">
+      <div class="ratio-head">
+        <span class="ratio-label">추출 비율</span>
+        <span class="ratio-desc" id="ratio-desc"><b>1:15 기본</b> · 가장 무난한 표준</span>
       </div>
-      <div class="presets" id="ratio-presets">
-        <button type="button" class="mini-btn" data-ratio="14">1:14 진하게</button>
-        <button type="button" class="mini-btn" data-ratio="15">1:15 기본</button>
-        <button type="button" class="mini-btn" data-ratio="16">1:16 연하게</button>
+      <div class="ratio-grid" id="ratio-presets" role="group" aria-label="추출 비율 선택">
+        <button type="button" class="mini-btn ratio-btn" data-ratio="13">1:13</button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="14">1:14</button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="15">1:15</button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="16">1:16</button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="17">1:17</button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="18">1:18</button>
       </div>
     </div>
   </div>
@@ -1534,6 +1582,15 @@ const BEANS = {
   }
 };
 
+const RATIOS = {
+  13: { name: '아주 진하게', desc: '묵직하고 진한 맛' },
+  14: { name: '진하게', desc: '바디감 있는 한 잔' },
+  15: { name: '기본', desc: '가장 무난한 표준' },
+  16: { name: '연하게', desc: '산미와 향이 또렷하게' },
+  17: { name: '아주 연하게', desc: '깔끔하고 가볍게' },
+  18: { name: '티라이크', desc: '차처럼 산뜻하게' }
+};
+
 let state = {
   bean: localStorage.getItem('bean') || 'yirgacheffe',
   mode: localStorage.getItem('mode') === 'ice' ? 'ice' : 'hot',
@@ -1542,7 +1599,7 @@ let state = {
 };
 if (!BEANS[state.bean]) state.bean = 'yirgacheffe';
 if (!Number.isFinite(state.ml) || state.ml < 100) state.ml = 300;
-if (![14, 15, 16].includes(state.ratio)) state.ratio = 15;
+if (!RATIOS[state.ratio]) state.ratio = 15;
 
 let timerSec = 0;
 let timerId = null;
@@ -1688,7 +1745,11 @@ function render() {
   });
   document.querySelectorAll('#ratio-presets .mini-btn').forEach(el => {
     el.classList.toggle('active', Number(el.dataset.ratio) === state.ratio);
+    el.setAttribute('aria-pressed', Number(el.dataset.ratio) === state.ratio ? 'true' : 'false');
   });
+  const ratioInfo = RATIOS[state.ratio] || RATIOS[15];
+  const ratioDescEl = document.getElementById('ratio-desc');
+  if (ratioDescEl) ratioDescEl.innerHTML = `<b>1:${state.ratio} ${ratioInfo.name}</b> · ${ratioInfo.desc}`;
 
   document.getElementById('ml-label').textContent = plan.isIce ? '완성 목표량' : '추출 물 양';
   document.getElementById('bean-title').textContent = plan.bean.title;
