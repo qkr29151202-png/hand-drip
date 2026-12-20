@@ -2929,9 +2929,9 @@ function coffeeMapSVG(coffeePins) {
     <rect x="0" y="65" width="360" height="50" fill="var(--amber)" opacity=".14"/>
     <line x1="0" y1="65" x2="360" y2="65" stroke="var(--amber)" stroke-width=".8" stroke-dasharray="4 3" opacity=".65"/>
     <line x1="0" y1="115" x2="360" y2="115" stroke="var(--amber)" stroke-width=".8" stroke-dasharray="4 3" opacity=".65"/>
-    <text x="6" y="61" font-size="6.5" font-weight="700" fill="var(--quiet)">커피 벨트 25°N</text>
-    <text x="6" y="125" font-size="6.5" font-weight="700" fill="var(--quiet)">25°S</text>
     <g class="map-land">${WORLD_LAND_PATHS}</g>
+    <text x="148" y="62" text-anchor="middle" font-size="6.5" font-weight="700" fill="var(--quiet)">커피 벨트 25°N ~ 25°S</text>
+    <text x="148" y="124" text-anchor="middle" font-size="6.5" font-weight="700" fill="var(--quiet)">25°S</text>
     ${mapPinsHTML(coffeePins)}
   </svg>`;
 }
@@ -2942,9 +2942,9 @@ function wineMapSVG(mainPins, euPins) {
     <rect x="0" y="0" width="360" height="180" rx="10" fill="var(--fill)"/>
     <rect x="0" y="40" width="360" height="20" fill="var(--wine)" opacity=".13"/>
     <rect x="0" y="120" width="360" height="20" fill="var(--wine)" opacity=".13"/>
-    <text x="6" y="37" font-size="6.5" font-weight="700" fill="var(--quiet)">북반구 와인 벨트 30~50°N</text>
-    <text x="6" y="147" font-size="6.5" font-weight="700" fill="var(--quiet)">남반구 30~50°S</text>
     <g class="map-land">${WORLD_LAND_PATHS}</g>
+    <text x="140" y="37" text-anchor="middle" font-size="6.5" font-weight="700" fill="var(--quiet)">북반구 와인 벨트 30~50°N</text>
+    <text x="152" y="148" text-anchor="middle" font-size="6.5" font-weight="700" fill="var(--quiet)">남반구 30~50°S</text>
     <circle cx="187" cy="46" r="11" fill="none" stroke="var(--faint)" stroke-width=".8" stroke-dasharray="3 2"/>
     <line x1="178" y1="54" x2="98" y2="106" stroke="var(--faint)" stroke-width=".7" stroke-dasharray="3 2"/>
     <g clip-path="url(#wine-eu-clip)"><g transform="translate(5,110) scale(2.55) translate(-168,-36)"><g class="map-inset-land">${WORLD_LAND_PATHS}</g></g></g>
