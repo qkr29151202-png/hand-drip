@@ -938,6 +938,129 @@
   .log-date { font-size: 11.5px; font-weight: 700; color: var(--faint); white-space: nowrap; }
   .log-memo-text { font-size: 13px; line-height: 1.45; color: var(--text); font-weight: 600; }
   .log-memo-text.empty { color: var(--faint); font-weight: 500; }
+  /* ── 지도 산지 상세 바텀시트 ── */
+  #gl-origin-map, #region-map-card { scroll-margin-top: 68px; }
+  .map-pin circle.ring { fill: none; stroke-width: 1.3; opacity: 0; }
+  .map-pin.active circle.ring { opacity: .95; animation: pin-pulse 1.8s ease-in-out infinite; }
+  .map-pin.coffee circle.ring { stroke: #B45309; }
+  .map-pin.wine circle.ring { stroke: #6B1D33; }
+  @media (prefers-color-scheme: dark) {
+    .map-pin.coffee circle.ring { stroke: #FBBF24; }
+    .map-pin.wine circle.ring { stroke: #E8A7B8; }
+  }
+  .map-pin.active circle.dot { transform-box: fill-box; transform-origin: center; transform: scale(1.3); }
+  .map-pin .map-pin-label {
+    display: none;
+    font-size: 6.3px;
+    font-weight: 800;
+    fill: var(--text);
+    paint-order: stroke;
+    stroke: var(--card);
+    stroke-width: 2.6px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .map-pin.active .map-pin-label { display: block; }
+  @keyframes pin-pulse { 0%, 100% { opacity: .95; } 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .map-pin.active circle.ring { animation: none; } }
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgb(0 0 0 / .32);
+    opacity: 0; pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .map-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+    width: 100%; max-width: 560px; margin: 0 auto;
+    max-height: 58vh;
+    background: var(--card);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 34px rgb(0 0 0 / .22);
+    padding: 8px 18px calc(10px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 0s linear 260ms;
+  }
+  .map-sheet.open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 0s;
+  }
+  body.sheet-open { overflow: hidden; }
+  .sheet-grip { width: 38px; height: 4px; border-radius: 999px; background: var(--fill-strong); margin: 0 auto 8px; flex-shrink: 0; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; flex-shrink: 0; }
+  .sheet-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sheet-kicker { font-size: 11.5px; font-weight: 800; color: var(--amber); letter-spacing: .01em; }
+  .map-sheet[data-kind="wine"] .sheet-kicker { color: var(--wine); }
+  .sheet-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .sheet-title small { font-size: 12.5px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
+  .sheet-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
+  .sheet-sub { font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sheet-tag { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); white-space: nowrap; }
+  .sheet-alt { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--key); color: var(--on-key); white-space: nowrap; }
+  .map-sheet[data-kind="wine"] .sheet-tag { background: var(--wine-soft); color: var(--wine); }
+  .sheet-close {
+    appearance: none; border: 0; flex-shrink: 0;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--fill); color: var(--text);
+    font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .sheet-close:active { transform: scale(.95); }
+  .sheet-body {
+    padding: 2px 0 8px;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    font-size: 13.5px; line-height: 1.5; color: var(--text);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sheet-body .spec { display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; margin: 0; }
+  .alt-svg { display: block; width: 100%; height: auto; }
+  .sheet-body .spec dt { color: var(--quiet); font-weight: 600; }
+  .sheet-body .spec dd { margin: 0; font-weight: 600; }
+  .sheet-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--quiet); }
+  .sheet-body li b { color: var(--text); }
+  .sheet-foot { display: flex; justify-content: center; padding-top: 4px; flex-shrink: 0; }
+  /* ── 포도 품종 필터 · 미터 ── */
+  #variety-filter .chip { min-height: 40px; padding: 0 13px; font-size: 13px; }
+  details.acc.variety summary { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px; }
+  .var-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .var-head .acc-title { flex: 0 1 auto; }
+  .role-pill { margin-left: auto; font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--wine-soft); color: var(--wine); white-space: nowrap; }
+  .var-meters { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .meter { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .meter-k { min-width: 22px; }
+  .meter-dots { display: inline-flex; align-items: center; gap: 3px; }
+  .meter-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--fill-strong); display: inline-block; }
+  .meter-dots i.on { background: var(--wine); }
+  .meter-dots i.half { background: linear-gradient(90deg, var(--wine) 0 50%, var(--fill-strong) 50% 100%); }
+  .var-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  /* ── 시음 기록 추가 · 내 메모 ── */
+  .tasting-form { display: flex; flex-direction: column; gap: 10px; }
+  .tf-label { font-size: 12px; font-weight: 800; color: var(--quiet); margin-bottom: -4px; }
+  .form-input {
+    appearance: none; -webkit-appearance: none;
+    width: 100%; min-height: 46px;
+    border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text);
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    padding: 10px 12px; outline: none;
+  }
+  .form-input::placeholder { color: var(--faint); font-weight: 500; }
+  .form-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  input[type="date"].form-input { min-height: 46px; }
+  .tf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tf-chips .chip { min-height: 40px; padding: 0 12px; font-size: 13px; }
+  .tf-msg { font-size: 12.5px; font-weight: 700; color: var(--red); }
+  .wine-memo { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--fill-strong); padding-top: 10px; }
+  .wine-memo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .wine-memo-label { font-size: 12px; font-weight: 800; color: var(--quiet); }
+  .wine-memo-status { font-size: 12px; font-weight: 800; color: var(--green); }
+  .wine-memo-row { display: flex; gap: 6px; align-items: stretch; }
+  .wine-memo-row .form-input { min-height: 44px; font-size: 14px; }
+  .wine-memo-save { flex-shrink: 0; min-height: 44px; padding: 0 14px; }
+  .my-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green); white-space: nowrap; }
+  .my-tag.air-tag { background: var(--wine-soft); color: var(--wine); }
 </style>
 </head>
 <body>
@@ -1168,7 +1291,7 @@
       </div>
       <div class="map-wrap" id="coffee-map"></div>
       <div class="map-chips" id="coffee-map-chips"></div>
-      <div class="map-caption" id="coffee-map-caption">핀이나 산지 이름을 누르면 아래 산지 카드로 이동해.</div>
+      <div class="map-caption" id="coffee-map-caption">핀이나 산지 이름을 누르면 상세 팝업으로 열려.</div>
     </div>
 
     <div class="card gl-section" id="gl-origin">
@@ -1235,6 +1358,55 @@
       <h1 style="font-size:17px;">시음 기록</h1>
       <span class="sub" id="tasting-count"></span>
     </div>
+    <details class="acc" id="tasting-add">
+      <summary>
+        <span class="acc-left">
+          <span class="acc-title">+ 시음 기록 추가</span>
+          <span class="acc-sub">내가 마신 와인 · 평점 · 향과 맛 · 에어링 · 한줄 메모</span>
+        </span>
+        <span class="acc-right"><span class="acc-arrow" aria-hidden="true">▾</span></span>
+      </summary>
+      <div class="acc-body">
+        <div class="tasting-form">
+          <label class="tf-label" for="wl-name">와인명</label>
+          <input class="form-input" id="wl-name" type="text" maxlength="60" placeholder="예: 카니버 진판델 2022" autocomplete="off">
+          <label class="tf-label" for="wl-detail">품종 / 산지</label>
+          <input class="form-input" id="wl-detail" type="text" maxlength="60" placeholder="예: 진판델 100% · 미국 캘리포니아" autocomplete="off">
+          <span class="tf-label" id="wl-rating-label">내 평점</span>
+          <div class="tf-chips" id="wl-rating" role="tablist" aria-labelledby="wl-rating-label">
+            <button type="button" class="chip" data-rating="1">★ 1</button>
+            <button type="button" class="chip" data-rating="2">★ 2</button>
+            <button type="button" class="chip" data-rating="3">★ 3</button>
+            <button type="button" class="chip active" data-rating="4">★ 4</button>
+            <button type="button" class="chip" data-rating="5">★ 5</button>
+          </div>
+          <span class="tf-label" id="wl-aroma-label">향 · 맛 (여러 개 선택)</span>
+          <div class="tf-chips" id="wl-aroma" role="group" aria-labelledby="wl-aroma-label">
+            <button type="button" class="chip" data-aroma="🍒 붉은 과일">🍒 붉은 과일</button>
+            <button type="button" class="chip" data-aroma="🫐 검은 과일">🫐 검은 과일</button>
+            <button type="button" class="chip" data-aroma="🍫 초콜릿·오크">🍫 초콜릿·오크</button>
+            <button type="button" class="chip" data-aroma="🌶️ 향신료·후추">🌶️ 향신료·후추</button>
+            <button type="button" class="chip" data-aroma="🌿 허브·삼나무">🌿 허브·삼나무</button>
+            <button type="button" class="chip" data-aroma="🍯 바닐라·바디">🍯 바닐라·바디</button>
+            <button type="button" class="chip" data-aroma="🍋 상큼한 산미">🍋 상큼한 산미</button>
+          </div>
+          <span class="tf-label" id="wl-air-label">에어링 시간</span>
+          <div class="tf-chips" id="wl-air" role="tablist" aria-labelledby="wl-air-label">
+            <button type="button" class="chip active" data-air="바로">바로</button>
+            <button type="button" class="chip" data-air="30분">30분</button>
+            <button type="button" class="chip" data-air="1시간">1시간</button>
+            <button type="button" class="chip" data-air="2시간+">2시간+</button>
+          </div>
+          <label class="tf-label" for="wl-date">날짜</label>
+          <input class="form-input" id="wl-date" type="date">
+          <label class="tf-label" for="wl-memo">한줄 메모</label>
+          <input class="form-input" id="wl-memo" type="text" maxlength="120" placeholder="예: 바닐라 단맛 강함, 다음엔 30분 브리딩" autocomplete="off">
+          <div class="tf-msg" id="wl-msg" role="status" hidden></div>
+          <button type="button" class="btn-key" id="wl-save">시음 기록 저장</button>
+        </div>
+      </div>
+    </details>
+    <div class="save-msg" id="wl-saved" role="status" hidden></div>
     <div class="wine-list" id="tasting-list"></div>
     <div class="tip-box" id="vivino-note-tasting"></div>
   </div>
@@ -1244,12 +1416,18 @@
       <h1 style="font-size:17px;">포도 품종</h1>
       <span class="sub" id="variety-count"></span>
     </div>
+    <div class="chips" id="variety-filter" role="tablist" aria-label="스타일 필터">
+      <button type="button" class="chip active" data-style="all">전체</button>
+      <button type="button" class="chip" data-style="bold">풀바디·강타닌</button>
+      <button type="button" class="chip" data-style="balance">중바디·밸런스</button>
+      <button type="button" class="chip" data-style="light">부드러움·라이트</button>
+    </div>
     <label class="search-box">
       <span aria-hidden="true">🔎</span>
       <input class="search-input" id="variety-search" type="search" placeholder="품종 검색 (예: 진판델, 까쇼)" aria-label="품종 검색">
     </label>
     <div class="wine-list" id="variety-list"></div>
-    <div class="empty-note" id="variety-empty" hidden>검색 결과가 없어</div>
+    <div class="empty-note" id="variety-empty" hidden>조건에 맞는 품종이 없어</div>
   </div>
 
   <div class="panel" id="wp-region" hidden>
@@ -1264,7 +1442,7 @@
       </div>
       <div class="map-wrap" id="wine-map"></div>
       <div class="map-chips" id="wine-map-chips"></div>
-      <div class="map-caption" id="wine-map-caption">핀이나 산지 이름을 누르면 아래 산지 카드로 이동해.</div>
+      <div class="map-caption" id="wine-map-caption">핀이나 산지 이름을 누르면 상세 팝업으로 열려.</div>
     </div>
     <label class="search-box">
       <span aria-hidden="true">🔎</span>
@@ -1283,6 +1461,7 @@
 
     <div class="jump-row">
       <a class="jump-chip" href="#wg-principle">🍷 맛의 원리</a>
+      <a class="jump-chip" href="#wg-aeration">💨 에어링</a>
       <a class="jump-chip" href="#wg-varieties">🍇 품종 11종</a>
       <a class="jump-chip" href="#wg-four">🥂 오늘의 4종</a>
       <a class="jump-chip" href="#wg-regions6">📍 핵심 산지 6곳</a>
@@ -1319,6 +1498,32 @@
         </div>
       </div>
       <div class="quote-box">오늘 4종 체감 당도 순위 · 브루토(제일 달큰) &gt; 8 Years &gt; 마칸(답백) &gt; 티냐넬로(제일 바짝 드라이)</div>
+    </div>
+
+    <div class="card guide-section" id="wg-aeration">
+      <div class="header-row">
+        <h1 style="font-size:17px;">에어링 (브리딩 · 디캔팅) 가이드</h1>
+        <span class="sub">권장 시간 · 왜 하는지</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">라이트 · 과실미 위주<small>피노 누아 · 가메 · 어린 진판델 등</small></div>
+          <div class="gloss-desc">15~30분 · 과일 향이 날아가지 않게 짧게만. 잔에 따라 바로 마셔도 괜찮아.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">중바디 · 스페인 / 이탈리아<small>템프라니요(리오하) · 산지오베제 · 키안티 등</small></div>
+          <div class="gloss-desc">30~60분 · 가죽·체리·오크 향이 천천히 피어나.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">풀바디 · 고타닌<small>까쇼 · 시라/쉬라즈 · 보르도 좌안 · 말벡 등</small></div>
+          <div class="gloss-desc">1~2시간 · 단단한 타닌이 풀려 부드러워지고 삼나무·블랙커런트 향이 살아나.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">오래된 올드 빈티지<small>병숙성 10년 이상 와인</small></div>
+          <div class="gloss-desc">잔에 따라 바로~30분 · 향이 쉽게 죽으니 디캔터보다 잔에서 천천히 깨우기.</div>
+        </div>
+      </div>
+      <div class="note-box"><b>왜 에어링을 하나</b> · 와인을 공기에 닿게 하면 타닌이 부드러워지고 닫혀 있던 향(체리·삼나무·꽃·향신료)이 열려. 오픈 직후 10~15분만 잔에 스월링해도 단맛과 향이 확 달라져.</div>
     </div>
 
     <div class="card guide-section" id="wg-varieties">
@@ -1529,6 +1734,27 @@
     <button type="button" class="drawer-item" data-screen="wine-storage">보관 (코라뱅)</button>
   </nav>
 </aside>
+
+<div class="sheet-backdrop" id="sheet-backdrop"></div>
+<section class="map-sheet" id="map-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true" data-kind="wine">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <div class="sheet-titles">
+      <span class="sheet-kicker" id="sheet-kicker"></span>
+      <h2 class="sheet-title" id="sheet-title"></h2>
+      <div class="sheet-subrow">
+        <span class="sheet-alt" id="sheet-alt"></span>
+        <span class="sheet-sub" id="sheet-sub"></span>
+        <span class="sheet-tag" id="sheet-tag"></span>
+      </div>
+    </div>
+    <button type="button" class="sheet-close" id="sheet-close" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+  <div class="sheet-foot">
+    <button type="button" class="link-btn" id="sheet-goto">목록에서 카드 보기 ↓</button>
+  </div>
+</section>
 
 <script>
 const BEANS = {
@@ -2134,6 +2360,7 @@ function initDrawer() {
     document.body.classList.remove('drawer-open');
   }
   function setScreen(id) {
+    if (window.__closeMapSheet) window.__closeMapSheet();
     const key = SCREENS[id] ? id : 'coffee-calc';
     Object.keys(SCREENS).forEach(k => {
       const p = document.getElementById(SCREENS[k].panel);
@@ -2441,6 +2668,7 @@ function initWine() {
   const VARIETIES = [
     {
       name: '까베르네 소비뇽', en: 'Cabernet Sauvignon', aliases: '까쇼 cabernet sauvignon',
+      lv: { b: 5, t: 5, a: 3.5 }, style: 'bold',
       skin: '작음 · 매우 두꺼움', tannin: '최강', acid: '중~높음', body: '풀바디',
       role: '뼈대 · 척추', roleDesc: '구조감 · 장기 숙성',
       desc: '잉크색에 블랙커런트·삼나무 향. 작은 포도알+두꺼운 껍질로 색·타닌·바디가 모두 최상급.',
@@ -2448,6 +2676,7 @@ function initWine() {
     },
     {
       name: '메를로', en: 'Merlot', aliases: 'merlot',
+      lv: { b: 3, t: 2, a: 3 }, style: 'balance',
       skin: '큼 · 중간~얇음', tannin: '중하(둥글)', acid: '중', body: '중바디',
       role: '살집 · 완충재', roleDesc: '부드러움 보강',
       desc: '까쇼의 떫음을 둥글게 매워 주는 역할. 잘 익은 자두·초콜릿 같은 부드러운 질감.',
@@ -2455,6 +2684,7 @@ function initWine() {
     },
     {
       name: '진판델', en: 'Zinfandel', aliases: 'zinfandel',
+      lv: { b: 5, t: 2, a: 2 }, style: 'bold',
       skin: '큼(빡빡) · 얇음', tannin: '중하', acid: '낮음~중', body: '풀바디',
       role: '과실미 · 볼륨', roleDesc: '고도수 풍만함',
       desc: '껍질은 얇지만 당도가 폭발해 도수 15~16%까지 올라가는 풍만한 스타일.',
@@ -2462,6 +2692,7 @@ function initWine() {
     },
     {
       name: '템프라니요', en: 'Tempranillo', aliases: 'tempranillo',
+      lv: { b: 3, t: 3.5, a: 3 }, style: 'balance',
       skin: '중간 · 두꺼운 편', tannin: '중상(실키)', acid: '중', body: '중바디',
       role: '단독 주연 · 중용', roleDesc: '균형감',
       desc: '가죽·삼나무·체리 향, 병 숙성으로 아로마가 폭발하는 스타일.',
@@ -2469,6 +2700,7 @@ function initWine() {
     },
     {
       name: '시라 / 쉬라즈', en: 'Syrah / Shiraz', aliases: '시라 쉬라즈 syrah shiraz',
+      lv: { b: 5, t: 4.5, a: 3 }, style: 'bold',
       skin: '중간 · 두꺼움', tannin: '강함', acid: '중간', body: '풀바디',
       role: '향신료 · 색감', roleDesc: '후추 · 보랏빛',
       desc: '프랑스 시라는 후추·훈연, 호주 쉬라즈는 과일잼·초콜릿. 100% 같은 품종이고 1830년대 호주로 건너갔어.',
@@ -2476,6 +2708,7 @@ function initWine() {
     },
     {
       name: '산지오베제', en: 'Sangiovese', aliases: 'sangiovese',
+      lv: { b: 3, t: 3.5, a: 5 }, style: 'balance',
       skin: '중간 · 중간~얇음', tannin: '중상', acid: '매우 높음', body: '중바디',
       role: '산도 · 식욕 자극', roleDesc: '메인 배역',
       desc: '맑은 루비색과 쨍한 산도. 까쇼를 섞으면 슈퍼 투스칸이 된다.',
@@ -2483,6 +2716,7 @@ function initWine() {
     },
     {
       name: '모나스트렐', en: 'Monastrell', aliases: '모나스트렐 무르베드르 mourvedre monastrell',
+      lv: { b: 5, t: 4.5, a: 2 }, style: 'bold',
       skin: '작음 · 매우 두꺼움', tannin: '강함', acid: '낮음~중', body: '풀바디',
       role: '탱커 · 근육', roleDesc: '색 · 도수 · 파워',
       desc: '15%대 고도수에 다크초콜릿·블랙베리 잼.',
@@ -2490,6 +2724,7 @@ function initWine() {
     },
     {
       name: '카베르네 프랑', en: 'Cabernet Franc', aliases: '카베르네 프랑 cabernet franc',
+      lv: { b: 2, t: 2, a: 4 }, style: 'light',
       skin: '중간 · 얇은 편', tannin: '중하', acid: '높음', body: '중~라이트',
       role: '조미료', roleDesc: '꽃 · 라즈베리 · 허브 향',
       desc: '까쇼의 부모 품종으로 우아함을 보태는 역할.',
@@ -2497,6 +2732,7 @@ function initWine() {
     },
     {
       name: '그르나슈', en: 'Grenache / Garnacha', aliases: '그르나슈 가르나차 grenache garnacha',
+      lv: { b: 2, t: 1, a: 2 }, style: 'light',
       skin: '큼 · 매우 얇음', tannin: '약함', acid: '낮음~중', body: '중~라이트',
       role: '단내 · 부드러움', roleDesc: 'GSM 완충',
       desc: '딸기잼·시나몬 향에 도수 14.5~15.5%까지 오르는 남부 론의 주연.',
@@ -2504,6 +2740,7 @@ function initWine() {
     },
     {
       name: '쁘띠 베르도', en: 'Petit Verdot', aliases: '쁘띠 베르도 petit verdot',
+      lv: { b: 5, t: 5, a: 3 }, style: 'bold',
       skin: '매우 작음 · 두꺼움', tannin: '매우 강함', acid: '중', body: '풀바디',
       role: '소금 · 후추', roleDesc: '색 · 타닌 · 제비꽃 향',
       desc: '보르도 블렌딩에 2~5% 넣어 마지막을 딱 조여 주는 역할.',
@@ -2511,6 +2748,7 @@ function initWine() {
     },
     {
       name: '말벡', en: 'Malbec', aliases: '말벡 malbec',
+      lv: { b: 5, t: 4, a: 3 }, style: 'bold',
       skin: '작음 · 두꺼움', tannin: '중~강', acid: '중간', body: '풀바디',
       role: '살집 · 색', roleDesc: '보조 → 아르헨티나 단독 주연',
       desc: '짙은 자주색에 블랙베리·자두·제비꽃·코코아. 보르도에서는 소량 보조 품종이고, 아르헨티나 멘도사에서는 고도 재배로 신선한 산도를 살린 단독 주연.',
@@ -2518,6 +2756,7 @@ function initWine() {
     },
     {
       name: '피노 누아', en: 'Pinot Noir', aliases: '피노 누아 피노누아 pinot noir',
+      lv: { b: 2.5, t: 0.5, a: 4 }, style: 'light',
       skin: '작음 · 극도로 얇음', tannin: '매우 약함', acid: '높음', body: '라이트~중바디',
       role: '100% 솔리스트', roleDesc: '블렌딩 X · 부르고뉴 단일 품종',
       desc: '투명한 루비색에 꽃·체리·베리 계열의 섬세한 향. 껍질이 얇아 타닌이 적고 산도가 높아 우아한 스타일.',
@@ -2826,16 +3065,198 @@ function initWine() {
   const vn1 = document.getElementById('vivino-note-tasting');
   if (vn1) vn1.innerHTML = VIVINO_NOTE;
 
-  // 1) 시음 기록
+  // 1) 시음 기록 (기본 4종 + 내가 추가한 기록 + 내 메모)
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  let wineLogs = loadJson('wine_logs', []);
+  if (!Array.isArray(wineLogs)) wineLogs = [];
+  let wineMemos = loadJson('wine_memos', {});
+  if (!wineMemos || typeof wineMemos !== 'object' || Array.isArray(wineMemos)) wineMemos = {};
+  function persistWineLogs() { try { localStorage.setItem('wine_logs', JSON.stringify(wineLogs)); } catch (e) {} }
+  function persistWineMemos() { try { localStorage.setItem('wine_memos', JSON.stringify(wineMemos)); } catch (e) {} }
+
   const tastingList = document.getElementById('tasting-list');
+  const tastingCountEl = document.getElementById('tasting-count');
+  function updateTastingCount() {
+    tastingCountEl.textContent = `내가 마신 ${TASTINGS.length + wineLogs.length}병`;
+  }
   TASTINGS.forEach(w => {
-    const body = specHtml(w.specs) + notesHtml(w.notes) + (w.quote ? `<div class="quote-box">${w.quote}</div>` : '');
-    tastingList.appendChild(makeAcc({ title: w.name, sub: w.sub, price: w.price, badge: vivinoBadge(w.vivino), body }));
+    const body = specHtml(w.specs) + notesHtml(w.notes) + (w.quote ? `<div class="quote-box">${w.quote}</div>` : '') + `
+      <div class="wine-memo">
+        <div class="wine-memo-head"><span class="wine-memo-label">내 메모</span><span class="wine-memo-status" aria-live="polite"></span></div>
+        <div class="wine-memo-row">
+          <input type="text" class="form-input wine-memo-input" maxlength="140" placeholder="한줄 메모 (예: 자두 향 강함, 재구매 의사 있음)" aria-label="${escHtml(w.name)} 내 메모">
+          <button type="button" class="mini-btn wine-memo-save">저장</button>
+        </div>
+      </div>`;
+    const card = makeAcc({ title: w.name, sub: w.sub, price: w.price, badge: vivinoBadge(w.vivino), body });
+    const memoInput = card.querySelector('.wine-memo-input');
+    const memoBtn = card.querySelector('.wine-memo-save');
+    const memoStatus = card.querySelector('.wine-memo-status');
+    if (memoInput && memoBtn) {
+      memoInput.value = wineMemos[w.name] || '';
+      let memoTimer = null;
+      const saveMemo = () => {
+        const v = memoInput.value.trim();
+        if (v) wineMemos[w.name] = v; else delete wineMemos[w.name];
+        persistWineMemos();
+        memoStatus.textContent = v ? '저장됨 ✓' : '메모 삭제됨';
+        clearTimeout(memoTimer);
+        memoTimer = setTimeout(() => { memoStatus.textContent = ''; }, 2200);
+      };
+      memoBtn.addEventListener('click', saveMemo);
+      memoInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); saveMemo(); memoInput.blur(); }
+      });
+    }
+    tastingList.appendChild(card);
   });
-  document.getElementById('tasting-count').textContent = `내가 마신 ${TASTINGS.length}병`;
+
+  function makeCustomLogCard(log) {
+    const rating = Math.min(5, Math.max(1, Number(log.rating) || 1));
+    const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    const specs = [
+      ['날짜', escHtml(log.date || '—')],
+      ...(log.detail ? [['품종/산지', escHtml(log.detail)]] : []),
+      ['내 평점', `${stars} (${rating}/5)`],
+      ...(log.aroma && log.aroma.length ? [['향·맛', escHtml(log.aroma.join(' · '))]] : []),
+      ...(log.air ? [['에어링', escHtml(log.air)]] : []),
+      ...(log.memo ? [['한줄 메모', escHtml(log.memo)]] : [])
+    ];
+    const d = document.createElement('details');
+    d.className = 'acc custom-log';
+    d.innerHTML = `
+      <summary>
+        <span class="acc-left">
+          <span class="acc-title">${escHtml(log.name || '와인')}</span>
+          <span class="acc-sub">${escHtml(log.date || '')}${log.detail ? ' · ' + escHtml(log.detail) : ''}</span>
+          <span class="vivino-line"><span class="my-tag">내 시음 기록</span>${log.air ? `<span class="my-tag air-tag">에어링 ${escHtml(log.air)}</span>` : ''}</span>
+        </span>
+        <span class="acc-right">
+          <span class="acc-price">★ ${rating}</span>
+          <span class="acc-arrow" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <div class="acc-body">
+        ${specHtml(specs)}
+        <div class="log-actions"><button type="button" class="mini-btn danger wl-del">기록 삭제</button></div>
+      </div>`;
+    const delBtn = d.querySelector('.wl-del');
+    let armed = false, timer = null;
+    delBtn.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        delBtn.textContent = '한 번 더 누르면 삭제';
+        timer = setTimeout(() => { armed = false; delBtn.textContent = '기록 삭제'; }, 3000);
+        return;
+      }
+      clearTimeout(timer);
+      wineLogs = wineLogs.filter(x => x.id !== log.id);
+      persistWineLogs();
+      renderWineLogs();
+    });
+    return d;
+  }
+  function renderWineLogs() {
+    tastingList.querySelectorAll('details.custom-log').forEach(el => el.remove());
+    const frag = document.createDocumentFragment();
+    wineLogs.forEach(log => frag.appendChild(makeCustomLogCard(log)));
+    tastingList.insertBefore(frag, tastingList.firstChild);
+    updateTastingCount();
+  }
+
+  const addDetails = document.getElementById('tasting-add');
+  const wlName = document.getElementById('wl-name');
+  const wlDetail = document.getElementById('wl-detail');
+  const wlDate = document.getElementById('wl-date');
+  const wlMemo = document.getElementById('wl-memo');
+  const wlMsg = document.getElementById('wl-msg');
+  const wlSaved = document.getElementById('wl-saved');
+  const wlSave = document.getElementById('wl-save');
+  const wlRatingWrap = document.getElementById('wl-rating');
+  const wlAromaWrap = document.getElementById('wl-aroma');
+  const wlAirWrap = document.getElementById('wl-air');
+  let wlRating = 4;
+  let wlAroma = [];
+  let wlAir = '바로';
+  let wlSavedTimer = null;
+  const nowD = new Date();
+  const p2d = n => String(n).padStart(2, '0');
+  const todayStr = `${nowD.getFullYear()}-${p2d(nowD.getMonth() + 1)}-${p2d(nowD.getDate())}`;
+  if (wlDate) wlDate.value = todayStr;
+  if (wlRatingWrap) wlRatingWrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    wlRating = Number(c.dataset.rating);
+    wlRatingWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+  }));
+  if (wlAromaWrap) wlAromaWrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    const v = c.dataset.aroma;
+    const on = c.classList.toggle('active');
+    if (on) { if (!wlAroma.includes(v)) wlAroma.push(v); }
+    else wlAroma = wlAroma.filter(x => x !== v);
+  }));
+  if (wlAirWrap) wlAirWrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    wlAir = c.dataset.air;
+    wlAirWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+  }));
+  if (wlSave) wlSave.addEventListener('click', () => {
+    const name = wlName.value.trim();
+    if (!name) {
+      wlMsg.textContent = '와인명을 입력해 줘.';
+      wlMsg.hidden = false;
+      wlName.focus();
+      return;
+    }
+    wlMsg.hidden = true;
+    const rating = wlRating;
+    wineLogs.unshift({
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      name,
+      detail: wlDetail.value.trim(),
+      rating,
+      aroma: wlAroma.slice(),
+      air: wlAir,
+      date: wlDate.value || todayStr,
+      memo: wlMemo.value.trim()
+    });
+    persistWineLogs();
+    renderWineLogs();
+    wlName.value = ''; wlDetail.value = ''; wlMemo.value = '';
+    wlRating = 4;
+    wlRatingWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.rating === '4'));
+    wlAroma = [];
+    wlAromaWrap.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    wlAir = '바로';
+    wlAirWrap.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.air === '바로'));
+    wlDate.value = todayStr;
+    if (addDetails) addDetails.open = false;
+    if (wlSaved) {
+      wlSaved.textContent = `저장됨 ✓ · ${name} (★ ${rating}) — 시음 기록에 추가됐어`;
+      wlSaved.hidden = false;
+      clearTimeout(wlSavedTimer);
+      wlSavedTimer = setTimeout(() => { wlSaved.hidden = true; }, 3500);
+    }
+  });
+  renderWineLogs();
 
   // 2) 품종 가이드
   const varietyList = document.getElementById('variety-list');
+  function meterHtml(label, value) {
+    let dots = '';
+    for (let i = 1; i <= 5; i++) {
+      const cls = value >= i ? 'on' : (value >= i - 0.5 ? 'half' : '');
+      dots += `<i class="${cls}"></i>`;
+    }
+    return `<span class="meter" role="img" aria-label="${label} ${value} / 5"><span class="meter-k">${label}</span><span class="meter-dots">${dots}</span></span>`;
+  }
   VARIETIES.forEach(v => {
     const body = specHtml([
       ['껍질 두께', v.skin],
@@ -2844,30 +3265,57 @@ function initWine() {
       ['블렌딩 역할', `${v.role} — ${v.roleDesc}`],
       ['대표 사례', v.rep]
     ]) + notesHtml([v.desc]);
-    const el = makeAcc({
-      title: `${v.name}<small>${v.en}</small>`,
-      sub: `타닌 ${v.tannin} · ${v.body}`,
-      price: v.role,
-      body
-    });
+    const lv = v.lv || { b: 3, t: 3, a: 3 };
+    const el = document.createElement('details');
+    el.className = 'acc variety';
+    el.innerHTML = `
+      <summary>
+        <span class="var-head">
+          <span class="acc-title">${v.name}<small>${v.en}</small></span>
+          <span class="role-pill">${v.role}</span>
+        </span>
+        <span class="var-meters">
+          ${meterHtml('바디', lv.b)}
+          ${meterHtml('타닌', lv.t)}
+          ${meterHtml('산도', lv.a)}
+        </span>
+        <span class="var-sub">
+          <span class="acc-sub">${v.roleDesc}</span>
+          <span class="acc-arrow" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <div class="acc-body">${body}</div>`;
+    el.dataset.style = v.style || 'balance';
     el.dataset.keywords = [v.name, v.en, v.aliases, v.skin, v.tannin, v.acid, v.body, v.role, v.roleDesc, v.desc, v.rep].join(' ').toLowerCase();
     varietyList.appendChild(el);
   });
   const varietyCount = document.getElementById('variety-count');
   const varietySearch = document.getElementById('variety-search');
   const varietyEmpty = document.getElementById('variety-empty');
-  varietyCount.textContent = `${VARIETIES.length}개 품종`;
-  varietySearch.addEventListener('input', () => {
+  const varietyFilter = document.getElementById('variety-filter');
+  const varietyFilterChips = varietyFilter ? Array.from(varietyFilter.querySelectorAll('.chip')) : [];
+  let varietyStyle = 'all';
+  function applyVarietyFilters() {
     const q = varietySearch.value.trim().toLowerCase();
     let n = 0;
     varietyList.querySelectorAll('details.acc').forEach(el => {
-      const hit = !q || el.dataset.keywords.includes(q);
+      const styleOk = varietyStyle === 'all' || el.dataset.style === varietyStyle;
+      const hit = styleOk && (!q || el.dataset.keywords.includes(q));
       el.hidden = !hit;
       if (hit) n++;
     });
     varietyEmpty.hidden = n > 0;
-    varietyCount.textContent = q ? `${n}개 결과` : `${VARIETIES.length}개 품종`;
+    varietyCount.textContent = (varietyStyle !== 'all' || q) ? `${n}개 표시 · 전체 ${VARIETIES.length}개 품종` : `${VARIETIES.length}개 품종`;
+  }
+  varietyFilterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      varietyStyle = chip.dataset.style;
+      varietyFilterChips.forEach(c => c.classList.toggle('active', c === chip));
+      applyVarietyFilters();
+    });
   });
+  varietySearch.addEventListener('input', applyVarietyFilters);
+  varietyCount.textContent = `${VARIETIES.length}개 품종`;
 
   // 3) 지역별
   const regionList = document.getElementById('region-list');
@@ -2925,7 +3373,15 @@ const WORLD_LAND_PATHS = [
 ].map(d => `<path class="land" d="${d}"/>`).join('');
 
 function mapPinsHTML(pins) {
-  return pins.map(p => `<g class="map-pin ${p.kind}" data-target="${p.target}" data-name="${p.name}" data-desc="${p.desc}"><circle class="hit" cx="${p.x}" cy="${p.y}" r="${p.hit || 7}"/><circle class="dot" cx="${p.x}" cy="${p.y}" r="${p.r || 3.1}"/></g>`).join('');
+  return pins.map(p => {
+    const r = p.r || 3.1;
+    return `<g class="map-pin ${p.kind}" data-target="${p.target}" data-name="${p.name}" data-desc="${p.desc}">`
+      + `<circle class="ring" cx="${p.x}" cy="${p.y}" r="${r + 4.2}"/>`
+      + `<circle class="hit" cx="${p.x}" cy="${p.y}" r="${p.hit || 7}"/>`
+      + `<circle class="dot" cx="${p.x}" cy="${p.y}" r="${r}"/>`
+      + `<text class="map-pin-label" x="${p.x}" y="${p.y - r - 3.8}" text-anchor="middle">${p.name}</text>`
+      + `</g>`;
+  }).join('');
 }
 
 function coffeeMapSVG(coffeePins) {
@@ -2961,40 +3417,185 @@ function wineMapSVG(mainPins, euPins) {
 }
 
 function initMaps() {
-  function wire(mapEl, chipsEl, captionEl, chips) {
+  const sheet = document.getElementById('map-sheet');
+  const sheetBackdrop = document.getElementById('sheet-backdrop');
+  const sheetClose = document.getElementById('sheet-close');
+  const sheetKicker = document.getElementById('sheet-kicker');
+  const sheetTitle = document.getElementById('sheet-title');
+  const sheetSub = document.getElementById('sheet-sub');
+  const sheetTag = document.getElementById('sheet-tag');
+  const sheetAlt = document.getElementById('sheet-alt');
+  const sheetBody = document.getElementById('sheet-body');
+  const sheetGoto = document.getElementById('sheet-goto');
+  let sheetTarget = null;
+  let sheetIsOpen = false;
+
+  function closeSheet() {
+    if (!sheet || !sheetIsOpen) return;
+    sheetIsOpen = false;
+    sheet.classList.remove('open');
+    sheetBackdrop.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sheet-open');
+  }
+  window.__closeMapSheet = closeSheet;
+
+  function openSheet(data) {
+    if (!sheet) return;
+    sheet.dataset.kind = data.kind;
+    sheetKicker.textContent = data.kicker;
+    sheetTitle.innerHTML = data.titleHtml;
+    sheetSub.textContent = data.sub || '';
+    sheetTag.textContent = data.tag || '';
+    sheetTag.hidden = !data.tag;
+    if (sheetAlt) {
+      sheetAlt.textContent = data.alt ? `⛰ 고도 ${data.alt}` : '';
+      sheetAlt.hidden = !data.alt;
+    }
+    sheetBody.innerHTML = data.bodyHtml;
+    sheetBody.scrollTop = 0;
+    sheetTarget = data.target;
+    sheetIsOpen = true;
+    sheet.classList.add('open');
+    sheetBackdrop.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-open');
+    try { sheetClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  if (sheetClose) sheetClose.addEventListener('click', closeSheet);
+  if (sheetBackdrop) sheetBackdrop.addEventListener('click', closeSheet);
+  if (sheetGoto) sheetGoto.addEventListener('click', () => {
+    const target = sheetTarget;
+    closeSheet();
+    if (!target) return;
+    const el = document.getElementById(target);
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1800);
+    }, 80);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetIsOpen) closeSheet(); });
+
+  function escM(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function sheetDataForWine(target) {
+    const el = document.getElementById(target);
+    if (!el) return null;
+    const titleEl = el.querySelector('.acc-title');
+    const subEl = el.querySelector('.acc-sub');
+    const tagEl = el.querySelector('.acc-price');
+    const bodyEl = el.querySelector('.acc-body');
+    return {
+      kind: 'wine',
+      kicker: '🍷 와인 산지',
+      titleHtml: titleEl ? titleEl.innerHTML : '',
+      sub: subEl ? subEl.textContent : '',
+      tag: tagEl ? tagEl.textContent : '',
+      bodyHtml: bodyEl ? bodyEl.innerHTML : '',
+      target
+    };
+  }
+  function altGraphicHtml(min, max) {
+    const TOP = 2500;
+    const y0 = 92, yTop = 14;
+    const yOf = v => y0 - (Math.min(v, TOP) / TOP) * (y0 - yTop);
+    const yMin = yOf(min), yMax = yOf(max);
+    const grid = [0, 1000, 2000].map(v => {
+      const y = yOf(v);
+      const label = v === 0 ? '0m' : (v / 1000) + ',000m';
+      return `<line x1="46" y1="${y.toFixed(1)}" x2="306" y2="${y.toFixed(1)}" stroke="var(--faint)" stroke-width="0.6" stroke-dasharray="2 3" opacity=".6"/>`
+        + `<text x="40" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="8" font-weight="700" fill="var(--quiet)">${label}</text>`;
+    }).join('');
+    const bandH = Math.max(4, yMin - yMax);
+    const labelY = Math.max(11, yMax - 5);
+    const label = `${min.toLocaleString()}~${max.toLocaleString()}m`;
+    return `<svg class="alt-svg" viewBox="0 0 320 102" role="img" aria-label="고도 ${label}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="320" height="102" rx="12" fill="var(--fill)"/>
+      <path d="M46,92 L78,64 L96,76 L128,40 L152,68 L176,52 L204,78 L232,34 L258,66 L282,54 L306,92 Z" fill="var(--fill-strong)" opacity=".8"/>
+      ${grid}
+      <rect x="212" y="${yMax.toFixed(1)}" width="54" height="${bandH.toFixed(1)}" rx="5" fill="var(--amber)" opacity=".32"/>
+      <rect x="212" y="${yMax.toFixed(1)}" width="54" height="${bandH.toFixed(1)}" rx="5" fill="none" stroke="var(--amber)" stroke-width="1.3"/>
+      <circle cx="239" cy="${((yMin + yMax) / 2).toFixed(1)}" r="3.2" fill="var(--amber)"/>
+      <text x="239" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text)">${label}</text>
+    </svg>`;
+  }
+  function sheetDataForCoffee(pin) {
+    const el = document.getElementById(pin.target);
+    const titleEl = el ? el.querySelector('.gloss-name') : null;
+    const specs = [];
+    if (pin.alt) specs.push(['고도·토양', pin.alt]);
+    if (pin.process) specs.push(['가공', pin.process]);
+    if (pin.notes) specs.push(['향미', pin.notes]);
+    if (pin.beans) specs.push(['대표 원두', pin.beans]);
+    let altGraphic = '';
+    if (pin.altShort) {
+      const m = pin.altShort.match(/([\d,]+)\s*~\s*([\d,]+)/);
+      if (m) altGraphic = altGraphicHtml(Number(m[1].replace(/,/g, '')), Number(m[2].replace(/,/g, '')));
+    }
+    const bodyHtml = altGraphic + (specs.length
+      ? '<dl class="spec">' + specs.map(r => `<dt>${escM(r[0])}</dt><dd>${escM(r[1])}</dd>`).join('') + '</dl>'
+      : '');
+    return {
+      kind: 'coffee',
+      kicker: '☕ 커피 산지',
+      titleHtml: titleEl ? titleEl.innerHTML : escM(pin.name),
+      sub: '커피 벨트 · 위도 25°N ~ 25°S',
+      tag: '커피 벨트',
+      alt: pin.altShort || '',
+      bodyHtml,
+      target: pin.target
+    };
+  }
+
+  function wire(mapEl, chipsEl, captionEl, chips, kind) {
     if (!mapEl || !chipsEl || !captionEl) return;
+    const mapCard = mapEl.closest('.card');
     chipsEl.innerHTML = chips.map(c => `<button type="button" class="map-chip ${c.chipClass || ''}" data-target="${c.target}" data-name="${c.name}" data-desc="${c.desc}"><span class="map-dot"></span>${c.name}</button>`).join('');
     const pins = Array.from(mapEl.querySelectorAll('.map-pin'));
     const chipEls = Array.from(chipsEl.querySelectorAll('.map-chip'));
-    function activate(target, name, desc) {
-      captionEl.innerHTML = `<b>${name}</b> · ${desc}`;
+    function activate(target, data) {
+      captionEl.innerHTML = `<b>${data.name}</b> · ${data.desc}`;
       pins.forEach(p => p.classList.toggle('active', p.dataset.target === target));
       chipEls.forEach(c => c.classList.toggle('active', c.dataset.target === target));
-      const el = document.getElementById(target);
-      if (el) {
-        if (el.tagName === 'DETAILS') el.open = true;
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('flash');
-        setTimeout(() => el.classList.remove('flash'), 1800);
-      }
+      if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const sheetData = kind === 'coffee' ? sheetDataForCoffee(data) : sheetDataForWine(target);
+      if (sheetData) openSheet(sheetData);
     }
-    pins.forEach(p => p.addEventListener('click', () => activate(p.dataset.target, p.dataset.name, p.dataset.desc)));
-    chipEls.forEach(c => c.addEventListener('click', () => activate(c.dataset.target, c.dataset.name, c.dataset.desc)));
+    pins.forEach(p => p.addEventListener('click', () => {
+      const data = chips.find(c => c.target === p.dataset.target) || { target: p.dataset.target, name: p.dataset.name, desc: p.dataset.desc };
+      activate(p.dataset.target, data);
+    }));
+    chipEls.forEach(c => {
+      const data = chips.find(x => x.target === c.dataset.target) || { target: c.dataset.target, name: c.dataset.name, desc: c.dataset.desc };
+      c.addEventListener('click', () => activate(c.dataset.target, data));
+    });
   }
 
   const COFFEE_PINS = [
-    { target: 'gl-origin-guatemala', name: '과테말라', desc: '화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미', x: 88, y: 73, kind: 'coffee' },
-    { target: 'gl-origin-costa-rica', name: '코스타리카', desc: '1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 깨끗한 컵', x: 97, y: 81, kind: 'coffee' },
-    { target: 'gl-origin-colombia', name: '콜롬비아', desc: '안데스 1,200~1,800m · 워시드 · 캐러멜·붉은 과일·견과, 밸런스형', x: 106, y: 88, kind: 'coffee' },
-    { target: 'gl-origin-brazil', name: '브라질', desc: '900~1,200m · 내추럴 · 견과류·초콜릿·캐러멜, 베이스 블렌딩용', x: 133, y: 104, kind: 'coffee' },
-    { target: 'gl-origin-ethiopia', name: '에티오피아', desc: '고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향', x: 217, y: 82, kind: 'coffee' },
-    { target: 'gl-origin-kenya', name: '케냐', desc: '1,500~2,100m · 더블 워시드 · 블랙커런트·자몽 쨍한 산미', x: 224, y: 90, kind: 'coffee' },
-    { target: 'gl-origin-indonesia', name: '인도네시아', desc: '만델링 · 웻할링 · 허브·시더우드·다크초콜릿, 풀바디', x: 291, y: 92, kind: 'coffee' }
+    { target: 'gl-origin-guatemala', name: '과테말라', desc: '화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미', x: 88, y: 73, kind: 'coffee',
+      alt: '화산 토양 · 1,300~1,700m', altShort: '1,300~1,700m', process: '워시드', notes: '초콜릿 · 스모키 · 오렌지 산미, 묵직한 바디' },
+    { target: 'gl-origin-costa-rica', name: '코스타리카', desc: '1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 깨끗한 컵', x: 97, y: 81, kind: 'coffee',
+      alt: '1,200~1,900m', altShort: '1,200~1,900m', process: '허니 / 워시드', notes: '사과 · 살구 · 꿀 단맛, 밝은 산미, 깨끗한 컵' },
+    { target: 'gl-origin-colombia', name: '콜롬비아', desc: '안데스 1,200~1,800m · 워시드 · 캐러멜·붉은 과일·견과, 밸런스형', x: 106, y: 88, kind: 'coffee',
+      alt: '안데스 · 1,200~1,800m', altShort: '1,200~1,800m', process: '워시드 중심', notes: '캐러멜 · 붉은 과일 · 견과, 깔끔한 산미, 중간 바디 — 밸런스형', beans: '모모스 에쇼콜라 블렌드 구성 산지' },
+    { target: 'gl-origin-brazil', name: '브라질', desc: '900~1,200m · 내추럴 · 견과류·초콜릿·캐러멜, 베이스 블렌딩용', x: 133, y: 104, kind: 'coffee',
+      alt: '900~1,200m', altShort: '900~1,200m', process: '내추럴 / 펄프드 내추럴', notes: '견과류 · 초콜릿 · 캐러멜, 낮은 산미, 묵직한 바디 — 베이스 블렌딩용' },
+    { target: 'gl-origin-ethiopia', name: '에티오피아', desc: '고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향', x: 217, y: 82, kind: 'coffee',
+      alt: '고도 1,900~2,200m', altShort: '1,900~2,200m', process: '워시드 / 내추럴', notes: '레몬 · 베르가못 · 자스민 꽃향, 밝고 또렷한 산미, 라이트~미디엄 바디', beans: '예가체프 반코 타라투 (계산기 레시피)' },
+    { target: 'gl-origin-kenya', name: '케냐', desc: '1,500~2,100m · 더블 워시드 · 블랙커런트·자몽 쨍한 산미', x: 224, y: 90, kind: 'coffee',
+      alt: '1,500~2,100m', altShort: '1,500~2,100m', process: '더블 워시드', notes: '블랙커런트 · 자몽 · 토마토 같은 쨍한 산미, 강한 바디' },
+    { target: 'gl-origin-indonesia', name: '인도네시아', desc: '만델링 · 웻할링 · 허브·시더우드·다크초콜릿, 풀바디', x: 291, y: 92, kind: 'coffee',
+      alt: '만델링 · 1,100~1,500m', altShort: '1,100~1,500m', process: '만델링 · 습식 가공(웻할링)', notes: '허브 · 시더우드 · 다크초콜릿, 낮은 산미, 풀바디' }
   ];
   const coffeeMap = document.getElementById('coffee-map');
   if (coffeeMap) {
     coffeeMap.innerHTML = coffeeMapSVG(COFFEE_PINS);
-    wire(coffeeMap, document.getElementById('coffee-map-chips'), document.getElementById('coffee-map-caption'), COFFEE_PINS);
+    wire(coffeeMap, document.getElementById('coffee-map-chips'), document.getElementById('coffee-map-caption'), COFFEE_PINS, 'coffee');
   }
 
   const WINE_PINS = [
@@ -3013,10 +3614,9 @@ function initMaps() {
   const wineMap = document.getElementById('wine-map');
   if (wineMap) {
     wineMap.innerHTML = wineMapSVG(WINE_PINS, WINE_EU_PINS);
-    wire(wineMap, document.getElementById('wine-map-chips'), document.getElementById('wine-map-caption'), [...WINE_EU_PINS, ...WINE_PINS].map(p => ({ ...p, chipClass: 'c-wine' })));
+    wire(wineMap, document.getElementById('wine-map-chips'), document.getElementById('wine-map-caption'), [...WINE_EU_PINS, ...WINE_PINS].map(p => ({ ...p, chipClass: 'c-wine' })), 'wine');
   }
 }
-
 init();
 </script>
 </body>
