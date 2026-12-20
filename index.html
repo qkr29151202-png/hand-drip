@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="커피&와인">
 <meta name="theme-color" content="#F6F7F9">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <title>커피 &amp; 와인</title>
 <style>
   :root {
@@ -743,6 +746,102 @@
     cursor: pointer;
   }
   .log-del:active { background: var(--fill-strong); }
+  /* ── Vivino 평점 배지 ── */
+  .vivino-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    margin-top: 3px;
+    padding: 3px 9px 3px 7px;
+    border-radius: 999px;
+    background: var(--wine-soft);
+    color: var(--wine);
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .vivino-badge .v-star { font-size: 11px; color: var(--amber); }
+  .vivino-badge em { font-style: normal; font-weight: 700; opacity: .75; }
+  .vivino-badge.low { background: var(--amber-bg); color: var(--amber); }
+  .vivino-line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+  .vivino-note { font-size: 11.5px; color: var(--quiet); font-weight: 600; line-height: 1.3; }
+  .tip-box {
+    background: var(--fill);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .tip-box b { color: var(--text); }
+  .link-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .link-btn:active { opacity: .6; }
+  .save-msg {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--green);
+    background: var(--green-bg);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.4;
+  }
+  .mini-btn.danger { color: var(--red); background: var(--red-bg); }
+  .log-actions { display: flex; justify-content: flex-end; }
+  .jump-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .jump-chip:active { transform: scale(.97); }
+  .gl-section { scroll-margin-top: 76px; }
+  /* ── 네이티브 레시피 · 가이드 페이지 ── */
+  .recipe-card { gap: 12px; }
+  .recipe-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .recipe-vol { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .recipe-pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); }
+  .recipe-badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--fill); color: var(--quiet); margin-left: auto; }
+  .prep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .prep-tile { background: var(--fill); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .prep-tile span { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .prep-tile b { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .pour-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .pour-steps li { background: var(--card); border: 1px solid var(--fill-strong); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .step-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .time-pill { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--key); color: var(--on-key); font-variant-numeric: tabular-nums; }
+  .phase-pill { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--text); color: var(--text); }
+  .pour-desc { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text); }
+  .goal-note { background: var(--fill); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--quiet); font-weight: 700; }
+  .goal-note b { color: var(--text); font-size: 15px; font-weight: 800; }
+  .goal-note .warn-text { color: var(--red); font-weight: 800; }
+  .info-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .info-chip { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); }
+  .bean-specs { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+  .bean-specs b { color: var(--text); font-weight: 800; }
+  .guide-section { scroll-margin-top: 76px; }
 </style>
 </head>
 <body>
@@ -840,10 +939,10 @@
     </div>
   </div>
 
-  <div class="card" id="brew-log-card">
+  <div class="card" id="brew-save-card">
     <div class="header-row">
-      <h1 style="font-size:17px;">내 추출 기록</h1>
-      <span class="sub" id="brew-log-count"></span>
+      <h1 style="font-size:17px;">추출 기록 저장</h1>
+      <button type="button" class="link-btn" id="goto-logs">추출 기록 보기 →</button>
     </div>
     <div class="chips" id="brew-rating-chips" role="tablist" aria-label="추출 평가">
       <button type="button" class="chip" data-rating="진함">진함</button>
@@ -854,63 +953,112 @@
       <input class="log-memo" id="brew-memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 3:07 / 499.1g 완벽 추출)" aria-label="추출 한줄 메모">
       <button type="button" class="btn-key" id="brew-save">기록 저장</button>
     </div>
-    <div class="log-list" id="brew-log-list"></div>
+    <div class="save-msg" id="brew-save-msg" role="status" hidden></div>
+    <div class="tip-box" id="brew-log-count"></div>
   </div>
 
+  </div>
+
+  <div class="panel" id="panel-logs" hidden>
+    <div class="card">
+      <div class="header-row">
+        <h1 style="font-size:17px;">내 추출 기록</h1>
+        <span class="sub" id="brew-logs-page-count"></span>
+      </div>
+      <div class="log-list" id="brew-log-list"></div>
+      <div class="log-actions">
+        <button type="button" class="mini-btn danger" id="brew-clear-all">전체 비우기</button>
+      </div>
+    </div>
+    <div class="tip-box">
+      <b>기록 규칙</b> · 계산기 화면에서 평가 칩(진함 · 딱 좋음 · 연함)과 한줄 메모를 넣고 <b>기록 저장</b>을 누르면 여기에 쌓여. 기록은 이 기기 브라우저(localStorage)에만 저장돼.
+    </div>
   </div>
 
   <div class="panel" id="panel-guide" hidden>
     <div class="card" style="padding: 14px 18px;">
       <div class="header-row">
-        <h1 style="font-size:17px;">레시피 가이드</h1>
-        <span class="sub">핸드드립 레시피 3종 · 4쪽</span>
+        <h1 style="font-size:17px;">핸드드립 레시피 3종</h1>
+        <span class="sub">Hario V60 02 기준</span>
       </div>
       <a class="pdf-link pdf-link-inline" href="recipe.pdf" target="_blank" rel="noopener">
-        <span>원본 PDF 열기</span>
+        <span>PDF 원본 보기 (recipe.pdf)</span>
         <span class="pdf-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
 
-    <div class="guide-pages">
-      <img src="p1.png" width="2480" height="4944" alt="핸드드립 레시피 가이드 1쪽 · 레시피 3종 요약과 원두 용어">
-      <img src="p2.png" width="2480" height="4788" alt="핸드드립 레시피 가이드 2쪽 · 에티오피아 예가체프 반코 타라투">
-      <img src="p3.png" width="2480" height="3588" alt="핸드드립 레시피 가이드 3쪽 · 커클랜드 시그니처 디카페인 블렌드">
-      <img src="p4.png" width="2480" height="3460" loading="lazy" alt="핸드드립 레시피 가이드 4쪽 · 모모스커피 에스쇼콜라">
+    <div class="chips" id="recipe-bean-tabs" role="tablist" aria-label="레시피 원두 선택">
+      <button type="button" class="chip active" data-recipe-bean="yirgacheffe">① 예가체프</button>
+      <button type="button" class="chip" data-recipe-bean="kirkland">② 커클랜드 디카페인</button>
+      <button type="button" class="chip" data-recipe-bean="momos">③ 모모스 에스쇼콜라</button>
+    </div>
+
+    <div id="recipe-bean-body"></div>
+
+    <div class="card guide-section" id="recipe-compare">
+      <div class="header-row">
+        <h1 style="font-size:17px;">전체 비교 요약</h1>
+        <span class="sub">3종 한눈 비교</span>
+      </div>
+      <div id="recipe-compare-body"></div>
+    </div>
+
+    <div class="card guide-section" id="recipe-grinder">
+      <div class="header-row">
+        <h1 style="font-size:17px;">그라인더 세팅</h1>
+        <span class="sub">다이얼 2시 반~3시 방향</span>
+      </div>
+      <div id="recipe-grinder-body"></div>
+    </div>
+
+    <div class="card guide-section" id="recipe-prevent">
+      <div class="header-row">
+        <h1 style="font-size:17px;">실패 방지 핵심 3줄</h1>
+        <span class="sub">Hario V60 02 기준</span>
+      </div>
+      <div id="recipe-prevent-body"></div>
     </div>
 
     <a class="pdf-link" href="recipe.pdf" target="_blank" rel="noopener">
-      <span>원본 PDF 열기</span>
+      <span>PDF 원본 보기 (recipe.pdf)</span>
       <span class="pdf-arrow" aria-hidden="true">↗</span>
     </a>
   </div>
 
   <div class="panel" id="panel-glossary" hidden>
-    <div class="card">
+    <div class="jump-row">
+      <a class="jump-chip" href="#gl-roast">🔥 로스팅</a>
+      <a class="jump-chip" href="#gl-process">💧 가공 방식</a>
+      <a class="jump-chip" href="#gl-origin">🌍 원두 산지</a>
+      <a class="jump-chip" href="#gl-tip">⏱ 추출 팁</a>
+    </div>
+
+    <div class="card gl-section" id="gl-roast">
       <div class="header-row">
         <h1 style="font-size:17px;">로스팅 4단계</h1>
-        <span class="sub">배전도별 맛과 추천 온도</span>
+        <span class="sub">배전도별 맛 · 온도 · 분쇄 팁</span>
       </div>
       <div class="gloss-list">
         <div class="gloss-item">
           <div class="gloss-name">약배전<small>라이트</small></div>
-          <div class="gloss-desc">산미·꽃·과일향 중심 · 높은 온도(92~94°C) 추천</div>
+          <div class="gloss-desc">산미·꽃·과일향 중심 · 92~94°C 추천 · 원두가 단단해 조금 곱게 분쇄</div>
         </div>
         <div class="gloss-item">
           <div class="gloss-name">중배전<small>미디엄</small></div>
-          <div class="gloss-desc">산미와 고소함이 균형 · 90~92°C</div>
+          <div class="gloss-desc">산미와 고소함이 균형 · 90~92°C · 표준 분쇄(레시피 기본값)</div>
         </div>
         <div class="gloss-item">
           <div class="gloss-name">중강배전<small>미디엄-다크</small></div>
-          <div class="gloss-desc">초콜릿·견과류 고소함 중심 · 온도 낮춰(88~91°C) 탄맛 방지</div>
+          <div class="gloss-desc">초콜릿·견과류 고소함 중심 · 88~91°C로 낮춰 탄맛 방지 · 표준~약간 굵게</div>
         </div>
         <div class="gloss-item">
           <div class="gloss-name">강배전<small>다크</small></div>
-          <div class="gloss-desc">다크초콜릿·스모키한 쌉싸름함 중심 · 86~89°C로 낮춰 쓴맛·탄맛 억제</div>
+          <div class="gloss-desc">다크초콜릿·스모키함 중심 · 86~89°C로 쓴맛·탄맛 억제 · 약간 굵게(조직이 성겨 빨리 빠짐)</div>
         </div>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card gl-section" id="gl-process">
       <div class="header-row">
         <h1 style="font-size:17px;">가공 방식</h1>
         <span class="sub">워시드 · 허니 · 내추럴 · 디카페인</span>
@@ -935,7 +1083,44 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card gl-section" id="gl-origin">
+      <div class="header-row">
+        <h1 style="font-size:17px;">원두 산지별 특징</h1>
+        <span class="sub">대표 7개 산지 · 산미 · 바디 · 향미 노트</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">에티오피아<small>Ethiopia · 예가체프</small></div>
+          <div class="gloss-desc">고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향, 밝고 또렷한 산미, 라이트~미디엄 바디</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">콜롬비아<small>Colombia</small></div>
+          <div class="gloss-desc">안데스 1,200~1,800m · 워시드 중심 · 캐러멜·붉은 과일·견과, 깔끔한 산미, 중간 바디 — 밸런스형</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">과테말라<small>Guatemala</small></div>
+          <div class="gloss-desc">화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미, 묵직한 바디</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">케냐<small>Kenya</small></div>
+          <div class="gloss-desc">1,500~2,100m · 더블 워시드 · 블랙커런트·자몽·토마토 같은 쨍한 산미, 강한 바디</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">브라질<small>Brazil</small></div>
+          <div class="gloss-desc">900~1,200m · 내추럴/펄프드 내추럴 · 견과류·초콜릿·캐러멜, 낮은 산미, 묵직한 바디 — 베이스 블렌딩용</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">코스타리카<small>Costa Rica</small></div>
+          <div class="gloss-desc">1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 밝은 산미, 깨끗한 컵</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">인도네시아<small>만델링 · 웻할링</small></div>
+          <div class="gloss-desc">습식 가공(웻할링) · 허브·시더우드·다크초콜릿, 낮은 산미, 풀바디</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gl-section" id="gl-tip">
       <div class="header-row">
         <h1 style="font-size:17px;">추출 핵심 팁 3줄</h1>
         <span class="sub">Hario V60 02 기준</span>
@@ -958,26 +1143,15 @@
   </div>
 
   <div class="panel" id="wp-tasting" hidden>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
     <div class="header-row" style="padding: 4px 4px 0;">
       <h1 style="font-size:17px;">시음 기록</h1>
       <span class="sub" id="tasting-count"></span>
     </div>
     <div class="wine-list" id="tasting-list"></div>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
+    <div class="tip-box" id="vivino-note-tasting"></div>
   </div>
 
   <div class="panel" id="wp-recommend" hidden>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
     <div class="header-row" style="padding: 4px 4px 0;">
       <h1 style="font-size:17px;">추천 · 구매 후보</h1>
       <span class="sub" id="rec-count"></span>
@@ -988,19 +1162,12 @@
       <button type="button" class="chip" data-band="high">10~20만 고숙성</button>
     </div>
     <div class="wine-list" id="rec-list"></div>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
+    <div class="tip-box" id="vivino-note-rec"></div>
   </div>
 
   <div class="panel" id="wp-variety" hidden>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
     <div class="header-row" style="padding: 4px 4px 0;">
-      <h1 style="font-size:17px;">품종 가이드</h1>
+      <h1 style="font-size:17px;">포도 품종</h1>
       <span class="sub" id="variety-count"></span>
     </div>
     <label class="search-box">
@@ -1009,17 +1176,255 @@
     </label>
     <div class="wine-list" id="variety-list"></div>
     <div class="empty-note" id="variety-empty" hidden>검색 결과가 없어</div>
+  </div>
+
+  <div class="panel" id="wp-region" hidden>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">지역별 와인 산지</h1>
+      <span class="sub" id="region-count"></span>
+    </div>
+    <label class="search-box">
+      <span aria-hidden="true">🔎</span>
+      <input class="search-input" id="region-search" type="search" placeholder="산지·국가·품종 검색 (예: 보르도, 나파, 진판델)" aria-label="산지 검색">
+    </label>
+    <div class="wine-list" id="region-list"></div>
+    <div class="empty-note" id="region-empty" hidden>검색 결과가 없어</div>
+    <div class="tip-box" id="region-note"></div>
+  </div>
+
+  <div class="panel" id="wp-guide" hidden>
+    <div class="card" style="padding: 14px 18px;">
+      <div class="header-row">
+        <h1 style="font-size:17px;">와인 가이드</h1>
+        <span class="sub">원리 · 품종 · 산지 · 시음 노트</span>
+      </div>
+      <a class="pdf-link pdf-link-inline" href="wine.pdf" target="_blank" rel="noopener">
+        <span>PDF 원본 보기 (wine.pdf)</span>
+        <span class="pdf-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="jump-row">
+      <a class="jump-chip" href="#wg-principle">🍷 맛의 원리</a>
+      <a class="jump-chip" href="#wg-varieties">🍇 품종 11종</a>
+      <a class="jump-chip" href="#wg-four">🥂 오늘의 4종</a>
+      <a class="jump-chip" href="#wg-regions6">📍 핵심 산지 6곳</a>
+      <a class="jump-chip" href="#wg-belt">🌍 와인 벨트</a>
+      <a class="jump-chip" href="#wg-bonus">🥃 보너스 상식</a>
+      <a class="jump-chip" href="#wg-notes">📝 시음 노트</a>
+    </div>
+
+    <div class="card guide-section" id="wg-principle">
+      <div class="header-row">
+        <h1 style="font-size:17px;">1. 와인 맛을 결정하는 핵심 원리</h1>
+        <span class="sub">타닌 · 산도 · 당도 · 장기숙성</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">타닌 &amp; 바디<small>포도알 · 껍질</small></div>
+          <div class="gloss-desc">알이 작고 껍질이 두꺼울수록 → 색이 시커멓고 타닌(떫은맛)이 세며 묵직함 (화이트는 좁쌀 씨서 타닌≈0)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">산도를 결정하는 요인</div>
+          <div class="gloss-desc">① 서늘한 기후·고지대·큰 일교차(산 소모 억제) ② 품종(산지오베제·피노 누아 ↑) ③ 빠른 수확 ④ 젖산발효</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">체감 당도<small>착시</small></div>
+          <div class="gloss-desc">드라이 레드 와인은 잔당이 거의 없지만, 과일잼 향 + 고도수(15~16%) + 아메리칸 오크 + 낮은 산도면 달큰하게 느껴짐</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">오크통 차이</div>
+          <div class="gloss-desc">프렌치 오크(삼나무·향신료·다크초콜릿, 절제됨) vs 아메리칸 오크(바닐라·코코넛·달달함)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">오래 묵히면 왜 좋을까?</div>
+          <div class="gloss-desc">두꺼운 껍질의 타닌이 천연 방부제(항산화) 역할 → 세월이 갈수록 타닌은 부드러워지고 가죽·삼나무 향이 피어남</div>
+        </div>
+      </div>
+      <div class="quote-box">오늘 4종 체감 당도 순위 · 브루토(제일 달큰) &gt; 8 Years &gt; 마칸(답백) &gt; 티냐넬로(제일 바짝 드라이)</div>
+    </div>
+
+    <div class="card guide-section" id="wg-varieties">
+      <div class="header-row">
+        <h1 style="font-size:17px;">2. 주요 레드 품종 11종</h1>
+        <span class="sub">껍질 두꺼운 순 → 얇은 순 &amp; 블렌딩 역할</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">1. 모나스트렐<small>Monastrell · 알 작음 / 껍질 매우 두꺼움 · 타닌 강함 / 산도 낮음~중</small></div>
+          <div class="gloss-desc">역할: 탱커·근육(색·도수·파워) — 15%대 고도수, 다크초콜릿·블랙베리 잼 (브루토)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">2. 카베르네 소비뇽<small>Cab. Sauvignon · 알 작음 / 껍질 매우 두꺼움 · 타닌 최강 / 산도 중~높음</small></div>
+          <div class="gloss-desc">역할: 뼈대·척추(구조감·장기숙성) — 잉크색, 블랙커런트·삼나무 (5대 샤또·오퍼스 원)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">3. 쁘띠 베르도<small>Petit Verdot · 알 매우 작음 / 껍질 두꺼움 · 타닌 매우 강함 / 산도 중</small></div>
+          <div class="gloss-desc">역할: 소금·후추(색·타닌·제비꽃 향) — 보르도 블렌딩에 2~5% 넣어 마지막을 딱 조여 줌</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">4. 시라 / 쉬라즈<small>Syrah / Shiraz · 알 중간 / 껍질 두꺼움 · 타닌 강함 / 산도 중간</small></div>
+          <div class="gloss-desc">역할: 향신료·색감(후추·보랏빛) — 프랑스 시라=후추·훈연 / 호주 쉬라즈=과일잼·초콜릿</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">5. 템프라니요<small>Tempranillo · 알 중간 / 껍질 두꺼운 편 · 타닌 중상(실키) / 산도 중</small></div>
+          <div class="gloss-desc">역할: 단독 주연·중용(균형감) — 가죽·삼나무·체리, 병 숙성 시 아로마 폭발 (마칸)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">6. 산지오베제<small>Sangiovese · 알 중간 / 껍질 중간~얇음 · 타닌 중상 / 산도 매우 높음</small></div>
+          <div class="gloss-desc">역할: 산도·식욕 자극(메인 배역) — 맑은 루비색, 쨍한 산도. 까쇼를 섞으면 슈퍼 투스칸 (티냐넬로)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">7. 카베르네 프랑<small>Cabernet Franc · 알 중간 / 껍질 얇은 편 · 타닌 중하 / 산도 높음</small></div>
+          <div class="gloss-desc">역할: 조미료(꽃·라즈베리·허브 향) — 까쇼의 부모 품종. 우아함 보태는 역할 (티냐넬로 5%)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">8. 메를로<small>Merlot · 알 큼 / 껍질 중간~얇음 · 타닌 중하(둥글) / 산도 중</small></div>
+          <div class="gloss-desc">역할: 살집·완충재(부드러움 보강) — 까쇼의 떫음을 둥글게 매워 줌 (덕혼·보르도 우안)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">9. 진판델<small>Zinfandel · 알 큼(빡빡) / 껍질 얇음 · 타닌 중하 / 산도 낮음~중</small></div>
+          <div class="gloss-desc">역할: 과실미·볼륨(고도수 풍만함) — 껍질 얇으나 당도 폭발, 도수 15~16% (8 Years)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">10. 그르나슈<small>Grenache/가르나차 · 알 큼 / 껍질 매우 얇음 · 타닌 약함 / 산도 낮음~중</small></div>
+          <div class="gloss-desc">역할: 단내·부드러움(GSM 완충) — 딸기잼·시나몬 향, 15% 고도수 (남부 론 주연)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">11. 피노 누아<small>Pinot Noir · 알 작음 / 껍질 극도로 얇음 · 타닌 매우 약함 / 산도 높음</small></div>
+          <div class="gloss-desc">역할: 100% 솔리스트(블렌딩 X) — 투명 루비색, 꽃·베리 섬세한 향 (부르고뉴 단일 품종)</div>
+        </div>
+      </div>
+      <div class="tip-box">앱의 <b>포도 품종</b> 페이지에는 말벡까지 12종을 검색·펼침으로 더 자세히 담았어.</div>
+    </div>
+
+    <div class="card guide-section" id="wg-four">
+      <div class="header-row">
+        <h1 style="font-size:17px;">3. 오늘의 와인 4종 한눈 비교</h1>
+        <span class="sub">오린 스위프트 족보 · 구대륙 vs 신대륙</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">오린 스위프트 8 Years in the Desert<small>미국 나파 밸리 · 8~10만 원대 · 진판델+쁘띠 시라+시라 · 15.5~16%</small></div>
+          <div class="gloss-desc">더 프리즈너스 매각 후 8년 만에 내놓은 진판델 블록버스터. 진판델 과실미에 쁘띠 시라(색·뼈대) + 시라(향신료) 보강. 프렌치 오크만 사용해 미국 와인치고 단맛 덜하고 절제됨.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">마칸 (Macán) 2020<small>스페인 리오하 · 13~16만 원대 · 템프라니요 100% · 14%</small></div>
+          <div class="gloss-desc">베가 시실리아 × 로칠드 가문 합작 스페인 최고급 프로젝트. 오크 + 장기 병숙성(6년 차) 덕분에 4종 중 향이 가장 우아함. 고지대 올드바인 특성으로 체리·삼나무·가죽·코코아 밸런스.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">후안 길 브루토(Bruto) 모나스트렐<small>스페인 후미야 · 9~10만 원대 · 모나스트렐 100% (최대 70년 고목) · 15.5%</small></div>
+          <div class="gloss-desc">아메리칸 + 프렌치 오크 24개월 숙성의 근육질 한정판 풀바디. 체급과 힘은 나파 까쇼급이지만 질감은 메를로처럼 부드러움. 바닐라·다크초콜릿·모카·블랙베리 잼 풍미가 강렬하게 터짐.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">안티노리 티냐넬로 (Tignanello) 2020 / 2023<small>이탈리아 토스카나 · 25~30만 원대 (샵 기준) · 산지오베제 80% + 까쇼 15% + 카베르네 프랑 5% · 13~14%</small></div>
+          <div class="gloss-desc">토착 품종에 보르도 품종을 섞어 풀어낸 '슈퍼 투스칸' 원조. 마칸보다 산도가 짱짱하고 체리·꽃·미네랄이 화사하며 제일 드라이. 2023 빈티지(95~98점)는 산뜻한 빈티지라 1시간 이상 브리딩 추천.</div>
+        </div>
+      </div>
+      <div class="tip-box"><b>오린 스위프트 레드 서열</b> · 8 Years(8~10만 · 진판델) → 팔레르모(10만 초 · 까쇼) → 파피용(13~15만 · 보르도 5종) → 머큐리 헤드(25~30만 · 까쇼 100%, 라벨에 진짜 10센트 동전이 박힌)</div>
+      <div class="tip-box"><b>구대륙 vs 신대륙</b> · 구대륙(프·이·스 = 산도·미네랄·숙성향, 음식 궁합 ↑) vs 신대륙(미국·호주 = 강한 햇빛·진한 과실·고도수, 단독 음용 ↑)</div>
+    </div>
+
+    <div class="card guide-section" id="wg-regions6">
+      <div class="header-row">
+        <h1 style="font-size:17px;">4. 핵심 와인 산지 6곳</h1>
+        <span class="sub">완전 정복</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">프랑스 · 다품종 블렌딩 — 보르도 (Bordeaux)<small>좌안(까쇼 중심) vs 우안(메를로 중심)</small></div>
+          <div class="gloss-desc">여러 품종을 섞어 균형 잡힌 묵직한 맛 (1855년 5대 샤또: 라피트·무통·마고·라투르·오브리옹). 좌안(메독)은 짱짱하고 떫으며, 우안(포므롤)은 벨벳처럼 부드러움 · 장기숙성 기준점.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">프랑스 · 단일 품종 100% — 부르고뉴 (Bourgogne)<small>레드=피노 누아 100% / 화이트=샤르도네 100%</small></div>
+          <div class="gloss-desc">블렌딩 없이 단일 품종 하나로 땅(떼루아)의 차이를 표현 (보르도=오케스트라 vs 부르고뉴=독주회). 서늘한 대륙성 기후 + 석회질 토양으로 맑고 섬세한 산도 · 향기 극대화 (세계 최고가 산지).</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">프랑스 · 시라(Syrah) 원조 — 론 밸리 (Rhône Valley)<small>북부 론(시라 100%) vs 남부 론(GSM 블렌딩)</small></div>
+          <div class="gloss-desc">시라(Syrah) 포도의 전파 고향. 북부(코트 로티·에르미타주)는 후추·훈연향의 절제된 시라. 남부(샤토뇌프 뒤 파프)는 지중해 햇살 아래 그르나슈 섞어 둥글고 풍만한 스타일.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">스페인 · 고지대 vs 남부 — 리오하 (Rioja) &amp; 후미야 (Jumilla)<small>마칸(리오하·템프라니요) vs 브루토(후미야·모나스트렐)</small></div>
+          <div class="gloss-desc">리오하: 해발 700m 고지대 서늘한 토양 → 산도 살아있고 장기 병숙성으로 향이 우아함(마칸). 후미야: 덥고 건조한 남동부 + 병충해 피해 남은 고목 → 15.5% 근육질 풀바디(브루토).</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">이탈리아 · 슈퍼 투스칸 — 토스카나 (Tuscany)<small>산지오베제 본산 | 티냐넬로·키안티 클라시코</small></div>
+          <div class="gloss-desc">서늘한 밤 기온으로 산도가 짱짱하고 살아 있으며, 토착+보르도 품종 섞은 '슈퍼 투스칸'의 본고장. 맑은 루비색에 체리·토마토·허브·발사믹 향 → 파스타·피자·육류 느끼함 잡는 최고 식사 와인.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">신대륙 · 미국 &amp; 호주 — 나파 밸리 (Napa) &amp; 바로사 밸리 (Barossa)<small>오린 스위프트·덕혼·오퍼스 원 | 호주 올드바인 쉬라즈</small></div>
+          <div class="gloss-desc">나파(미국): 강한 햇빛·과실미 폭발 (덕혼=미국식 보르도 / 오퍼스 원=무통×몬다비 합작). 바로사(호주): 1830년대 프랑스 시라를 이식해 '쉬라즈' 정착 (170~180년 넘은 원조 고목 다수).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card guide-section" id="wg-belt">
+      <div class="header-row">
+        <h1 style="font-size:17px;">5. 와인 산지 지도 &amp; 세계 와인 벨트</h1>
+        <span class="sub">위도 30~50° · 북쪽=서늘·산도↑ / 남쪽=따뜻·도수↑</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">유럽 주요 산지 위도<small>북쪽 → 남쪽</small></div>
+          <div class="gloss-desc">부르고뉴 48°N (서늘함·고산도 · 피노 누아 100%, 섬세한 산도) → 보르도 46°N (까쇼·메를로 블렌딩, 5대 샤또, 대서양 기후) → 론 밸리 45°N (시라 원조, 남부 론 GSM) → 토스카나 43°N (산지오베제, 티냐넬로, 쨍한 산도·슈퍼 투스칸) → 리오하 42°N (템프라니요, 마칸, 해발 700m 고지대) → 후미야 38°N (모나스트렐, 15.5% 파워·브루토)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">세계 와인 벨트 (위도 30~50°)<small>북반구 30~50°N · 남반구 30~50°S</small></div>
+          <div class="gloss-desc">나파 밸리(미국) 38.5°N — 오린 스위프트·덕혼 / 유럽 핵심 산지 38~48°N — 리오하·토스카나·보르도 / 한국 37.5°N — 위도는 벨트지만 장마·태풍 예외 / 바로사 밸리(호주) 34.5°S — 올드바인 쉬라즈</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card guide-section" id="wg-bonus">
+      <div class="header-row">
+        <h1 style="font-size:17px;">6. 보너스 상식</h1>
+        <span class="sub">한국 와인 · 소주 · 사과 증류주</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">한국은 왜 와인을 잘 안 만들까?</div>
+          <div class="gloss-desc">수확기(7~9월) 장마·태풍(당도↓·곰팡이↑) + 땅을 갈고 갈아 염색용 품종 위주 (청수 화이트·스위트 강세)</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">소주 원료</div>
+          <div class="gloss-desc">초록병 희석식 = 주정(타피오카·고구마·당밀 95% 알코올)+물+감미료 / 증류식(화요·일품진로) = 쌀 100%+누룩 단식 증류</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">사과 증류주</div>
+          <div class="gloss-desc">프랑스 '칼바도스'(사과 브랜디 원조 40도), 미국 '애플잭', 한국 예산 '추사 40'(한국판 칼바도스) &amp; 문경 '문경바람'</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card guide-section" id="wg-notes">
+      <div class="header-row">
+        <h1 style="font-size:17px;">7. 나의 와인 시음 기록 &amp; 노트</h1>
+        <span class="sub">실제 마셔 본 기록 · 한줄 감상</span>
+      </div>
+      <div class="gloss-list">
+        <div class="gloss-item">
+          <div class="gloss-name">카니버 진판델 2022 (Carnivor Zinfandel)<small>2026-12-17 동호회 · 미국 캘리포니아 · 진판델 100% · 14.5% · 데일리 ~2만 원대</small></div>
+          <div class="gloss-desc">이름(Carnivor=육식) 그대로 고기 요리에 맞춰 나온 진한 캘리포니아 풀바디 레드. 블랙베리 잼·검은 체리·자두 + 아메리칸 오크 바닐라·모카·후추 스파이스. 타닌은 부드럽고 과실미가 풍부해 편하게 넘어가며, 나파 8 Years보다 오크 단맛이 직관적. 오픈 직후 산도가 튀면 10~15분 스월링! 식초·매니큐어 향만 나면 산화 변질 주의.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">오린 스위프트 8 Years in the Desert<small>2026-12-01 시음 · 미국 나파 밸리 · 진판델+쁘띠 시라+시라 · 15.5~16% · 할인가 8~10만 원대</small></div>
+          <div class="gloss-desc">프렌치 오크만 사용해 미국 와인 특유의 바닐라 단맛이 절제된 고급 진판델 블렌드. 도협 메모: “미국 와인 같지 않게 단맛이 덜하고 절제됨”.</div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-name">마칸 (Macán) 2020<small>2026-12-01 시음 · 스페인 리오하 · 템프라니요 100% · 14% · 13~16만 원대</small></div>
+          <div class="gloss-desc">베가 시실리아 × 로칠드 합작, 오크+장기 병숙성으로 체리·삼나무·가죽·코코아 향이 우아함. 도협 메모: “8 Years보다 향이 훨씬 잘 피어남”.</div>
+        </div>
+      </div>
+      <div class="note-box"><b>오늘의 취향 찾기 포인트 (진판델 비교)</b> · 같은 진판델 계열이라도 [8 Years(프렌치 오크·절제된 맛)] vs [카니버(아메리칸 오크·직관적 바닐라/잼)] 차이가 커. 오늘 마신 와인 중 제일 입에 맞았던 번호를 알려 주면 다음 구매 추천(10~20만 원대)에 바로 반영할게.</div>
+    </div>
+
     <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
+      <span>PDF 원본 보기 (wine.pdf)</span>
       <span class="pdf-arrow" aria-hidden="true">↗</span>
     </a>
   </div>
 
   <div class="panel" id="wp-storage" hidden>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
     <div class="header-row" style="padding: 4px 4px 0;">
       <h1 style="font-size:17px;">와인 보관</h1>
       <span class="sub">코라뱅 대체 · 단기 vs 장기</span>
@@ -1029,10 +1434,6 @@
     <div class="section-label">장기 보관</div>
     <div class="wine-list" id="storage-long-list"></div>
     <div class="note-box" id="storage-note"></div>
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>와인 가이드 PDF 열기</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
   </div>
 </div>
 
@@ -1045,12 +1446,15 @@
   <nav aria-label="화면 메뉴">
     <div class="drawer-section">☕ 커피</div>
     <button type="button" class="drawer-item" data-screen="coffee-calc">계산기</button>
-    <button type="button" class="drawer-item" data-screen="coffee-recipe">레시피</button>
+    <button type="button" class="drawer-item" data-screen="coffee-logs">추출 기록</button>
+    <button type="button" class="drawer-item" data-screen="coffee-recipe">레시피 (PDF)</button>
     <button type="button" class="drawer-item" data-screen="coffee-glossary">용어</button>
     <div class="drawer-section">🍷 와인</div>
     <button type="button" class="drawer-item" data-screen="wine-tasting">시음 기록</button>
     <button type="button" class="drawer-item" data-screen="wine-recommend">추천 후보</button>
-    <button type="button" class="drawer-item" data-screen="wine-variety">품종 가이드</button>
+    <button type="button" class="drawer-item" data-screen="wine-variety">포도 품종</button>
+    <button type="button" class="drawer-item" data-screen="wine-region">지역별</button>
+    <button type="button" class="drawer-item" data-screen="wine-guide">가이드 (PDF)</button>
     <button type="button" class="drawer-item" data-screen="wine-storage">보관 (코라뱅)</button>
   </nav>
 </aside>
@@ -1403,6 +1807,7 @@ function init() {
   });
 
   initBrewLogs();
+  initRecipeGuide();
   initDrawer();
   initWine();
   render();
@@ -1426,10 +1831,18 @@ function initBrewLogs() {
   if (!['진함', '딱 좋음', '연함'].includes(rating)) rating = '딱 좋음';
 
   const listEl = document.getElementById('brew-log-list');
-  const countEl = document.getElementById('brew-log-count');
+  const pageCountEl = document.getElementById('brew-logs-page-count');
+  const saveCountEl = document.getElementById('brew-log-count');
   const memoEl = document.getElementById('brew-memo');
   const saveBtn = document.getElementById('brew-save');
+  const saveMsgEl = document.getElementById('brew-save-msg');
+  const clearBtn = document.getElementById('brew-clear-all');
+  const gotoLogsBtn = document.getElementById('goto-logs');
   const ratingChips = Array.from(document.querySelectorAll('#brew-rating-chips .chip'));
+
+  let saveMsgTimer = null;
+  let clearArmed = false;
+  let clearTimer = null;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1440,16 +1853,29 @@ function initBrewLogs() {
   function paintRating() {
     ratingChips.forEach(c => c.classList.toggle('active', c.dataset.rating === rating));
   }
+  function showSaveMsg(text) {
+    saveMsgEl.textContent = text;
+    saveMsgEl.hidden = false;
+    clearTimeout(saveMsgTimer);
+    saveMsgTimer = setTimeout(() => { saveMsgEl.hidden = true; }, 4000);
+  }
+  function disarmClear() {
+    clearArmed = false;
+    clearTimeout(clearTimer);
+    clearBtn.textContent = '전체 비우기';
+  }
   function renderLogs() {
     listEl.innerHTML = '';
-    countEl.textContent = `총 ${logs.length}건`;
+    pageCountEl.textContent = `총 ${logs.length}건`;
+    saveCountEl.innerHTML = `<b>내 추출 기록</b> · 저장된 기록 ${logs.length}건 · 기록은 이 기기 브라우저(localStorage)에만 저장돼`;
     if (!logs.length) {
       const empty = document.createElement('div');
       empty.className = 'empty-note';
       empty.style.background = 'var(--fill)';
       empty.style.borderRadius = '12px';
-      empty.textContent = '아직 기록이 없어. 추출 후 위에서 저장해 봐.';
+      empty.textContent = '아직 기록이 없어. 계산기에서 추출 후 기록을 저장해 봐.';
       listEl.appendChild(empty);
+      disarmClear();
       return;
     }
     logs.forEach(log => {
@@ -1479,11 +1905,12 @@ function initBrewLogs() {
     const p2 = n => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
     const bean = BEANS[state.bean];
+    const modeLabel = state.mode === 'ice' ? 'ICE' : 'HOT';
     logs.unshift({
       id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
       date: stamp,
       bean: bean.label,
-      mode: state.mode === 'ice' ? 'ICE' : 'HOT',
+      mode: modeLabel,
       volume: `${state.ml}ml (1:${state.ratio})`,
       rating: rating,
       time: timerSec > 0 ? fmtSec(timerSec) : '',
@@ -1492,6 +1919,27 @@ function initBrewLogs() {
     persist();
     renderLogs();
     memoEl.value = '';
+    showSaveMsg(`저장됨 ✓ · ${stamp} · ${bean.label} ${modeLabel} ${state.ml}ml (1:${state.ratio}) · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if (!logs.length) return;
+    if (!clearArmed) {
+      clearArmed = true;
+      clearBtn.textContent = '한 번 더 누르면 전체 삭제';
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(disarmClear, 4000);
+      return;
+    }
+    logs = [];
+    persist();
+    disarmClear();
+    renderLogs();
+  });
+
+  gotoLogsBtn.addEventListener('click', () => {
+    const item = document.querySelector('.drawer-item[data-screen="coffee-logs"]');
+    if (item) item.click();
   });
 
   paintRating();
@@ -1503,11 +1951,14 @@ function initBrewLogs() {
 function initDrawer() {
   const SCREENS = {
     'coffee-calc': { title: '☕ 커피 · 계산기', panel: 'panel-calc' },
-    'coffee-recipe': { title: '☕ 커피 · 레시피', panel: 'panel-guide' },
+    'coffee-logs': { title: '☕ 커피 · 추출 기록', panel: 'panel-logs' },
+    'coffee-recipe': { title: '☕ 커피 · 레시피 (PDF)', panel: 'panel-guide' },
     'coffee-glossary': { title: '☕ 커피 · 용어', panel: 'panel-glossary' },
     'wine-tasting': { title: '🍷 와인 · 시음 기록', panel: 'wp-tasting' },
     'wine-recommend': { title: '🍷 와인 · 추천 후보', panel: 'wp-recommend' },
-    'wine-variety': { title: '🍷 와인 · 품종 가이드', panel: 'wp-variety' },
+    'wine-variety': { title: '🍷 와인 · 포도 품종', panel: 'wp-variety' },
+    'wine-region': { title: '🍷 와인 · 지역별', panel: 'wp-region' },
+    'wine-guide': { title: '🍷 와인 · 가이드 (PDF)', panel: 'wp-guide' },
     'wine-storage': { title: '🍷 와인 · 보관 (코라뱅)', panel: 'wp-storage' }
   };
   const drawer = document.getElementById('drawer');
@@ -1555,6 +2006,193 @@ function initDrawer() {
   setScreen(localStorage.getItem('screen') || 'coffee-calc');
 }
 
+/* ── 핸드드립 레시피 3종 (네이티브 페이지, recipe.pdf 내용 반영) ── */
+const RECIPE_GUIDE = {
+  yirgacheffe: {
+    roastery: 'HIT COFFEE ROASTERS',
+    name: '에티오피아 예가체프 반코 타라투',
+    nameEn: 'ETHIOPIA YIRGACHEFFE BANKO TARATU',
+    notes: ['자스민', '천도복숭아', '레몬', '사탕수수', '실키'],
+    specs: [['품종', '74110, 74112'], ['고도', '1,900~2,300 MASL'], ['가공', '워시드 WASHED'], ['로스팅', '라이트 LIGHT']],
+    tips: [
+      { label: 'TIP', text: '초고지대(1,900~2,300m) 라이트 로스팅 워시드 원두라 밀도가 높아 미분이 많이 나오기 쉬움. → 물 온도는 93~94°C로 맞춰 자스민·천도복숭아 산미를 살리는 게 포인트!' }
+    ],
+    volumes: [
+      {
+        vol: '180ml', note: '1잔용', badge: '성공 기준 · 2:30 · 181.1g',
+        prep: [['원두', '12g'], ['물', '180ml'], ['물 온도', '92~93°C']],
+        steps: [
+          ['0:00~0:30', '뜸 · 30ml', '30ml 붓고 골고루 적신 뒤 30초 대기'],
+          ['0:30~1:00', '1차 · 110ml까지', '가운데 500원 동전 크기로 110ml까지 잔잔하게 (누적)'],
+          ['1:10~1:30', '2차 · 180ml까지', '180ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '2분 10초 ~ 2분 30초', warn: '2분 40초 넘기면 드리퍼 바로 빼기'
+      },
+      {
+        vol: '300ml', note: '2잔용',
+        prep: [['원두', '20g'], ['물', '300ml'], ['물 온도', '92~93°C']],
+        steps: [
+          ['0:00~0:35', '뜸 · 40ml', '40ml 붓고 35초 대기'],
+          ['0:35~1:05', '1차 · 180ml까지', '가운데 위주로 180ml까지 붓기 (누적)'],
+          ['1:15~1:40', '2차 · 300ml까지', '300ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '2분 30초 ~ 2분 50초', warn: '3분 넘기면 드리퍼 바로 빼기'
+      },
+      {
+        vol: '500ml', note: '3~4잔용', badge: '그라인더 COARSE 쪽 1~2클릭 더 풀기',
+        prep: [['원두', '33g'], ['물', '500ml'], ['물 온도', '92~93°C']],
+        steps: [
+          ['0:00~0:40', '뜸 · 65ml', '65ml 붓고 골고루 적신 뒤 40초 대기'],
+          ['0:40~1:15', '1차 · 220ml까지', '가운데 500원 동전 크기로 220ml까지 붓기 (누적)'],
+          ['1:20~1:55', '2차 · 370ml까지', '370ml까지 붓기 (누적)'],
+          ['2:00~2:30', '3차 · 500ml까지', '500ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '3분 ~ 3분 20초', warn: '3분 30초 넘기면 끝물 받지 말고 드리퍼 바로 빼기'
+      }
+    ]
+  },
+  kirkland: {
+    roastery: 'KIRKLAND Signature',
+    name: '커클랜드 시그니처 디카페인 블렌드',
+    nameEn: 'KIRKLAND SIGNATURE DECAF BLEND · WHOLE BEAN COFFEE',
+    notes: ['고소함', '부드러움', '밸런스'],
+    specs: [['공법', '스위스 워터 (Swiss Water)'], ['로스팅', '미디엄~다크'], ['맛', '고소·부드러운 밸런스']],
+    tips: [
+      { label: 'TIP', text: '미디엄~다크 디카페인 — 길게 우리면 떫고 탄 맛이 올라옴. → 물 온도 88~90°C로 낮춰(예가체프보다 3~5°C↓) 짧게 끊기.' },
+      { label: '아이스·라떼', text: '얼음 100g 위에 150ml만 진하게 내려 아이스로 마시거나, 우유와 섞어 라떼로도 잘 어울림.' }
+    ],
+    volumes: [
+      {
+        vol: '180ml', note: '1잔용',
+        prep: [['원두', '12g'], ['물', '180~190ml'], ['물 온도', '88~90°C']],
+        steps: [
+          ['0:00~0:30', '뜸 · 30ml', '30ml 붓고 골고루 적신 뒤 30초 대기'],
+          ['0:30~0:55', '1차 · 110ml까지', '가운데 500원 동전 크기로 110ml까지 잔잔하게 (누적)'],
+          ['1:05~1:25', '2차 · 180ml까지', '180ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '2분 ~ 2분 20초', warn: '2분 20초 넘기면 떫은맛·탄맛 → 드리퍼 바로 빼기'
+      },
+      {
+        vol: '300ml', note: '2잔용',
+        prep: [['원두', '20g'], ['물', '300ml'], ['물 온도', '88~90°C']],
+        steps: [
+          ['0:00~0:30', '뜸 · 40ml', '40ml 붓고 30초 대기'],
+          ['0:30~1:00', '1차 · 180ml까지', '가운데 위주로 180ml까지 붓기 (누적)'],
+          ['1:10~1:35', '2차 · 300ml까지', '300ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '2분 15초 ~ 2분 35초', warn: '2분 35초 넘기면 떫은맛·탄맛 → 드리퍼 바로 빼기'
+      }
+    ]
+  },
+  momos: {
+    roastery: 'MOMOS COFFEE',
+    name: '에스쇼콜라',
+    nameEn: 'MOMOS COFFEE · ES CHOCOLAT',
+    notes: ['다크초콜릿', '마카다미아', '피칸', '크리미한 단맛'],
+    specs: [['산지', '콜롬비아·코스타리카 외'], ['가공', '워시드·화이트허니'], ['로스팅', '중강배전(미디엄-다크)']],
+    tips: [
+      { label: 'TIP', text: '산미가 거의 없고 다크초콜릿과 견과류 고소함이 살아나는 블렌드. 물 온도를 90~91°C로 낮춰야 탄맛 없이 달콤하고 크리미하게 추출됨!' }
+    ],
+    volumes: [
+      {
+        vol: '180ml', note: '1잔용',
+        prep: [['원두', '12g'], ['물', '180ml'], ['물 온도', '90~91°C']],
+        steps: [
+          ['0:00~0:30', '뜸 · 30ml', '30ml 붓고 골고루 적신 뒤 30초 대기'],
+          ['0:30~0:55', '1차 · 110ml까지', '가운데 500원 동전 크기로 110ml까지 잔잔하게 (누적)'],
+          ['1:05~1:25', '2차 · 180ml까지', '180ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '2분 10초 ~ 2분 30초', warn: '2분 35초 넘기면 떫은맛·탄맛 → 드리퍼 바로 빼기'
+      },
+      {
+        vol: '300ml', note: '2잔용',
+        prep: [['원두', '20g'], ['물', '300ml'], ['물 온도', '90~91°C']],
+        steps: [
+          ['0:00~0:30', '뜸 · 40ml', '40ml 붓고 30초 대기'],
+          ['0:30~1:00', '1차 · 180ml까지', '가운데 위주로 180ml까지 붓기 (누적)'],
+          ['1:10~1:35', '2차 · 300ml까지', '300ml까지 채우고 드리퍼 돌리지 않고 대기']
+        ],
+        goal: '2분 25초 ~ 2분 45초', warn: '2분 50초 넘기면 떫은맛·탄맛 → 드리퍼 바로 빼기'
+      }
+    ]
+  }
+};
+
+function initRecipeGuide() {
+  const tabsEl = document.getElementById('recipe-bean-tabs');
+  const bodyEl = document.getElementById('recipe-bean-body');
+  if (!tabsEl || !bodyEl) return;
+  const keys = Object.keys(RECIPE_GUIDE);
+
+  function recipeCardHTML(rec) {
+    const prep = rec.prep.map(p => `<div class="prep-tile"><span>${p[0]}</span><b>${p[1]}</b></div>`).join('');
+    const steps = rec.steps.map(s => `<li><div class="step-chips"><span class="time-pill">${s[0]}</span><span class="phase-pill">${s[1]}</span></div><div class="pour-desc">${s[2]}</div></li>`).join('');
+    return `<div class="card recipe-card">
+      <div class="recipe-head">
+        <span class="recipe-vol">${rec.vol}</span>
+        <span class="recipe-pill">${rec.note}</span>
+        ${rec.badge ? `<span class="recipe-badge">${rec.badge}</span>` : ''}
+      </div>
+      <div class="prep-grid">${prep}</div>
+      <ol class="pour-steps">${steps}</ol>
+      <div class="goal-note"><span>완료 목표 · <b>${rec.goal}</b></span><span class="warn-text">⚠ ${rec.warn}</span></div>
+    </div>`;
+  }
+
+  function renderBean(key) {
+    const b = RECIPE_GUIDE[key];
+    if (!b) return;
+    const notes = b.notes.map(n => `<span class="info-chip">${n}</span>`).join('');
+    const specs = b.specs.map(s => `<span>${s[0]} <b>${s[1]}</b></span>`).join('');
+    const tips = b.tips.map(t => `<div class="note-box"><b>${t.label}</b> · ${t.text}</div>`).join('');
+    bodyEl.innerHTML = `
+      <div class="card">
+        <div class="header-row">
+          <h1 style="font-size:17px;">${b.name}</h1>
+          <span class="sub">${b.roastery}</span>
+        </div>
+        <div class="sub" style="font-size:12px;letter-spacing:.04em;">${b.nameEn}</div>
+        <div class="info-chips">${notes}</div>
+        <div class="bean-specs">${specs}</div>
+        ${tips}
+      </div>` + b.volumes.map(recipeCardHTML).join('');
+  }
+
+  tabsEl.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabsEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
+      renderBean(btn.dataset.recipeBean);
+    });
+  });
+
+  const compareEl = document.getElementById('recipe-compare-body');
+  if (compareEl) compareEl.innerHTML = `
+    <div class="gloss-list">
+      <div class="gloss-item"><div class="gloss-name">물 온도</div><div class="gloss-desc">① 예가체프 92~93°C · ② 커클랜드 디카페인 88~90°C · ③ 모모스 에스쇼콜라 90~91°C</div></div>
+      <div class="gloss-item"><div class="gloss-name">180ml 완료</div><div class="gloss-desc">① 2분 10초~2분 30초 · ② 2분~2분 20초 · ③ 2분 10초~2분 30초</div></div>
+      <div class="gloss-item"><div class="gloss-name">300ml 완료</div><div class="gloss-desc">① 2분 30초~2분 50초 · ② 2분 15초~2분 35초 · ③ 2분 25초~2분 45초</div></div>
+      <div class="gloss-item"><div class="gloss-name">그라인더</div><div class="gloss-desc">3종 모두 2시 반~3시 방향에서 시작 → 물이 빨리 빠지거나 더 묵직하게 마시려면 MEDIUM 쪽 1~2칸 당기기</div></div>
+    </div>`;
+
+  const grinderEl = document.getElementById('recipe-grinder-body');
+  if (grinderEl) grinderEl.innerHTML = `
+    <div class="gloss-list">
+      <div class="gloss-item"><div class="gloss-name">다이얼 2시 반~3시 방향<small>MEDIUM~COARSE 사이 · COARSE 쪽</small></div><div class="gloss-desc">지금 = MEDIUM에서 +11클릭 (오른쪽 12번째 점 · 81.9°) · COARSE 끝에서 위로 5칸 · 인쇄 점 40개 기준</div></div>
+      <div class="note-box"><b>주의</b> · 다이얼 조절은 그라인더 작동 중에 진행. 커클랜드 디카페인·모모스 에스쇼콜라도 2시 반~3시 방향에서 시작 — 물이 빨리 빠지거나 더 묵직하게 마시려면 MEDIUM 쪽 1~2칸 당기기.</div>
+    </div>`;
+
+  const preventEl = document.getElementById('recipe-prevent-body');
+  if (preventEl) preventEl.innerHTML = `
+    <div class="gloss-list">
+      <div class="gloss-item"><div class="gloss-name">1. 가운데만</div><div class="gloss-desc">본추출은 필터 벽면에 직접 닿지 않게 가운데 500원 동전 크기로만 붓기</div></div>
+      <div class="gloss-item"><div class="gloss-name">2. 스월링 금지</div><div class="gloss-desc">본추출 중 스월링(돌리기) 금지 — 에티오피아 원두 미분이 바닥을 막는 원인</div></div>
+      <div class="gloss-item"><div class="gloss-name">3. 시간 지키기</div><div class="gloss-desc">목표 시간 넘기면 끝물 받지 말고 드리퍼 바로 치우기</div></div>
+    </div>
+    <div class="tip-box">예가체프 92~93°C · 에스쇼콜라 90~91°C · 커클랜드 디카페인 88~90°C — 같은 순서로, 목표 시간 안에 끊기 (길면 떫고 탄 맛)</div>`;
+
+  renderBean(keys[0]);
+}
+
 /* ── 와인 화면 데이터 & 렌더 ── */
 function initWine() {
   const TASTINGS = [
@@ -1562,13 +2200,15 @@ function initWine() {
       name: '8 Years in the Desert',
       sub: '2026-12-01 · 미국 나파 밸리 · 15.4~16%',
       price: '8~10만',
+      vivino: { score: '4.4', meta: '38,430개 평가 · 전 빈티지 (2022·2023 4.3)' },
       specs: [
         ['날짜', '2026-12-01'],
         ['산지', '미국 나파 밸리'],
         ['생산자', '오린 스위프트 (Orin Swift)'],
         ['블렌드', '진판델 + 쁘띠 시라 + 시라'],
         ['도수', '15.4~16%'],
-        ['가격대', '8~10만 원대']
+        ['가격대', '8~10만 원대'],
+        ['Vivino', '★ 4.4 / 5 · 38,430개 평가 · 전 빈티지 (2022·2023 빈티지 4.3)']
       ],
       notes: [
         '프렌치 오크만 사용 → 미국 오크 특유의 <b>바닐라·코코넛 단맛이 덜함</b>',
@@ -1580,12 +2220,14 @@ function initWine() {
       name: 'Macán 2020',
       sub: '2026-12-01 · 스페인 리오하 · 템프라니요 100%',
       price: '13~16만',
+      vivino: { score: '4.4', meta: '2020 빈티지 765개 평가 · 전 빈티지 4.4' },
       specs: [
         ['날짜', '2026-12-01'],
         ['산지', '스페인 리오하'],
         ['품종·도수', '템프라니요 100% · 14%'],
         ['가격대', '13~16만 원대'],
-        ['스타일', '향이 잘 피어나는 스타일']
+        ['스타일', '향이 잘 피어나는 스타일'],
+        ['Vivino', '★ 4.4 / 5 · 2020 빈티지 765개 평가 (전 빈티지 4.4 · 21,255개 평가)']
       ],
       notes: [
         '베가 시실리아 × 로칠드 합작 · 오크 + 장기 병숙성',
@@ -1597,12 +2239,14 @@ function initWine() {
       name: '카니버 진판델 2022',
       sub: '2026-12-17 · 미국 캘리포니아 · 진판델 100% · 14.5%',
       price: '~2만',
+      vivino: { score: '4.0', meta: '2022 빈티지 1,005개 평가 · 전 빈티지 4.0' },
       specs: [
         ['날짜', '2026-12-17'],
         ['산지', '미국 캘리포니아'],
         ['품종·도수', '진판델 100% · 14.5%'],
         ['가격대', '데일리 ~2만 원대'],
-        ['시음량', '동호회 모임 · 반 병(375ml, 약 315 kcal)']
+        ['시음량', '동호회 모임 · 반 병(375ml, 약 315 kcal)'],
+        ['Vivino', '★ 4.0 / 5 · 2022 빈티지 1,005개 평가 (전 빈티지 4.0 · 29,426개 평가)']
       ],
       notes: [
         '아메리칸 오크의 <b>직관적인 바닐라 단맛</b> — 블랙베리 잼·검은 체리·자두 + 바닐라·모카·후추',
@@ -1615,12 +2259,14 @@ function initWine() {
       name: '1879 W 까사미엔또 레드',
       sub: '2026-12-19 · 스페인 무르시아 · 모나스트렐+보발 · 12%',
       price: '1만 원대',
+      vivino: { score: '2.7', meta: '90개 평가 · 평가 수 적음 (Capel Vinos 1879 W Castillo del Casamiento)', low: true },
       specs: [
         ['날짜', '2026-12-19'],
         ['산지', '스페인 무르시아'],
         ['블렌드·도수', '모나스트렐(Monastrell) + 보발(Bobal) · 12%'],
         ['레스토랑', '보틀 3.5~3.9만 원 · 글라스 7,000원'],
-        ['소매가', '1만 원대 초중반 데일리']
+        ['소매가', '1만 원대 초중반 데일리'],
+        ['Vivino', '★ 2.7 / 5 · 90개 평가 (평가 수 적음 · Capel Vinos 1879 W Castillo del Casamiento)']
       ],
       notes: [
         '가볍고 무난한 연회·테이블용 데일리 와인 (Casamiento = 스페인어로 ‘결혼’)',
@@ -1636,10 +2282,12 @@ function initWine() {
       name: '토레스 마스 라 플라나',
       sub: '스페인 · 12~16만 · 카베르네 소비뇽 100% 고숙성',
       price: '12~16만',
+      vivino: { score: '4.2', meta: '28,627개 평가 · 2018~2020 빈티지 4.3' },
       specs: [
         ['분류', '10~20만 고숙성'],
         ['산지', '스페인'],
-        ['품종', '카베르네 소비뇽 100% 고숙성']
+        ['품종', '카베르네 소비뇽 100% 고숙성'],
+        ['Vivino', '★ 4.2 / 5 · 28,627개 평가 (2018~2020 빈티지 4.3)']
       ],
       notes: ['10~20만 원대 까쇼 100% 고숙성 가성비 후보 (2026-12-01 추천)']
     },
@@ -1648,10 +2296,12 @@ function initWine() {
       name: '산타 리타 카사 레알',
       sub: '칠레 · 15~19만 · 카베르네 소비뇽 100% 고숙성',
       price: '15~19만',
+      vivino: { score: '4.4', meta: '11,683개 평가 · 2021 빈티지 4.3' },
       specs: [
         ['분류', '10~20만 고숙성'],
         ['산지', '칠레'],
-        ['품종', '카베르네 소비뇽 100% 고숙성']
+        ['품종', '카베르네 소비뇽 100% 고숙성'],
+        ['Vivino', '★ 4.4 / 5 · 11,683개 평가 (Casa Real Reserva Especial · 2021 빈티지 4.3)']
       ],
       notes: ['10~20만 원대 까쇼 100% 고숙성 후보 (2026-12-01 추천)']
     },
@@ -1660,10 +2310,12 @@ function initWine() {
       name: '케이머스 나파 밸리',
       sub: '미국 · 13~17만 · 카베르네 소비뇽 100% 고숙성',
       price: '13~17만',
+      vivino: { score: '4.6', meta: '197,312개 평가 · 전 빈티지 (2022·2023 4.4)' },
       specs: [
         ['분류', '10~20만 고숙성'],
         ['산지', '미국'],
-        ['품종', '카베르네 소비뇽 100% 고숙성']
+        ['품종', '카베르네 소비뇽 100% 고숙성'],
+        ['Vivino', '★ 4.6 / 5 · 197,312개 평가 (Caymus Napa Valley Cabernet · 2022·2023 빈티지 4.4)']
       ],
       notes: ['10~20만 원대 까쇼 100% 고숙성 후보 (2026-12-01 추천)']
     },
@@ -1672,11 +2324,13 @@ function initWine() {
       name: '샤또 디쌍 (Château d\'Issan)',
       sub: '프랑스 마고 3등급 · 까쇼 + 메를로 블렌드',
       price: '가격 미확인',
+      vivino: { score: '4.2', meta: '22,026개 평가 · 전 빈티지 (일부 빈티지 4.3)' },
       specs: [
         ['분류', '고숙성 후보'],
         ['산지', '프랑스 보르도 마고 (Margaux)'],
         ['등급', '그랑 크뤼 클라세 3등급'],
-        ['블렌드', '카베르네 소비뇽 55~65% + 메를로 30~40% + 카베르네 프랑·말벡·쁘띠 베르도 1~3%씩']
+        ['블렌드', '카베르네 소비뇽 55~65% + 메를로 30~40% + 카베르네 프랑·말벡·쁘띠 베르도 1~3%씩'],
+        ['Vivino', '★ 4.2 / 5 · 22,026개 평가 (Grand Cru Classé · 전 빈티지, 일부 빈티지 4.3)']
       ],
       notes: [
         '보르도 좌안 마고 지역 · 빈티지에 따라 소량 품종 비율이 조금씩 달라짐',
@@ -1688,11 +2342,13 @@ function initWine() {
       name: '몬테스 알파 까쇼',
       sub: '칠레 · 39,000원 · 프렌치 오크 숙성',
       price: '39,000원',
+      vivino: { score: '3.9', meta: '67,494개 평가 · 전 빈티지' },
       specs: [
         ['분류', '데일리 2~4만'],
         ['가격', '39,000원'],
         ['산지', '칠레'],
-        ['특징', '프렌치 오크 숙성 · 가장 탄탄한 밸런스']
+        ['특징', '프렌치 오크 숙성 · 가장 탄탄한 밸런스'],
+        ['Vivino', '★ 3.9 / 5 · 67,494개 평가 (Montes Alpha Cabernet Sauvignon · 전 빈티지)']
       ],
       notes: ['2026-12-19 편의점 진열대 추천']
     },
@@ -1701,11 +2357,13 @@ function initWine() {
       name: '한(HAHN) 까쇼',
       sub: '미국 캘리포니아 · 35,000원 · 진한 과실',
       price: '35,000원',
+      vivino: { score: '3.7', meta: '12,993개 평가 · Hahn Estate Cabernet' },
       specs: [
         ['분류', '데일리 2~4만'],
         ['가격', '35,000원'],
         ['산지', '미국 캘리포니아'],
-        ['특징', '진한 과실 · 바닐라 오크']
+        ['특징', '진한 과실 · 바닐라 오크'],
+        ['Vivino', '★ 3.7 / 5 · 12,993개 평가 (Wines from Hahn Estate Cabernet Sauvignon)']
       ],
       notes: ['2026-12-19 편의점 진열대 추천']
     },
@@ -1714,11 +2372,13 @@ function initWine() {
       name: '페레즈 크루즈 그란 리제르바 까쇼',
       sub: '칠레 마이포 밸리 · 25,800원 · 가성비',
       price: '25,800원',
+      vivino: { score: '4.0', meta: '13,216개 평가 · 전 빈티지' },
       specs: [
         ['분류', '데일리 2~4만'],
         ['가격', '25,800원'],
         ['산지', '칠레 마이포 밸리'],
-        ['특징', '가성비']
+        ['특징', '가성비'],
+        ['Vivino', '★ 4.0 / 5 · 13,216개 평가 (Perez Cruz Gran Reserva Cabernet Sauvignon · 2021 빈티지 4.0)']
       ],
       notes: ['2026-12-19 편의점 진열대 추천']
     }
@@ -1801,6 +2461,226 @@ function initWine() {
       role: '살집 · 색', roleDesc: '보조 → 아르헨티나 단독 주연',
       desc: '짙은 자주색에 블랙베리·자두·제비꽃·코코아. 보르도에서는 소량 보조 품종이고, 아르헨티나 멘도사에서는 고도 재배로 신선한 산도를 살린 단독 주연.',
       rep: '아르헨티나 멘도사'
+    },
+    {
+      name: '피노 누아', en: 'Pinot Noir', aliases: '피노 누아 피노누아 pinot noir',
+      skin: '작음 · 극도로 얇음', tannin: '매우 약함', acid: '높음', body: '라이트~중바디',
+      role: '100% 솔리스트', roleDesc: '블렌딩 X · 부르고뉴 단일 품종',
+      desc: '투명한 루비색에 꽃·체리·베리 계열의 섬세한 향. 껍질이 얇아 타닌이 적고 산도가 높아 우아한 스타일.',
+      rep: '부르고뉴 (Pinot Noir 100%)'
+    }
+  ];
+
+  const REGIONS = [
+    {
+      name: '보르도 좌안', en: 'Bordeaux Left Bank',
+      sub: '프랑스 · 메독·마고 · 까베르네 소비뇽 중심', tag: '까쇼 중심',
+      specs: [
+        ['구분', '구대륙 · 프랑스 보르도 (좌안)'],
+        ['주요 품종', '카베르네 소비뇽 + 메를로 보조 (카베르네 프랑·쁘띠 베르도 소량)'],
+        ['스타일', '탄탄한 탄닌 · 삼나무·블랙커런트 · 장기 숙성'],
+        ['대표', '1855년 5대 샤또(라피트·무통·마고·라투르·오브리옹) · 샤또 디쌍(마고 3등급)']
+      ],
+      notes: [
+        '좌안은 까쇼 중심의 골격 있는 블렌딩 — 오래 두고 마시는 장기 숙성형.',
+        '대서양 가까이 자갈 토양이 열을 잘 저장해 까쇼가 완숙된다.'
+      ],
+      keywords: '보르도 좌안 메독 마고 포이약 bordeaux left bank medoc margaux pauillac 프랑스 구대륙'
+    },
+    {
+      name: '보르도 우안', en: 'Bordeaux Right Bank',
+      sub: '프랑스 · 생테밀리옹·포므롤 · 메를로 중심', tag: '메를로 중심',
+      specs: [
+        ['구분', '구대륙 · 프랑스 보르도 (우안)'],
+        ['주요 품종', '메를로 중심 + 카베르네 프랑 보조'],
+        ['스타일', '벨벳처럼 부드러운 질감 · 둥근 탄닌 · 트러플·가죽 향'],
+        ['대표', '페트뤼스 · 슈발 블랑 · 생테밀리옹']
+      ],
+      notes: [
+        '좌안 까쇼의 떫음을 메를로가 둥글게 매워 주는 스타일.',
+        '우안(포므롤)은 벨벳처럼 부드러운 질감으로 비유된다.'
+      ],
+      keywords: '보르도 우안 생테밀리옹 포므롤 메를로 bordeaux right bank saint-emilion pomerol 프랑스 구대륙'
+    },
+    {
+      name: '부르고뉴', en: 'Bourgogne',
+      sub: '프랑스 · 단일 품종 100% · 피노 누아 / 샤르도네', tag: '피노 누아',
+      specs: [
+        ['구분', '구대륙 · 프랑스 부르고뉴'],
+        ['주요 품종', '레드=피노 누아 100% / 화이트=샤르도네 100%'],
+        ['스타일', '서늘한 대륙성 기후 · 석회질 토양 · 맑고 섬세한 산도'],
+        ['대표', '부르고뉴 그랑 크뤼 (세계 최고가 산지)']
+      ],
+      notes: [
+        '블렌딩 없이 단일 품종 하나로 땅(떼루아)의 차이를 표현 — 보르도=오케스트라 vs 부르고뉴=독주회.',
+        '위도 48°N의 서늘한 기후로 향기와 산도가 극대화된다.'
+      ],
+      keywords: '부르고뉴 bourgogne burgundy 프랑스 피노 누아 샤르도네 pinot noir chardonnay 48n 구대륙'
+    },
+    {
+      name: '론 밸리', en: 'Rhône Valley',
+      sub: '프랑스 · 시라(Syrah) 원조 · 북부 시라 / 남부 GSM', tag: '시라 · GSM',
+      specs: [
+        ['구분', '구대륙 · 프랑스 론 밸리'],
+        ['주요 품종', '북부=시라 100% / 남부=그르나슈+시라+무르베드르(GSM)'],
+        ['스타일', '북부=후추·훈연의 절제된 시라 / 남부=둥글고 풍만한 스타일'],
+        ['대표', '코트 로티 · 에르미타주 · 샤토뇌프 뒤 파프']
+      ],
+      notes: [
+        '시라(Syrah) 포도의 전파 고향 — 호주 쉬라즈도 1830년대 이곳에서 건너갔다.',
+        '남부 론은 지중해 햇살 아래 그르나슈를 섞어 풍만한 GSM 블렌딩을 만든다.'
+      ],
+      keywords: '론 밸리 rhone valley 프랑스 시라 쉬라즈 syrah shiraz gsm 그르나슈 무르베드르 코트 로티 에르미타주 샤토뇌프 구대륙'
+    },
+    {
+      name: '토스카나', en: 'Tuscany',
+      sub: '이탈리아 · 산지오베제 본산 · 슈퍼 투스칸', tag: '산지오베제',
+      specs: [
+        ['구분', '구대륙 · 이탈리아 토스카나'],
+        ['주요 품종', '산지오베제 중심 (슈퍼 투스칸은 까쇼·카베르네 프랑·메를로 혼합)'],
+        ['스타일', '맑은 루비색 · 쨍한 산도 · 체리·토마토·허브·발사믹'],
+        ['대표', '키안티 클라시코 · 티냐넬로 · 브루넬로 디 몬탈치노']
+      ],
+      notes: [
+        '서늘한 밤 기온으로 산도가 짱짱하게 살아 있고, 파스타·피자·육류 느끼함을 잡는 최고의 식사 와인.',
+        '토착+보르도 품종을 섞은 슈퍼 투스칸의 본고장.'
+      ],
+      keywords: '토스카나 tuscany toscana 이탈리아 italy 산지오베제 sangiovese 티냐넬로 tignanello 키안티 슈퍼 투스칸 구대륙'
+    },
+    {
+      name: '피에몬테', en: 'Piedmont',
+      sub: '이탈리아 · 네비올로 · 바롤로 / 바르바레스코', tag: '네비올로',
+      specs: [
+        ['구분', '구대륙 · 이탈리아 피에몬테'],
+        ['주요 품종', '네비올로 (Nebbiolo)'],
+        ['스타일', '장미·타르·체리 · 높은 산도 + 강한 탄닌 · 장기 숙성'],
+        ['대표', '바롤로 · 바르바레스코']
+      ],
+      notes: [
+        '알프스 산자락의 안개 낀 언덕에서 자라는 네비올로는 와인의 귀족이라 불린다.',
+        '타닌과 산도가 모두 높아 오래 묵혀야 진가가 나온다.'
+      ],
+      keywords: '피에몬테 piedmont piemonte 이탈리아 italy 네비올로 nebbiolo 바롤로 barolo 바르바레스코 barbaresco 구대륙'
+    },
+    {
+      name: '리오하', en: 'Rioja',
+      sub: '스페인 · 템프라니요 · 해발 700m 고지대', tag: '템프라니요',
+      specs: [
+        ['구분', '구대륙 · 스페인 리오하'],
+        ['주요 품종', '템프라니요 (Tempranillo) 중심'],
+        ['스타일', '고지대 서늘한 토양 → 산도 유지 + 장기 병숙성 · 우아한 향'],
+        ['대표', '마칸 (Macán) 2020 · 베가 시실리아']
+      ],
+      notes: [
+        '해발 700m 고지대 서늘한 토양에서 산도가 살아있고, 장기 병숙성으로 향이 우아해진다(마칸).',
+        '오크 + 장기 병숙성으로 체리·삼나무·가죽·코코아 향.'
+      ],
+      keywords: '리오하 rioja 스페인 spain 템프라니요 tempranillo 마칸 macan 베가 시실리아 구대륙'
+    },
+    {
+      name: '후미야', en: 'Jumilla',
+      sub: '스페인 무르시아 · 모나스트렐 · 15.5% 풍만함', tag: '모나스트렐',
+      specs: [
+        ['구분', '구대륙 · 스페인 후미야 (무르시아)'],
+        ['주요 품종', '모나스트렐 (Monastrell = 무르베드르)'],
+        ['스타일', '덥고 건조한 남동부 · 고도수 · 다크초콜릿·블랙베리 잼'],
+        ['대표', '후안 길 브루토 (Bruto) 모나스트렐 · 1879 W 까사미엔또']
+      ],
+      notes: [
+        '병충해 피해를 남은 고목(최대 70년)에서 15.5% 근육질 풀바디가 나온다(브루토).',
+        '위도 38°N 남동부의 덥고 건조한 기후 — 도수와 과실이 올라간다.'
+      ],
+      keywords: '후미야 jumilla 스페인 무르시아 모나스트렐 monastrell 무르베드르 mourvedre 브루토 bruto 까사미엔또 구대륙'
+    },
+    {
+      name: '페네데스', en: 'Penedès · Catalunya',
+      sub: '스페인 카탈루냐 · 까쇼 100% 고숙성', tag: '까쇼 고숙성',
+      specs: [
+        ['구분', '구대륙 · 스페인 카탈루냐 페네데스'],
+        ['주요 품종', '카베르네 소비뇽 100% 고숙성'],
+        ['스타일', '해발 550m 서늘한 기후 · 긴 숙성 · 우아한 삼나무·블랙커런트'],
+        ['대표', '토레스 마스 라 플라나 (Mas La Plana)']
+      ],
+      notes: [
+        '1970년대 프랑스 품종에 대한 도전으로 유명해진 스페인의 까쇼 — 마스 라 플라나.',
+        '바르셀로나 서쪽 해발 550m 페네데스에서 재배된다.'
+      ],
+      keywords: '페네데스 penedes 카탈루냐 catalunya 스페인 토레스 마스 라 플라나 torres mas la plana 까쇼 구대륙'
+    },
+    {
+      name: '나파 밸리', en: 'Napa Valley',
+      sub: '미국 캘리포니아 · 38.5°N · 까쇼 고숙성', tag: '38.5°N 까쇼',
+      specs: [
+        ['구분', '신대륙 · 미국 캘리포니아 나파 밸리'],
+        ['주요 품종', '카베르네 소비뇽 100% 고숙성 · 보르도 블렌딩'],
+        ['스타일', '강한 햇빛 · 과실미 폭발 · 오크 숙성'],
+        ['대표', '오린 스위프트(8 Years) · 케이머스 · 덕혼 · 오퍼스 원']
+      ],
+      notes: [
+        '위도 38.5°N — 강한 햇빛과 과실미 폭발이 특징(덕혼=미국식 보르도 / 오퍼스 원=무통×몬다비 합작).',
+        '프렌치·아메리칸 오크 선택에 따라 스타일이 크게 갈린다.'
+      ],
+      keywords: '나파 밸리 napa valley 미국 캘리포니아 california 까쇼 까베르네 케이머스 caymus 오린 스위프트 덕혼 duckhorn 오퍼스 원 opus one 38.5 신대륙'
+    },
+    {
+      name: '캘리포니아', en: 'California',
+      sub: '미국 · 진판델 · 아메리칸 오크 바닐라', tag: '진판델',
+      specs: [
+        ['구분', '신대륙 · 미국 캘리포니아'],
+        ['주요 품종', '진판델 (Zinfandel)'],
+        ['스타일', '아메리칸 오크 바닐라·잼 단맛 · 15~16% 고도수'],
+        ['대표', '카니버 진판델 2022 · 오린 스위프트 8 Years in the Desert']
+      ],
+      notes: [
+        '진판델은 껍질이 얇지만 당도가 폭발해 도수 15~16%까지 올라가는 풍만한 스타일.',
+        '아메리칸 오크의 직관적인 바닐라·모카·후추 스파이스가 특징.'
+      ],
+      keywords: '캘리포니아 california 미국 진판델 zinfandel 카니버 carnivor 오린 스위프트 아메리칸 오크 신대륙'
+    },
+    {
+      name: '마이포 / 콜차구아', en: 'Maipo & Colchagua Valley',
+      sub: '칠레 · 까쇼 100% · 안데스 산맥', tag: '까쇼',
+      specs: [
+        ['구분', '신대륙 · 칠레 마이포(Maipo) / 콜차구아(Colchagua)'],
+        ['주요 품종', '카베르네 소비뇽 100% (메를로 소량 블렌딩)'],
+        ['스타일', '안데스 산맥 경계 · 서늘한 밤 산도 + 진한 과실'],
+        ['대표', '산타 리타 카사 레알(마이포) · 몬테스 알파(콜차구아) · 페레즈 크루즈(마이포)']
+      ],
+      notes: [
+        '마이포는 산티아고 주변의 고전적 까쇼 산지, 콜차구아는 더 따뜻해 과실이 풍부하다.',
+        '안데스 산자락의 큰 일교차가 신선한 산도를 지켜 준다.'
+      ],
+      keywords: '칠레 chile 마이포 maipo 콜차구아 colchagua 산타 리타 카사 레알 santa rita casa real 몬테스 알파 montes alpha 페레즈 크루즈 perez cruz 까쇼 신대륙'
+    },
+    {
+      name: '멘도사', en: 'Mendoza',
+      sub: '아르헨티나 · 고도 재배 말벡', tag: '고도 말벡',
+      specs: [
+        ['구분', '신대륙 · 아르헨티나 멘도사'],
+        ['주요 품종', '말벡 (Malbec)'],
+        ['스타일', '고도 재배(1,000m↑) · 신선한 산도 + 진한 색·블랙베리·제비꽃·코코아'],
+        ['대표', '아르헨티나 멘도사 말벡']
+      ],
+      notes: [
+        '안데스 동쪽 고도 1,000m 이상에서 자라는 말벡은 두꺼운 껍질만큼 진하고 풍부하다.',
+        '보르도에서는 소량 보조 품종이었지만 멘도사에서는 단독 주연이 됐다.'
+      ],
+      keywords: '아르헨티나 argentina 멘도사 mendoza 말벡 malbec 고도 안데스 신대륙'
+    },
+    {
+      name: '바로사 밸리', en: 'Barossa Valley',
+      sub: '호주 · 34.5°S · 올드바인 쉬라즈', tag: '34.5°S 쉬라즈',
+      specs: [
+        ['구분', '신대륙 · 호주 남호주 바로사 밸리'],
+        ['주요 품종', '쉬라즈 (Shiraz)'],
+        ['스타일', '1830년대 프랑스 시라 이식 · 과일잼·초콜릿 · 170~180년 고목 다수'],
+        ['대표', '올드바인 쉬라즈']
+      ],
+      notes: [
+        '1830년대 프랑스 시라를 이식해 쉬라즈라는 이름으로 정착한 곳.',
+        '남반구 와인 벨트 34.5°S — 초고도수·진한 과실·초콜릿 풍미.'
+      ],
+      keywords: '호주 australia 바로사 barossa 쉬라즈 shiraz 시라 syrah 34.5 남호주 고목 신대륙'
     }
   ];
 
@@ -1874,6 +2754,7 @@ function initWine() {
         <span class="acc-left">
           <span class="acc-title">${opts.title}</span>
           <span class="acc-sub">${opts.sub}</span>
+          ${opts.badge ? `<span class="vivino-line">${opts.badge}</span>` : ''}
         </span>
         <span class="acc-right">
           <span class="acc-price">${opts.price}</span>
@@ -1883,19 +2764,28 @@ function initWine() {
       <div class="acc-body">${opts.body}</div>`;
     return d;
   }
+  function vivinoBadge(v) {
+    if (!v) return '';
+    return `<span class="vivino-badge${v.low ? ' low' : ''}"><span class="v-star" aria-hidden="true">★</span>${v.score}<em>Vivino</em></span><span class="vivino-note">${v.meta}</span>`;
+  }
+  const VIVINO_NOTE = '<b>Vivino 평점</b> · 2026-12-20 Vivino 검색 결과 기준. 표시 점수는 전 빈티지 평균이고 빈티지·시장에 따라 달라질 수 있어. 확인되지 않은 와인은 표시하지 않았어.';
+  const vn1 = document.getElementById('vivino-note-tasting');
+  const vn2 = document.getElementById('vivino-note-rec');
+  if (vn1) vn1.innerHTML = VIVINO_NOTE;
+  if (vn2) vn2.innerHTML = VIVINO_NOTE;
 
   // 1) 시음 기록
   const tastingList = document.getElementById('tasting-list');
   TASTINGS.forEach(w => {
     const body = specHtml(w.specs) + notesHtml(w.notes) + (w.quote ? `<div class="quote-box">${w.quote}</div>` : '');
-    tastingList.appendChild(makeAcc({ title: w.name, sub: w.sub, price: w.price, body }));
+    tastingList.appendChild(makeAcc({ title: w.name, sub: w.sub, price: w.price, badge: vivinoBadge(w.vivino), body }));
   });
   document.getElementById('tasting-count').textContent = `내가 마신 ${TASTINGS.length}병`;
 
   // 2) 추천 · 구매 후보
   const recList = document.getElementById('rec-list');
   RECS.forEach(r => {
-    const el = makeAcc({ title: r.name, sub: r.sub, price: r.price, body: specHtml(r.specs) + notesHtml(r.notes) });
+    const el = makeAcc({ title: r.name, sub: r.sub, price: r.price, badge: vivinoBadge(r.vivino), body: specHtml(r.specs) + notesHtml(r.notes) });
     el.dataset.band = r.band;
     recList.appendChild(el);
   });
@@ -1953,7 +2843,33 @@ function initWine() {
     varietyCount.textContent = q ? `${n}개 결과` : `${VARIETIES.length}개 품종`;
   });
 
-  // 4) 보관 (코라뱅)
+  // 4) 지역별
+  const regionList = document.getElementById('region-list');
+  REGIONS.forEach(r => {
+    const body = specHtml(r.specs) + notesHtml(r.notes);
+    const el = makeAcc({ title: `${r.name}<small>${r.en}</small>`, sub: r.sub, price: r.tag, body });
+    el.dataset.keywords = [r.name, r.en, r.sub, r.tag, r.specs.map(s => s[1]).join(' '), r.notes.join(' '), r.keywords].join(' ').toLowerCase();
+    regionList.appendChild(el);
+  });
+  const regionCount = document.getElementById('region-count');
+  const regionSearch = document.getElementById('region-search');
+  const regionEmpty = document.getElementById('region-empty');
+  regionCount.textContent = `${REGIONS.length}개 산지`;
+  regionSearch.addEventListener('input', () => {
+    const q = regionSearch.value.trim().toLowerCase();
+    let n = 0;
+    regionList.querySelectorAll('details.acc').forEach(el => {
+      const hit = !q || el.dataset.keywords.includes(q);
+      el.hidden = !hit;
+      if (hit) n++;
+    });
+    regionEmpty.hidden = n > 0;
+    regionCount.textContent = q ? `${n}개 결과` : `${REGIONS.length}개 산지`;
+  });
+  const regionNote = document.getElementById('region-note');
+  if (regionNote) regionNote.innerHTML = '<b>위도 30~50° 와인 벨트</b> · 유럽 핵심 산지는 38~48°N(서늘·고산도)에, 남반구는 30~50°S에 몰려 있어. 서늘한 고지대(리오하 해발 700m, 아르헨티나 고도 재배)일수록 산도가 살아남고, 덥고 건조한 후미야·바로사는 도수와 과실이 올라가.';
+
+  // 5) 보관 (코라뱅)
   const storageShort = document.getElementById('storage-short-list');
   SHORT_STORAGE.forEach(s => {
     storageShort.appendChild(makeAcc({ title: s.name, sub: s.sub, price: s.price, body: specHtml(s.specs) + notesHtml(s.notes) }));
