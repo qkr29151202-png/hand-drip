@@ -850,6 +850,40 @@
   .balance-dots i.on { background: var(--amber); }
   .balance-row .b-num { font-size: 11.5px; color: var(--faint); font-weight: 700; }
   .brew-now-btn { width: 100%; min-height: 46px; }
+  /* ── 인라인 SVG 산지 지도 ── */
+  .map-wrap svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+  .map-wrap path.land { fill: #D5DAE2; }
+  .map-inset-land path.land { fill: #C9D0DB; }
+  @media (prefers-color-scheme: dark) {
+    .map-wrap path.land { fill: #3A3F4A; }
+    .map-inset-land path.land { fill: #4A505D; }
+  }
+  .map-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .map-chip {
+    appearance: none; border: 0; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 0 11px; border-radius: 999px; background: var(--fill);
+    color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .map-chip:active { transform: scale(.97); }
+  .map-chip.active { background: var(--key); color: var(--on-key); }
+  .map-chip .map-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); display: inline-block; flex-shrink: 0; }
+  .map-chip.c-wine .map-dot { background: var(--wine); }
+  .map-caption { font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .map-caption b { color: var(--text); }
+  .map-pin { cursor: pointer; }
+  .map-pin circle.hit { fill: transparent; }
+  .map-pin circle.dot { stroke: #fff; stroke-width: 1.1; }
+  .map-pin.coffee circle.dot { fill: #B45309; }
+  .map-pin.wine circle.dot { fill: #6B1D33; }
+  .map-pin.active circle.dot { stroke: var(--key); stroke-width: 1.8; }
+  .map-pin:active circle.dot { opacity: .7; }
+  @media (prefers-color-scheme: dark) {
+    .map-pin.coffee circle.dot { fill: #FBBF24; }
+    .map-pin.wine circle.dot { fill: #E8A7B8; }
+  }
+  .gloss-item, details.acc { transition: box-shadow 220ms ease; }
+  .gloss-item.flash { box-shadow: 0 0 0 2px var(--amber); }
+  details.acc.flash { box-shadow: 0 0 0 2px var(--wine); }
 </style>
 </head>
 <body>
@@ -995,6 +1029,7 @@
     <div class="jump-row">
       <a class="jump-chip" href="#gl-roast">🔥 로스팅</a>
       <a class="jump-chip" href="#gl-process">💧 가공 방식</a>
+      <a class="jump-chip" href="#gl-origin-map">🗺 산지 지도</a>
       <a class="jump-chip" href="#gl-origin">🌍 원두 산지</a>
       <a class="jump-chip" href="#gl-tip">⏱ 추출 팁</a>
     </div>
@@ -1049,37 +1084,47 @@
       </div>
     </div>
 
+    <div class="card gl-section" id="gl-origin-map">
+      <div class="header-row">
+        <h1 style="font-size:17px;">세계 커피 벨트 산지 지도</h1>
+        <span class="sub">위도 25°N ~ 25°S</span>
+      </div>
+      <div class="map-wrap" id="coffee-map"></div>
+      <div class="map-chips" id="coffee-map-chips"></div>
+      <div class="map-caption" id="coffee-map-caption">핀이나 산지 이름을 누르면 아래 산지 카드로 이동해.</div>
+    </div>
+
     <div class="card gl-section" id="gl-origin">
       <div class="header-row">
         <h1 style="font-size:17px;">원두 산지별 특징</h1>
         <span class="sub">대표 7개 산지 · 산미 · 바디 · 향미 노트</span>
       </div>
       <div class="gloss-list">
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-ethiopia">
           <div class="gloss-name">에티오피아<small>Ethiopia · 예가체프</small></div>
           <div class="gloss-desc">고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향, 밝고 또렷한 산미, 라이트~미디엄 바디</div>
         </div>
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-colombia">
           <div class="gloss-name">콜롬비아<small>Colombia</small></div>
           <div class="gloss-desc">안데스 1,200~1,800m · 워시드 중심 · 캐러멜·붉은 과일·견과, 깔끔한 산미, 중간 바디 — 밸런스형</div>
         </div>
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-guatemala">
           <div class="gloss-name">과테말라<small>Guatemala</small></div>
           <div class="gloss-desc">화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미, 묵직한 바디</div>
         </div>
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-kenya">
           <div class="gloss-name">케냐<small>Kenya</small></div>
           <div class="gloss-desc">1,500~2,100m · 더블 워시드 · 블랙커런트·자몽·토마토 같은 쨍한 산미, 강한 바디</div>
         </div>
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-brazil">
           <div class="gloss-name">브라질<small>Brazil</small></div>
           <div class="gloss-desc">900~1,200m · 내추럴/펄프드 내추럴 · 견과류·초콜릿·캐러멜, 낮은 산미, 묵직한 바디 — 베이스 블렌딩용</div>
         </div>
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-costa-rica">
           <div class="gloss-name">코스타리카<small>Costa Rica</small></div>
           <div class="gloss-desc">1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 밝은 산미, 깨끗한 컵</div>
         </div>
-        <div class="gloss-item">
+        <div class="gloss-item" id="gl-origin-indonesia">
           <div class="gloss-name">인도네시아<small>만델링 · 웻할링</small></div>
           <div class="gloss-desc">습식 가공(웻할링) · 허브·시더우드·다크초콜릿, 낮은 산미, 풀바디</div>
         </div>
@@ -1148,6 +1193,15 @@
     <div class="header-row" style="padding: 4px 4px 0;">
       <h1 style="font-size:17px;">지역별 와인 산지</h1>
       <span class="sub" id="region-count"></span>
+    </div>
+    <div class="card" id="region-map-card">
+      <div class="header-row">
+        <h1 style="font-size:17px;">세계 와인 산지 지도</h1>
+        <span class="sub">위도 30~50° · 유럽 확대</span>
+      </div>
+      <div class="map-wrap" id="wine-map"></div>
+      <div class="map-chips" id="wine-map-chips"></div>
+      <div class="map-caption" id="wine-map-caption">핀이나 산지 이름을 누르면 아래 산지 카드로 이동해.</div>
     </div>
     <label class="search-box">
       <span aria-hidden="true">🔎</span>
@@ -1765,6 +1819,7 @@ function init() {
   initRecipeGuide();
   initDrawer();
   initWine();
+  initMaps();
   render();
 }
 
@@ -2811,9 +2866,10 @@ function initWine() {
 
   // 4) 지역별
   const regionList = document.getElementById('region-list');
-  REGIONS.forEach(r => {
+  REGIONS.forEach((r, idx) => {
     const body = specHtml(r.specs) + notesHtml(r.notes);
     const el = makeAcc({ title: `${r.name}<small>${r.en}</small>`, sub: r.sub, price: r.tag, body });
+    el.id = 'rg-' + idx;
     el.dataset.keywords = [r.name, r.en, r.sub, r.tag, r.specs.map(s => s[1]).join(' '), r.notes.join(' '), r.keywords].join(' ').toLowerCase();
     regionList.appendChild(el);
   });
@@ -2845,6 +2901,115 @@ function initWine() {
     storageLong.appendChild(makeAcc({ title: s.name, sub: s.sub, price: s.price, body: specHtml(s.specs) + notesHtml(s.notes) }));
   });
   document.getElementById('storage-note').innerHTML = '<b>특허 만료 타임라인</b> · 핵심 특허 US 8,746,502는 2031-12-11, 개량 특허는 2033~2034년 만료 → 2032년쯤 가성비 대체품이 풀릴 전망. 그 전까지 짧게 마실 거면 프라이빗 프리저브·바큐빈·코라뱅 피벗, 장기 보관은 타임리스 모델 3.';
+}
+
+/* ── 인라인 SVG 산지 지도 (커피 벨트 · 와인 산지) ── */
+const WORLD_LAND_PATHS = [
+  'M 14,26 L 6,34 L 12,44 L 24,50 L 40,52 L 52,54 L 58,60 L 66,68 L 74,74 L 86,80 L 96,86 L 100,80 L 94,74 L 86,66 L 98,62 L 102,54 L 94,48 L 84,42 L 78,30 L 70,22 L 56,20 L 42,22 L 28,20 L 18,20 Z',
+  'M 98,84 L 106,78 L 116,80 L 126,90 L 134,104 L 128,118 L 120,132 L 112,148 L 106,146 L 102,128 L 98,112 L 94,98 L 92,90 Z',
+  'M 166,46 L 170,38 L 178,34 L 190,32 L 202,36 L 208,44 L 200,48 L 192,54 L 186,50 L 178,54 L 170,52 Z',
+  'M 174,30 L 180,28 L 182,34 L 176,36 Z',
+  'M 168,58 L 165,68 L 172,80 L 186,86 L 202,88 L 212,82 L 222,76 L 216,66 L 216,58 L 206,54 L 194,52 L 182,54 L 172,54 Z',
+  'M 204,44 L 212,34 L 224,26 L 244,22 L 270,20 L 300,22 L 332,28 L 348,36 L 342,46 L 326,48 L 316,58 L 304,58 L 296,64 L 292,74 L 286,66 L 280,62 L 268,70 L 258,66 L 252,58 L 244,50 L 230,46 L 218,48 L 206,46 Z',
+  'M 326,38 L 334,32 L 338,38 L 330,46 Z',
+  'M 288,88 L 298,94 L 302,100 L 290,94 Z',
+  'M 302,86 L 314,90 L 312,98 L 302,92 Z',
+  'M 320,96 L 340,100 L 338,108 L 322,102 Z',
+  'M 300,112 L 316,104 L 334,108 L 346,124 L 338,140 L 320,140 L 304,132 L 296,120 Z',
+  'M 352,138 L 356,142 L 352,148 Z'
+].map(d => `<path class="land" d="${d}"/>`).join('');
+
+function mapPinsHTML(pins) {
+  return pins.map(p => `<g class="map-pin ${p.kind}" data-target="${p.target}" data-name="${p.name}" data-desc="${p.desc}"><circle class="hit" cx="${p.x}" cy="${p.y}" r="${p.hit || 7}"/><circle class="dot" cx="${p.x}" cy="${p.y}" r="${p.r || 3.1}"/></g>`).join('');
+}
+
+function coffeeMapSVG(coffeePins) {
+  return `<svg viewBox="0 0 360 180" role="img" aria-label="세계 커피 벨트와 원두 산지 7곳 지도" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="360" height="180" rx="10" fill="var(--fill)"/>
+    <rect x="0" y="65" width="360" height="50" fill="var(--amber)" opacity=".14"/>
+    <line x1="0" y1="65" x2="360" y2="65" stroke="var(--amber)" stroke-width=".8" stroke-dasharray="4 3" opacity=".65"/>
+    <line x1="0" y1="115" x2="360" y2="115" stroke="var(--amber)" stroke-width=".8" stroke-dasharray="4 3" opacity=".65"/>
+    <text x="6" y="61" font-size="6.5" font-weight="700" fill="var(--quiet)">커피 벨트 25°N</text>
+    <text x="6" y="125" font-size="6.5" font-weight="700" fill="var(--quiet)">25°S</text>
+    <g class="map-land">${WORLD_LAND_PATHS}</g>
+    ${mapPinsHTML(coffeePins)}
+  </svg>`;
+}
+
+function wineMapSVG(mainPins, euPins) {
+  return `<svg viewBox="0 0 360 180" role="img" aria-label="세계 와인 산지 지도" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="wine-eu-clip"><rect x="4" y="102" width="94" height="66" rx="8"/></clipPath></defs>
+    <rect x="0" y="0" width="360" height="180" rx="10" fill="var(--fill)"/>
+    <rect x="0" y="40" width="360" height="20" fill="var(--wine)" opacity=".13"/>
+    <rect x="0" y="120" width="360" height="20" fill="var(--wine)" opacity=".13"/>
+    <text x="6" y="37" font-size="6.5" font-weight="700" fill="var(--quiet)">북반구 와인 벨트 30~50°N</text>
+    <text x="6" y="147" font-size="6.5" font-weight="700" fill="var(--quiet)">남반구 30~50°S</text>
+    <g class="map-land">${WORLD_LAND_PATHS}</g>
+    <circle cx="187" cy="46" r="11" fill="none" stroke="var(--faint)" stroke-width=".8" stroke-dasharray="3 2"/>
+    <line x1="178" y1="54" x2="98" y2="106" stroke="var(--faint)" stroke-width=".7" stroke-dasharray="3 2"/>
+    <g clip-path="url(#wine-eu-clip)"><g transform="translate(5,110) scale(2.55) translate(-168,-36)"><g class="map-inset-land">${WORLD_LAND_PATHS}</g></g></g>
+    <rect x="4" y="102" width="94" height="66" rx="8" fill="none" stroke="var(--faint)" stroke-width=".8" stroke-dasharray="3 2"/>
+    <text x="8" y="110" font-size="6.2" font-weight="800" fill="var(--quiet)">유럽 확대</text>
+    ${mapPinsHTML(mainPins)}
+    ${mapPinsHTML(euPins)}
+  </svg>`;
+}
+
+function initMaps() {
+  function wire(mapEl, chipsEl, captionEl, chips) {
+    if (!mapEl || !chipsEl || !captionEl) return;
+    chipsEl.innerHTML = chips.map(c => `<button type="button" class="map-chip ${c.chipClass || ''}" data-target="${c.target}" data-name="${c.name}" data-desc="${c.desc}"><span class="map-dot"></span>${c.name}</button>`).join('');
+    const pins = Array.from(mapEl.querySelectorAll('.map-pin'));
+    const chipEls = Array.from(chipsEl.querySelectorAll('.map-chip'));
+    function activate(target, name, desc) {
+      captionEl.innerHTML = `<b>${name}</b> · ${desc}`;
+      pins.forEach(p => p.classList.toggle('active', p.dataset.target === target));
+      chipEls.forEach(c => c.classList.toggle('active', c.dataset.target === target));
+      const el = document.getElementById(target);
+      if (el) {
+        if (el.tagName === 'DETAILS') el.open = true;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('flash');
+        setTimeout(() => el.classList.remove('flash'), 1800);
+      }
+    }
+    pins.forEach(p => p.addEventListener('click', () => activate(p.dataset.target, p.dataset.name, p.dataset.desc)));
+    chipEls.forEach(c => c.addEventListener('click', () => activate(c.dataset.target, c.dataset.name, c.dataset.desc)));
+  }
+
+  const COFFEE_PINS = [
+    { target: 'gl-origin-guatemala', name: '과테말라', desc: '화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미', x: 88, y: 73, kind: 'coffee' },
+    { target: 'gl-origin-costa-rica', name: '코스타리카', desc: '1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 깨끗한 컵', x: 97, y: 81, kind: 'coffee' },
+    { target: 'gl-origin-colombia', name: '콜롬비아', desc: '안데스 1,200~1,800m · 워시드 · 캐러멜·붉은 과일·견과, 밸런스형', x: 106, y: 88, kind: 'coffee' },
+    { target: 'gl-origin-brazil', name: '브라질', desc: '900~1,200m · 내추럴 · 견과류·초콜릿·캐러멜, 베이스 블렌딩용', x: 133, y: 104, kind: 'coffee' },
+    { target: 'gl-origin-ethiopia', name: '에티오피아', desc: '고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향', x: 217, y: 82, kind: 'coffee' },
+    { target: 'gl-origin-kenya', name: '케냐', desc: '1,500~2,100m · 더블 워시드 · 블랙커런트·자몽 쨍한 산미', x: 224, y: 90, kind: 'coffee' },
+    { target: 'gl-origin-indonesia', name: '인도네시아', desc: '만델링 · 웻할링 · 허브·시더우드·다크초콜릿, 풀바디', x: 291, y: 92, kind: 'coffee' }
+  ];
+  const coffeeMap = document.getElementById('coffee-map');
+  if (coffeeMap) {
+    coffeeMap.innerHTML = coffeeMapSVG(COFFEE_PINS);
+    wire(coffeeMap, document.getElementById('coffee-map-chips'), document.getElementById('coffee-map-caption'), COFFEE_PINS);
+  }
+
+  const WINE_PINS = [
+    { target: 'rg-9', name: '나파 밸리', desc: '미국 38.5°N · 까쇼 고숙성', x: 58, y: 52, kind: 'wine' },
+    { target: 'rg-11', name: '마이포 / 콜차구아', desc: '칠레 · 까쇼 100% · 안데스 산맥', x: 109, y: 124, kind: 'wine' }
+  ];
+  const WINE_EU_PINS = [
+    { target: 'rg-0', name: '보르도 좌안', desc: '프랑스 46°N · 까쇼 중심 (우안은 메를로)', x: 34.1, y: 133.5, r: 2.4, kind: 'wine' },
+    { target: 'rg-2', name: '부르고뉴', desc: '프랑스 48°N · 피노 누아 100%', x: 47.8, y: 127.3, r: 2.4, kind: 'wine' },
+    { target: 'rg-3', name: '론 밸리', desc: '프랑스 45°N · 시라 원조 / 남부 GSM', x: 48.1, y: 133.2, r: 2.4, kind: 'wine' },
+    { target: 'rg-5', name: '피에몬테', desc: '이탈리아 · 네비올로 (바롤로)', x: 56.0, y: 133.7, r: 2.4, kind: 'wine' },
+    { target: 'rg-4', name: '토스카나', desc: '이탈리아 43°N · 산지오베제 · 슈퍼 투스칸', x: 64.2, y: 137.0, r: 2.4, kind: 'wine' },
+    { target: 'rg-6', name: '리오하', desc: '스페인 42°N · 템프라니요 · 해발 700m', x: 29.2, y: 139.8, r: 2.4, kind: 'wine' },
+    { target: 'rg-7', name: '후미야', desc: '스페인 38°N · 모나스트렐 · 15.5%', x: 32.3, y: 150.0, r: 2.4, kind: 'wine' }
+  ];
+  const wineMap = document.getElementById('wine-map');
+  if (wineMap) {
+    wineMap.innerHTML = wineMapSVG(WINE_PINS, WINE_EU_PINS);
+    wire(wineMap, document.getElementById('wine-map-chips'), document.getElementById('wine-map-caption'), [...WINE_EU_PINS, ...WINE_PINS].map(p => ({ ...p, chipClass: 'c-wine' })));
+  }
 }
 
 init();
