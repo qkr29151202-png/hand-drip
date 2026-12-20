@@ -1020,7 +1020,6 @@
   .sheet-body .spec dd { margin: 0; font-weight: 600; }
   .sheet-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--quiet); }
   .sheet-body li b { color: var(--text); }
-  .sheet-foot { display: flex; justify-content: center; padding-top: 4px; flex-shrink: 0; }
   /* ── 포도 품종 필터 · 미터 ── */
   #variety-filter .chip { min-height: 40px; padding: 0 13px; font-size: 13px; }
   details.acc.variety summary { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px; }
@@ -1230,7 +1229,6 @@
       <a class="jump-chip" href="#gl-roast">🔥 로스팅</a>
       <a class="jump-chip" href="#gl-process">💧 가공 방식</a>
       <a class="jump-chip" href="#gl-origin-map">🗺 산지 지도</a>
-      <a class="jump-chip" href="#gl-origin">🌍 원두 산지</a>
       <a class="jump-chip" href="#gl-tip">⏱ 추출 팁</a>
     </div>
 
@@ -1292,43 +1290,6 @@
       <div class="map-wrap" id="coffee-map"></div>
       <div class="map-chips" id="coffee-map-chips"></div>
       <div class="map-caption" id="coffee-map-caption">핀이나 산지 이름을 누르면 상세 팝업으로 열려.</div>
-    </div>
-
-    <div class="card gl-section" id="gl-origin">
-      <div class="header-row">
-        <h1 style="font-size:17px;">원두 산지별 특징</h1>
-        <span class="sub">대표 7개 산지 · 산미 · 바디 · 향미 노트</span>
-      </div>
-      <div class="gloss-list">
-        <div class="gloss-item" id="gl-origin-ethiopia">
-          <div class="gloss-name">에티오피아<small>Ethiopia · 예가체프</small></div>
-          <div class="gloss-desc">고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향, 밝고 또렷한 산미, 라이트~미디엄 바디</div>
-        </div>
-        <div class="gloss-item" id="gl-origin-colombia">
-          <div class="gloss-name">콜롬비아<small>Colombia</small></div>
-          <div class="gloss-desc">안데스 1,200~1,800m · 워시드 중심 · 캐러멜·붉은 과일·견과, 깔끔한 산미, 중간 바디 — 밸런스형</div>
-        </div>
-        <div class="gloss-item" id="gl-origin-guatemala">
-          <div class="gloss-name">과테말라<small>Guatemala</small></div>
-          <div class="gloss-desc">화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미, 묵직한 바디</div>
-        </div>
-        <div class="gloss-item" id="gl-origin-kenya">
-          <div class="gloss-name">케냐<small>Kenya</small></div>
-          <div class="gloss-desc">1,500~2,100m · 더블 워시드 · 블랙커런트·자몽·토마토 같은 쨍한 산미, 강한 바디</div>
-        </div>
-        <div class="gloss-item" id="gl-origin-brazil">
-          <div class="gloss-name">브라질<small>Brazil</small></div>
-          <div class="gloss-desc">900~1,200m · 내추럴/펄프드 내추럴 · 견과류·초콜릿·캐러멜, 낮은 산미, 묵직한 바디 — 베이스 블렌딩용</div>
-        </div>
-        <div class="gloss-item" id="gl-origin-costa-rica">
-          <div class="gloss-name">코스타리카<small>Costa Rica</small></div>
-          <div class="gloss-desc">1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 밝은 산미, 깨끗한 컵</div>
-        </div>
-        <div class="gloss-item" id="gl-origin-indonesia">
-          <div class="gloss-name">인도네시아<small>만델링 · 웻할링</small></div>
-          <div class="gloss-desc">습식 가공(웻할링) · 허브·시더우드·다크초콜릿, 낮은 산미, 풀바디</div>
-        </div>
-      </div>
     </div>
 
     <div class="card gl-section" id="gl-tip">
@@ -1448,6 +1409,7 @@
       <span aria-hidden="true">🔎</span>
       <input class="search-input" id="region-search" type="search" placeholder="산지·국가·품종 검색 (예: 보르도, 나파, 진판델)" aria-label="산지 검색">
     </label>
+    <div class="section-label" id="region-extra-label"></div>
     <div class="wine-list" id="region-list"></div>
     <div class="empty-note" id="region-empty" hidden>검색 결과가 없어</div>
     <div class="tip-box" id="region-note"></div>
@@ -1751,9 +1713,6 @@
     <button type="button" class="sheet-close" id="sheet-close" aria-label="닫기">✕</button>
   </div>
   <div class="sheet-body" id="sheet-body"></div>
-  <div class="sheet-foot">
-    <button type="button" class="link-btn" id="sheet-goto">목록에서 카드 보기 ↓</button>
-  </div>
 </section>
 
 <script>
@@ -3317,28 +3276,39 @@ function initWine() {
 
   // 3) 지역별
   const regionList = document.getElementById('region-list');
+  const REGION_MAP_IDS = new Set([0, 2, 3, 4, 5, 6, 7, 9, 11]);
   REGIONS.forEach((r, idx) => {
     const body = specHtml(r.specs) + notesHtml(r.notes);
     const el = makeAcc({ title: `${r.name}<small>${r.en}</small>`, sub: r.sub, price: r.tag, body });
     el.id = 'rg-' + idx;
+    el.dataset.onMap = REGION_MAP_IDS.has(idx) ? '1' : '0';
     el.dataset.keywords = [r.name, r.en, r.sub, r.tag, r.specs.map(s => s[1]).join(' '), r.notes.join(' '), r.keywords].join(' ').toLowerCase();
     regionList.appendChild(el);
   });
   const regionCount = document.getElementById('region-count');
   const regionSearch = document.getElementById('region-search');
   const regionEmpty = document.getElementById('region-empty');
-  regionCount.textContent = `${REGIONS.length}개 산지`;
-  regionSearch.addEventListener('input', () => {
+  const regionExtraLabel = document.getElementById('region-extra-label');
+  const REGION_ON_MAP = REGION_MAP_IDS.size;
+  const REGION_EXTRA = REGIONS.length - REGION_ON_MAP;
+  function applyRegionFilter() {
     const q = regionSearch.value.trim().toLowerCase();
     let n = 0;
     regionList.querySelectorAll('details.acc').forEach(el => {
-      const hit = !q || el.dataset.keywords.includes(q);
+      const hit = q ? el.dataset.keywords.includes(q) : el.dataset.onMap === '0';
       el.hidden = !hit;
       if (hit) n++;
     });
     regionEmpty.hidden = n > 0;
-    regionCount.textContent = q ? `${n}개 결과` : `${REGIONS.length}개 산지`;
-  });
+    if (regionExtraLabel) {
+      regionExtraLabel.textContent = q
+        ? `검색 결과 (전체 ${REGIONS.length}곳)`
+        : `지도 밖 추가 산지 ${REGION_EXTRA}곳 · 지도 핀 ${REGION_ON_MAP}곳은 위 지도에서 눌러서 확인`;
+    }
+    regionCount.textContent = q ? `${n}개 결과` : `추가 ${REGION_EXTRA}곳 · 지도 ${REGION_ON_MAP}곳`;
+  }
+  regionSearch.addEventListener('input', applyRegionFilter);
+  applyRegionFilter();
   const regionNote = document.getElementById('region-note');
   if (regionNote) regionNote.innerHTML = '<b>위도 30~50° 와인 벨트</b> · 유럽 핵심 산지는 38~48°N(서늘·고산도)에, 남반구는 30~50°S에 몰려 있어. 서늘한 고지대(리오하 해발 700m, 아르헨티나 고도 재배)일수록 산도가 살아남고, 덥고 건조한 후미야·바로사는 도수와 과실이 올라가.';
 
@@ -3424,8 +3394,6 @@ function initMaps() {
   const sheetTag = document.getElementById('sheet-tag');
   const sheetAlt = document.getElementById('sheet-alt');
   const sheetBody = document.getElementById('sheet-body');
-  const sheetGoto = document.getElementById('sheet-goto');
-  let sheetTarget = null;
   let sheetIsOpen = false;
 
   function closeSheet() {
@@ -3452,7 +3420,6 @@ function initMaps() {
     }
     sheetBody.innerHTML = data.bodyHtml;
     sheetBody.scrollTop = 0;
-    sheetTarget = data.target;
     sheetIsOpen = true;
     sheet.classList.add('open');
     sheetBackdrop.classList.add('open');
@@ -3463,19 +3430,6 @@ function initMaps() {
 
   if (sheetClose) sheetClose.addEventListener('click', closeSheet);
   if (sheetBackdrop) sheetBackdrop.addEventListener('click', closeSheet);
-  if (sheetGoto) sheetGoto.addEventListener('click', () => {
-    const target = sheetTarget;
-    closeSheet();
-    if (!target) return;
-    const el = document.getElementById(target);
-    if (!el) return;
-    if (el.tagName === 'DETAILS') el.open = true;
-    setTimeout(() => {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('flash');
-      setTimeout(() => el.classList.remove('flash'), 1800);
-    }, 80);
-  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetIsOpen) closeSheet(); });
 
   function escM(s) {
@@ -3523,8 +3477,6 @@ function initMaps() {
     </svg>`;
   }
   function sheetDataForCoffee(pin) {
-    const el = document.getElementById(pin.target);
-    const titleEl = el ? el.querySelector('.gloss-name') : null;
     const specs = [];
     if (pin.alt) specs.push(['고도·토양', pin.alt]);
     if (pin.process) specs.push(['가공', pin.process]);
@@ -3541,7 +3493,7 @@ function initMaps() {
     return {
       kind: 'coffee',
       kicker: '☕ 커피 산지',
-      titleHtml: titleEl ? titleEl.innerHTML : escM(pin.name),
+      titleHtml: `${escM(pin.name)}${pin.en ? `<small>${escM(pin.en)}</small>` : ''}`,
       sub: '커피 벨트 · 위도 25°N ~ 25°S',
       tag: '커피 벨트',
       alt: pin.altShort || '',
@@ -3575,19 +3527,19 @@ function initMaps() {
   }
 
   const COFFEE_PINS = [
-    { target: 'gl-origin-guatemala', name: '과테말라', desc: '화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미', x: 88, y: 73, kind: 'coffee',
+    { target: 'gl-origin-guatemala', name: '과테말라', en: 'Guatemala', desc: '화산 토양 1,300~1,700m · 워시드 · 초콜릿·스모키·오렌지 산미', x: 88, y: 73, kind: 'coffee',
       alt: '화산 토양 · 1,300~1,700m', altShort: '1,300~1,700m', process: '워시드', notes: '초콜릿 · 스모키 · 오렌지 산미, 묵직한 바디' },
-    { target: 'gl-origin-costa-rica', name: '코스타리카', desc: '1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 깨끗한 컵', x: 97, y: 81, kind: 'coffee',
+    { target: 'gl-origin-costa-rica', name: '코스타리카', en: 'Costa Rica', desc: '1,200~1,900m · 허니/워시드 · 사과·살구·꿀 단맛, 깨끗한 컵', x: 97, y: 81, kind: 'coffee',
       alt: '1,200~1,900m', altShort: '1,200~1,900m', process: '허니 / 워시드', notes: '사과 · 살구 · 꿀 단맛, 밝은 산미, 깨끗한 컵' },
-    { target: 'gl-origin-colombia', name: '콜롬비아', desc: '안데스 1,200~1,800m · 워시드 · 캐러멜·붉은 과일·견과, 밸런스형', x: 106, y: 88, kind: 'coffee',
+    { target: 'gl-origin-colombia', name: '콜롬비아', en: 'Colombia', desc: '안데스 1,200~1,800m · 워시드 · 캐러멜·붉은 과일·견과, 밸런스형', x: 106, y: 88, kind: 'coffee',
       alt: '안데스 · 1,200~1,800m', altShort: '1,200~1,800m', process: '워시드 중심', notes: '캐러멜 · 붉은 과일 · 견과, 깔끔한 산미, 중간 바디 — 밸런스형', beans: '모모스 에쇼콜라 블렌드 구성 산지' },
-    { target: 'gl-origin-brazil', name: '브라질', desc: '900~1,200m · 내추럴 · 견과류·초콜릿·캐러멜, 베이스 블렌딩용', x: 133, y: 104, kind: 'coffee',
+    { target: 'gl-origin-brazil', name: '브라질', en: 'Brazil', desc: '900~1,200m · 내추럴 · 견과류·초콜릿·캐러멜, 베이스 블렌딩용', x: 133, y: 104, kind: 'coffee',
       alt: '900~1,200m', altShort: '900~1,200m', process: '내추럴 / 펄프드 내추럴', notes: '견과류 · 초콜릿 · 캐러멜, 낮은 산미, 묵직한 바디 — 베이스 블렌딩용' },
-    { target: 'gl-origin-ethiopia', name: '에티오피아', desc: '고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향', x: 217, y: 82, kind: 'coffee',
+    { target: 'gl-origin-ethiopia', name: '에티오피아', en: 'Ethiopia · 예가체프', desc: '고도 1,900~2,200m · 워시드/내추럴 · 레몬·베르가못·자스민 꽃향', x: 217, y: 82, kind: 'coffee',
       alt: '고도 1,900~2,200m', altShort: '1,900~2,200m', process: '워시드 / 내추럴', notes: '레몬 · 베르가못 · 자스민 꽃향, 밝고 또렷한 산미, 라이트~미디엄 바디', beans: '예가체프 반코 타라투 (계산기 레시피)' },
-    { target: 'gl-origin-kenya', name: '케냐', desc: '1,500~2,100m · 더블 워시드 · 블랙커런트·자몽 쨍한 산미', x: 224, y: 90, kind: 'coffee',
+    { target: 'gl-origin-kenya', name: '케냐', en: 'Kenya', desc: '1,500~2,100m · 더블 워시드 · 블랙커런트·자몽 쨍한 산미', x: 224, y: 90, kind: 'coffee',
       alt: '1,500~2,100m', altShort: '1,500~2,100m', process: '더블 워시드', notes: '블랙커런트 · 자몽 · 토마토 같은 쨍한 산미, 강한 바디' },
-    { target: 'gl-origin-indonesia', name: '인도네시아', desc: '만델링 · 웻할링 · 허브·시더우드·다크초콜릿, 풀바디', x: 291, y: 92, kind: 'coffee',
+    { target: 'gl-origin-indonesia', name: '인도네시아', en: '만델링 · 웻할링', desc: '만델링 · 웻할링 · 허브·시더우드·다크초콜릿, 풀바디', x: 291, y: 92, kind: 'coffee',
       alt: '만델링 · 1,100~1,500m', altShort: '1,100~1,500m', process: '만델링 · 습식 가공(웻할링)', notes: '허브 · 시더우드 · 다크초콜릿, 낮은 산미, 풀바디' }
   ];
   const coffeeMap = document.getElementById('coffee-map');
