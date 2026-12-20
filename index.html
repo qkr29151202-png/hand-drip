@@ -1111,7 +1111,8 @@
   .sheet-body li b { color: var(--text); }
   /* ── 포도 품종 필터 · 미터 ── */
   #variety-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  #variety-filter .chip { min-height: 40px; padding: 0 13px; font-size: 13px; }
+  #variety-filter .chip { min-height: 40px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+  #variety-filter .chip[data-group="all"] { grid-column: 1 / -1; }
   details.acc.variety summary { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px; }
   .var-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
   .var-head .acc-title { flex: 0 1 auto; }
@@ -1474,11 +1475,12 @@
       <h1 style="font-size:17px;">포도 품종</h1>
       <span class="sub" id="variety-count"></span>
     </div>
-    <div class="chips" id="variety-filter" role="tablist" aria-label="스타일 필터">
-      <button type="button" class="chip active" data-style="all">전체</button>
-      <button type="button" class="chip" data-style="bold">풀바디·강타닌</button>
-      <button type="button" class="chip" data-style="balance">중바디·밸런스</button>
-      <button type="button" class="chip" data-style="light">부드러움·라이트</button>
+    <div class="chips" id="variety-filter" role="tablist" aria-label="블렌딩 역할 필터">
+      <button type="button" class="chip active" data-group="all">전체</button>
+      <button type="button" class="chip" data-group="bone">구조·타닌</button>
+      <button type="button" class="chip" data-group="flesh">과실·부드러움</button>
+      <button type="button" class="chip" data-group="spice">향신료·보조</button>
+      <button type="button" class="chip" data-group="solo">단일 품종</button>
     </div>
     <label class="search-box">
       <span aria-hidden="true">🔎</span>
@@ -2713,7 +2715,7 @@ function initWine() {
         '프렌치 오크만 사용 → 미국 오크 특유의 <b>바닐라·코코넛 단맛이 덜함</b>',
         '같은 진판델 계열 카니버(아메리칸 오크·직관적 바닐라)와 대비되는 절제된 스타일'
       ],
-      quote: '도협 한줄 · “먼가 미국와인 같지 않은데?”'
+      memo: '먼가 미국와인 같지 않은데?'
     },
     {
       name: 'Macán 2020',
@@ -2733,7 +2735,7 @@ function initWine() {
         '베가 시실리아 × 로칠드 합작 · 오크 + 장기 병숙성',
         '체리·삼나무·가죽·코코아 향'
       ],
-      quote: '도협 메모 · “8 Years보다 향이 훨씬 잘 피어남”'
+      memo: '8 Years보다 향이 훨씬 잘 피어남'
     },
     {
       name: '카니버 진판델 2022',
@@ -2754,7 +2756,7 @@ function initWine() {
         '오픈 직후 시큼하면 <b>10~15분 브리딩</b>(잔에 스월링) → 단맛이 올라옴',
         '식초·매니큐어 냄새가 나면 산화 변질이니 주의'
       ],
-      quote: '오픈 직후 한마디 · “이거 왜 시큼함??”'
+      memo: '이거 왜 시큼함??'
     },
     {
       name: '1879 W 까사미엔또 레드',
@@ -2774,14 +2776,14 @@ function initWine() {
         '가볍고 무난한 연회·테이블용 데일리 와인 (Casamiento = 스페인어로 ‘결혼’)',
         '수입사 공식몰은 주류법상 가격 비공개(전화상담 전용)'
       ],
-      quote: ''
+      memo: ''
     }
   ];
 
   const VARIETIES = [
     {
       name: '까베르네 소비뇽', en: 'Cabernet Sauvignon', aliases: '까쇼 cabernet sauvignon',
-      lv: { b: 5, t: 5, a: 3.5 }, style: 'bold',
+      lv: { b: 5, t: 5, a: 3.5 }, group: 'bone',
       skin: '작음 · 매우 두꺼움', tannin: '최강', acid: '중~높음', body: '풀바디',
       role: '뼈대 · 척추', roleDesc: '구조감 · 장기 숙성',
       desc: '잉크색에 블랙커런트·삼나무 향. 작은 포도알+두꺼운 껍질로 색·타닌·바디가 모두 최상급.',
@@ -2789,7 +2791,7 @@ function initWine() {
     },
     {
       name: '메를로', en: 'Merlot', aliases: 'merlot',
-      lv: { b: 3, t: 2, a: 3 }, style: 'balance',
+      lv: { b: 3, t: 2, a: 3 }, group: 'flesh',
       skin: '큼 · 중간~얇음', tannin: '중하(둥글)', acid: '중', body: '중바디',
       role: '살집 · 완충재', roleDesc: '부드러움 보강',
       desc: '까쇼의 떫음을 둥글게 매워 주는 역할. 잘 익은 자두·초콜릿 같은 부드러운 질감.',
@@ -2797,7 +2799,7 @@ function initWine() {
     },
     {
       name: '진판델', en: 'Zinfandel', aliases: 'zinfandel',
-      lv: { b: 5, t: 2, a: 2 }, style: 'bold',
+      lv: { b: 5, t: 2, a: 2 }, group: 'solo',
       skin: '큼(빡빡) · 얇음', tannin: '중하', acid: '낮음~중', body: '풀바디',
       role: '과실미 · 볼륨', roleDesc: '고도수 풍만함',
       desc: '껍질은 얇지만 당도가 폭발해 도수 15~16%까지 올라가는 풍만한 스타일.',
@@ -2805,7 +2807,7 @@ function initWine() {
     },
     {
       name: '템프라니요', en: 'Tempranillo', aliases: 'tempranillo',
-      lv: { b: 3, t: 3.5, a: 3 }, style: 'balance',
+      lv: { b: 3, t: 3.5, a: 3 }, group: 'solo',
       skin: '중간 · 두꺼운 편', tannin: '중상(실키)', acid: '중', body: '중바디',
       role: '단독 주연 · 중용', roleDesc: '균형감',
       desc: '가죽·삼나무·체리 향, 병 숙성으로 아로마가 폭발하는 스타일.',
@@ -2813,7 +2815,7 @@ function initWine() {
     },
     {
       name: '시라 / 쉬라즈', en: 'Syrah / Shiraz', aliases: '시라 쉬라즈 syrah shiraz',
-      lv: { b: 5, t: 4.5, a: 3 }, style: 'bold',
+      lv: { b: 5, t: 4.5, a: 3 }, group: 'spice',
       skin: '중간 · 두꺼움', tannin: '강함', acid: '중간', body: '풀바디',
       role: '향신료 · 색감', roleDesc: '후추 · 보랏빛',
       desc: '프랑스 시라는 후추·훈연, 호주 쉬라즈는 과일잼·초콜릿. 100% 같은 품종이고 1830년대 호주로 건너갔어.',
@@ -2821,7 +2823,7 @@ function initWine() {
     },
     {
       name: '산지오베제', en: 'Sangiovese', aliases: 'sangiovese',
-      lv: { b: 3, t: 3.5, a: 5 }, style: 'balance',
+      lv: { b: 3, t: 3.5, a: 5 }, group: 'bone',
       skin: '중간 · 중간~얇음', tannin: '중상', acid: '매우 높음', body: '중바디',
       role: '산도 · 식욕 자극', roleDesc: '메인 배역',
       desc: '맑은 루비색과 쨍한 산도. 까쇼를 섞으면 슈퍼 투스칸이 된다.',
@@ -2829,7 +2831,7 @@ function initWine() {
     },
     {
       name: '모나스트렐', en: 'Monastrell', aliases: '모나스트렐 무르베드르 mourvedre monastrell',
-      lv: { b: 5, t: 4.5, a: 2 }, style: 'bold',
+      lv: { b: 5, t: 4.5, a: 2 }, group: 'bone',
       skin: '작음 · 매우 두꺼움', tannin: '강함', acid: '낮음~중', body: '풀바디',
       role: '탱커 · 근육', roleDesc: '색 · 도수 · 파워',
       desc: '15%대 고도수에 다크초콜릿·블랙베리 잼.',
@@ -2837,7 +2839,7 @@ function initWine() {
     },
     {
       name: '카베르네 프랑', en: 'Cabernet Franc', aliases: '카베르네 프랑 cabernet franc',
-      lv: { b: 2, t: 2, a: 4 }, style: 'light',
+      lv: { b: 2, t: 2, a: 4 }, group: 'spice',
       skin: '중간 · 얇은 편', tannin: '중하', acid: '높음', body: '중~라이트',
       role: '조미료', roleDesc: '꽃 · 라즈베리 · 허브 향',
       desc: '까쇼의 부모 품종으로 우아함을 보태는 역할.',
@@ -2845,7 +2847,7 @@ function initWine() {
     },
     {
       name: '그르나슈', en: 'Grenache / Garnacha', aliases: '그르나슈 가르나차 grenache garnacha',
-      lv: { b: 2, t: 1, a: 2 }, style: 'light',
+      lv: { b: 2, t: 1, a: 2 }, group: 'flesh',
       skin: '큼 · 매우 얇음', tannin: '약함', acid: '낮음~중', body: '중~라이트',
       role: '단내 · 부드러움', roleDesc: 'GSM 완충',
       desc: '딸기잼·시나몬 향에 도수 14.5~15.5%까지 오르는 남부 론의 주연.',
@@ -2853,7 +2855,7 @@ function initWine() {
     },
     {
       name: '쁘띠 베르도', en: 'Petit Verdot', aliases: '쁘띠 베르도 petit verdot',
-      lv: { b: 5, t: 5, a: 3 }, style: 'bold',
+      lv: { b: 5, t: 5, a: 3 }, group: 'spice',
       skin: '매우 작음 · 두꺼움', tannin: '매우 강함', acid: '중', body: '풀바디',
       role: '소금 · 후추', roleDesc: '색 · 타닌 · 제비꽃 향',
       desc: '보르도 블렌딩에 2~5% 넣어 마지막을 딱 조여 주는 역할.',
@@ -2861,7 +2863,7 @@ function initWine() {
     },
     {
       name: '말벡', en: 'Malbec', aliases: '말벡 malbec',
-      lv: { b: 5, t: 4, a: 3 }, style: 'bold',
+      lv: { b: 5, t: 4, a: 3 }, group: 'flesh',
       skin: '작음 · 두꺼움', tannin: '중~강', acid: '중간', body: '풀바디',
       role: '살집 · 색', roleDesc: '보조 → 아르헨티나 단독 주연',
       desc: '짙은 자주색에 블랙베리·자두·제비꽃·코코아. 보르도에서는 소량 보조 품종이고, 아르헨티나 멘도사에서는 고도 재배로 신선한 산도를 살린 단독 주연.',
@@ -2869,7 +2871,7 @@ function initWine() {
     },
     {
       name: '피노 누아', en: 'Pinot Noir', aliases: '피노 누아 피노누아 pinot noir',
-      lv: { b: 2.5, t: 0.5, a: 4 }, style: 'light',
+      lv: { b: 2.5, t: 0.5, a: 4 }, group: 'solo',
       skin: '작음 · 극도로 얇음', tannin: '매우 약함', acid: '높음', body: '라이트~중바디',
       role: '100% 솔리스트', roleDesc: '블렌딩 X · 부르고뉴 단일 품종',
       desc: '투명한 루비색에 꽃·체리·베리 계열의 섬세한 향. 껍질이 얇아 타닌이 적고 산도가 높아 우아한 스타일.',
@@ -3178,7 +3180,7 @@ function initWine() {
   const vn1 = document.getElementById('vivino-note-tasting');
   if (vn1) vn1.innerHTML = VIVINO_NOTE;
 
-  // 1) 시음 기록 (기본 4종 + 내가 추가한 기록 + 내 메모)
+  // 1) 시음 기록 (기본 4종 + 내가 추가한 기록 + 도협 메모)
   function escHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -3203,18 +3205,19 @@ function initWine() {
     tastingCountEl.textContent = `내가 마신 ${TASTINGS.length + wineLogs.length}병`;
   }
   TASTINGS.forEach(w => {
-    const body = specHtml(w.specs) + notesHtml(w.notes) + (w.quote ? `<div class="quote-box">${w.quote}</div>` : '') + `
+    const memoDefault = w.memo || '';
+    const body = specHtml(w.specs) + notesHtml(w.notes) + `
       <div class="wine-memo">
-        <div class="wine-memo-head"><span class="wine-memo-label">내 메모</span><span class="wine-memo-status" aria-live="polite"></span></div>
+        <div class="wine-memo-head"><span class="wine-memo-label">도협 메모</span><span class="wine-memo-status" aria-live="polite"></span></div>
         <div class="wine-memo-saved" hidden>
-          <div class="wine-memo-box"><span class="wine-memo-k">내 메모</span><span class="wine-memo-v"></span></div>
+          <div class="wine-memo-box"><span class="wine-memo-k">도협 메모</span><span class="wine-memo-v"></span></div>
           <div class="wine-memo-saved-actions">
             <button type="button" class="mini-btn wine-memo-edit">수정</button>
             <button type="button" class="mini-btn danger wine-memo-del">삭제</button>
           </div>
         </div>
         <form class="wine-memo-row wine-memo-form" novalidate>
-          <input type="text" class="form-input wine-memo-input" maxlength="140" placeholder="한줄 메모 (예: 자두 향 강함, 재구매 의사 있음)" aria-label="${escHtml(w.name)} 내 메모" enterkeyhint="done" autocomplete="off">
+          <input type="text" class="form-input wine-memo-input" maxlength="140" placeholder="한 줄 메모 (예: 자두 향 강함, 재구매 의사 있음)" aria-label="${escHtml(w.name)} 도협 메모" enterkeyhint="done" autocomplete="off">
           <button type="submit" class="mini-btn wine-memo-save">저장</button>
         </form>
       </div>`;
@@ -3237,8 +3240,12 @@ function initWine() {
       clearTimeout(memoTimer);
       memoTimer = setTimeout(() => { memoStatus.textContent = ''; memoStatus.classList.remove('warn'); }, 3200);
     };
+    // 도협 메모: wine_memos에 이 와인 키가 있으면 저장값(삭제 시 '')을, 없으면 기본 시음 한줄을 보여 준다.
+    // 삭제를 ''로 저장해 리로드해도 기본값으로 되돌아오지 않게 한다.
+    const hasMemoEntry = () => Object.prototype.hasOwnProperty.call(wineMemos, w.name);
+    const currentMemo = () => hasMemoEntry() ? String(wineMemos[w.name] || '') : memoDefault;
     const showView = () => {
-      const saved = wineMemos[w.name] || '';
+      const saved = currentMemo();
       if (saved) {
         memoBoxV.textContent = saved;
         memoSaved.hidden = false;
@@ -3263,7 +3270,7 @@ function initWine() {
       flashStatus('저장됨 ✓', true);
     };
     const startEdit = () => {
-      memoInput.value = wineMemos[w.name] || '';
+      memoInput.value = currentMemo();
       memoSaved.hidden = true;
       memoForm.hidden = false;
       memoStatus.textContent = '';
@@ -3271,7 +3278,7 @@ function initWine() {
       memoInput.focus({ preventScroll: true });
     };
     const deleteMemo = () => {
-      delete wineMemos[w.name];
+      wineMemos[w.name] = '';
       persistWineMemos();
       memoInput.value = '';
       showView();
@@ -3534,7 +3541,7 @@ function initWine() {
         </span>
       </summary>
       <div class="acc-body">${body}</div>`;
-    el.dataset.style = v.style || 'balance';
+    el.dataset.group = v.group || 'solo';
     el.dataset.keywords = [v.name, v.en, v.aliases, v.skin, v.tannin, v.acid, v.body, v.role, v.roleDesc, v.desc, v.rep].join(' ').toLowerCase();
     varietyList.appendChild(el);
   });
@@ -3543,22 +3550,22 @@ function initWine() {
   const varietyEmpty = document.getElementById('variety-empty');
   const varietyFilter = document.getElementById('variety-filter');
   const varietyFilterChips = varietyFilter ? Array.from(varietyFilter.querySelectorAll('.chip')) : [];
-  let varietyStyle = 'all';
+  let varietyGroup = 'all';
   function applyVarietyFilters() {
     const q = varietySearch.value.trim().toLowerCase();
     let n = 0;
     varietyList.querySelectorAll('details.acc').forEach(el => {
-      const styleOk = varietyStyle === 'all' || el.dataset.style === varietyStyle;
-      const hit = styleOk && (!q || el.dataset.keywords.includes(q));
+      const groupOk = varietyGroup === 'all' || el.dataset.group === varietyGroup;
+      const hit = groupOk && (!q || el.dataset.keywords.includes(q));
       el.hidden = !hit;
       if (hit) n++;
     });
     varietyEmpty.hidden = n > 0;
-    varietyCount.textContent = (varietyStyle !== 'all' || q) ? `${n}개 표시 · 전체 ${VARIETIES.length}개 품종` : `${VARIETIES.length}개 품종`;
+    varietyCount.textContent = (varietyGroup !== 'all' || q) ? `${n}개 표시 · 전체 ${VARIETIES.length}개 품종` : `${VARIETIES.length}개 품종`;
   }
   varietyFilterChips.forEach(chip => {
     chip.addEventListener('click', () => {
-      varietyStyle = chip.dataset.style;
+      varietyGroup = chip.dataset.group;
       varietyFilterChips.forEach(c => c.classList.toggle('active', c === chip));
       applyVarietyFilters();
     });
