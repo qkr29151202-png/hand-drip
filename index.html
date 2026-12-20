@@ -989,6 +989,7 @@
     transition: transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 0s;
   }
   body.sheet-open { overflow: hidden; }
+  body.sheet-open .wrap { padding-bottom: calc(70vh + 24px); }
   .sheet-grip { width: 38px; height: 4px; border-radius: 999px; background: var(--fill-strong); margin: 0 auto 8px; flex-shrink: 0; }
   .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; flex-shrink: 0; }
   .sheet-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -3492,9 +3493,9 @@ function initMaps() {
       captionEl.innerHTML = `<b>${data.name}</b> · ${data.desc}`;
       pins.forEach(p => p.classList.toggle('active', p.dataset.target === target));
       chipEls.forEach(c => c.classList.toggle('active', c.dataset.target === target));
-      if (mapCard) mapCard.scrollIntoView({ behavior: 'auto', block: 'start' });
       const sheetData = kind === 'coffee' ? sheetDataForCoffee(data) : sheetDataForWine(target);
       if (sheetData) openSheet(sheetData);
+      if (mapCard) mapCard.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
     pins.forEach(p => p.addEventListener('click', () => {
       const data = chips.find(c => c.target === p.dataset.target) || { target: p.dataset.target, name: p.dataset.name, desc: p.dataset.desc };
