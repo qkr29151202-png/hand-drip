@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="핸드드립">
+<meta name="theme-color" content="#F6F7F9">
+<title>핸드드립 레시피 계산기</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --fill-strong: #E7E9ED;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+    --green: #15803D;
+    --green-bg: #DCFCE7;
+    --red: #B91C1C;
+    --red-bg: #FEE2E2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --fill-strong: rgb(255 255 255 / .13);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --amber: #FBBF24;
+      --amber-bg: rgb(251 191 36 / .14);
+      --green: #4ADE80;
+      --green-bg: rgb(74 222 128 / .14);
+      --red: #F87171;
+      --red-bg: rgb(248 113 113 / .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 15px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .ml-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 8px 12px;
+    min-height: 56px;
+  }
+  .ml-box:focus-within {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .ml-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .ml-input {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    text-align: right;
+  }
+  .ml-unit {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .step-btns {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .mini-btn:active { transform: scale(.97); }
+  .mini-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .ratio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .stat-k {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+  .stat-v {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .stat-v small {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .grind-note {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .grind-note b {
+    font-weight: 700;
+  }
+  .dial-box {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dial-svg {
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+  }
+  .dial-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .dial-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .dial-sub {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+  .timer-read {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .timer-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-key {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 0 16px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-key:active { transform: scale(.97); }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-row {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .step-row.now {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .step-row.done {
+    opacity: .55;
+  }
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .step-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .step-time {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .step-amount {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .goal-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .goal-box strong {
+    font-size: 14px;
+    color: var(--text);
+  }
+  .warn-line {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red);
+  }
+  .glossary-toggle {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 0;
+    min-height: 44px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .glossary-body {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .glossary-body.open {
+    display: flex;
+  }
+  .glossary-body b {
+    color: var(--text);
+  }
+  .pdf-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 18px;
+    border-radius: 18px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform 120ms ease-out;
+  }
+  .pdf-link:active { transform: scale(.98); }
+  .pdf-link .pdf-arrow {
+    color: var(--quiet);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pdf-link-inline {
+    background: var(--fill);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 4px;
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+  }
+  .tab:active { transform: scale(.98); }
+  .tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .10);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel[hidden] { display: none; }
+  .guide-pages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .guide-pages img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .08);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header-row">
+      <h1>핸드드립 레시피 계산기</h1>
+      <span class="sub">Hario V60 02 기준</span>
+    </div>
+    <div class="tabs" role="tablist" aria-label="화면 전환">
+      <button type="button" class="tab active" id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc">계산기</button>
+      <button type="button" class="tab" id="tab-guide" role="tab" aria-selected="false" aria-controls="panel-guide">레시피 가이드</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+  <div class="card">
+    <div class="ratio-row">
+      <div class="chips" id="bean-chips" role="tablist" aria-label="원두 선택"></div>
+      <div class="presets" id="mode-presets">
+        <button type="button" class="mini-btn" data-mode="hot">HOT</button>
+        <button type="button" class="mini-btn" data-mode="ice">ICE</button>
+      </div>
+    </div>
+
+    <div class="ml-box">
+      <span class="ml-label" id="ml-label">추출 물 양</span>
+      <input class="ml-input" id="ml-input" type="number" inputmode="numeric" min="100" max="600" step="10" value="300" aria-label="추출 물 양 밀리리터">
+      <span class="ml-unit">ml</span>
+    </div>
+
+    <div class="ratio-row">
+      <div class="presets" id="ml-presets">
+        <button type="button" class="mini-btn" data-ml="180">180ml</button>
+        <button type="button" class="mini-btn" data-ml="250">250ml</button>
+        <button type="button" class="mini-btn" data-ml="300">300ml</button>
+        <button type="button" class="mini-btn" data-ml="500">500ml</button>
+      </div>
+      <div class="presets" id="ratio-presets">
+        <button type="button" class="mini-btn" data-ratio="14">1:14 진하게</button>
+        <button type="button" class="mini-btn" data-ratio="15">1:15 기본</button>
+        <button type="button" class="mini-btn" data-ratio="16">1:16 연하게</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="header-row">
+        <h1 id="bean-title" style="font-size:17px;">예가체프 반코 타라투</h1>
+        <span class="sub" id="bean-meta">워시드 · 라이트</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-k">원두 무게</span>
+          <span class="stat-v" id="stat-dose">20<small>g</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">물 온도</span>
+          <span class="stat-v" id="stat-temp">92~93<small>°C</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">완료 목표</span>
+          <span class="stat-v" id="stat-time">2:30~2:50</span>
+        </div>
+      </div>
+
+      <div class="dial-box">
+        <svg class="dial-svg" id="dial-svg" viewBox="0 0 140 140" aria-label="그라인더 다이얼 위치"></svg>
+        <div class="dial-info">
+          <div class="dial-title" id="dial-title">오른쪽 12번째 점 (2시 반~3시)</div>
+          <div class="dial-sub" id="dial-sub">인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행</div>
+        </div>
+      </div>
+
+      <div class="grind-note" id="grind-note"></div>
+      <div class="grind-note" id="bean-tip"></div>
+    </div>
+
+    <div class="card">
+      <div class="timer-bar">
+        <div>
+          <div class="sub">추출 타이머</div>
+          <div class="timer-read" id="timer-read">0:00</div>
+        </div>
+        <div class="timer-btns">
+          <button type="button" class="btn-key" id="timer-toggle">시작</button>
+          <button type="button" class="mini-btn" id="timer-reset">초기화</button>
+        </div>
+      </div>
+
+      <div class="steps" id="steps"></div>
+
+      <div class="goal-box">
+        <strong id="goal-line">완료 목표: 2분 30초 ~ 2분 50초</strong>
+        <span class="warn-line" id="warn-line"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 10px 18px;">
+    <button type="button" class="glossary-toggle" id="glossary-btn" aria-expanded="false">
+      <span>로스팅·가공 용어 정리 보기</span>
+      <span id="glossary-arrow">열기</span>
+    </button>
+    <div class="glossary-body" id="glossary-body">
+      <div><b>약배전(라이트)</b> · 산미·꽃·과일향 중심, 높은 온도(92~94°C) 추천</div>
+      <div><b>중강배전(미디엄-다크)</b> · 초콜릿·견과류 고소함 중심, 온도 낮춰(88~91°C) 탄맛 방지</div>
+      <div><b>워시드</b> · 물로 과육 세척 후 건조 → 깔끔하고 또렷한 맛</div>
+      <div><b>허니 / 내추럴</b> · 과육 일부 또는 통째 건조 → 꿀 같은 단맛·묵직한 바디</div>
+      <div><b>스위스 워터</b> · 물로만 카페인 제거하는 디카페인 공법</div>
+    </div>
+  </div>
+
+  <a class="pdf-link" href="recipe.pdf" target="_blank" rel="noopener">
+    <span>레시피 PDF 전체 보기</span>
+    <span class="pdf-arrow" aria-hidden="true">↗</span>
+  </a>
+  </div>
+
+  <div class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="card" style="padding: 14px 18px;">
+      <div class="header-row">
+        <h1 style="font-size:17px;">레시피 가이드</h1>
+        <span class="sub">핸드드립 레시피 3종 · 4쪽</span>
+      </div>
+      <a class="pdf-link pdf-link-inline" href="recipe.pdf" target="_blank" rel="noopener">
+        <span>원본 PDF 열기</span>
+        <span class="pdf-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="guide-pages">
+      <img src="p1.png" width="2480" height="4944" alt="핸드드립 레시피 가이드 1쪽 · 레시피 3종 요약과 원두 용어">
+      <img src="p2.png" width="2480" height="4788" alt="핸드드립 레시피 가이드 2쪽 · 에티오피아 예가체프 반코 타라투">
+      <img src="p3.png" width="2480" height="3588" alt="핸드드립 레시피 가이드 3쪽 · 커클랜드 시그니처 디카페인 블렌드">
+      <img src="p4.png" width="2480" height="3460" loading="lazy" alt="핸드드립 레시피 가이드 4쪽 · 모모스커피 에스쇼콜라">
+    </div>
+
+    <a class="pdf-link" href="recipe.pdf" target="_blank" rel="noopener">
+      <span>원본 PDF 열기</span>
+      <span class="pdf-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</div>
+
+<script>
+const BEANS = {
+  yirgacheffe: {
+    id: 'yirgacheffe',
+    label: '예가체프',
+    title: '에티오피아 예가체프 반코 타라투',
+    meta: '워시드 · 라이트 로스팅',
+    temp: '92~93',
+    baseGrind: '2시 반~3시 방향 (MEDIUM +11클릭)',
+    largeGrind: 'COARSE 쪽으로 1~2클릭 더 풀기 (원두량 많아 막힘 방지)',
+    tip: '미분이 많은 고지대 원두라 본추출 중 드리퍼를 돌리지 말고 가운데 500원 동전 크기로만 잔잔하게 부어.',
+    cutOffset: 0
+  },
+  kirkland: {
+    id: 'kirkland',
+    label: '커클랜드 디카페인',
+    title: '커클랜드 시그니처 디카페인 블렌드',
+    meta: '스위스 워터 · 미디엄~다크',
+    temp: '88~90',
+    baseGrind: '2시 반~3시 시작 (물 빠지면 MEDIUM 쪽 1~2칸)',
+    largeGrind: '2시 반~3시 방향 그대로 (350ml↑에서는 너무 곱지 않게)',
+    tip: '미디엄~다크 디카페인이라 온도를 낮추고 목표 시간 안에 끊어야 떫고 탄 맛이 안 올라와.',
+    cutOffset: -15
+  },
+  momos: {
+    id: 'momos',
+    label: '모모스 에스쇼콜라',
+    title: '모모스커피 에스쇼콜라',
+    meta: '워시드·화이트허니 · 중강배전',
+    temp: '90~91',
+    baseGrind: '2시 반~3시 시작 (더 묵직하게면 MEDIUM 쪽 1~2칸)',
+    largeGrind: '2시 반~3시 방향 유지 (물 빠짐 보며 조절)',
+    tip: '산미가 거의 없고 다크초콜릿·견과류 고소함이 살아나. 90~91°C로 부으면 탄맛 없이 달콤하게 떨어져.',
+    cutOffset: -5
+  }
+};
+
+let state = {
+  bean: localStorage.getItem('bean') || 'yirgacheffe',
+  mode: localStorage.getItem('mode') === 'ice' ? 'ice' : 'hot',
+  ml: Number(localStorage.getItem('ml')) || 300,
+  ratio: Number(localStorage.getItem('ratio')) || 15
+};
+if (!BEANS[state.bean]) state.bean = 'yirgacheffe';
+if (!Number.isFinite(state.ml) || state.ml < 100) state.ml = 300;
+if (![14, 15, 16].includes(state.ratio)) state.ratio = 15;
+
+let timerSec = 0;
+let timerId = null;
+
+const DIAL_LEFT = [-4.6, -11.4, -18.2, -25.0, -31.5, -38.1, -44.5, -50.7, -56.8, -62.8,
+                   -68.7, -73.3, -77.9, -82.3, -86.8, -91.3, -95.8, -100.2, -104.8, -109.5,
+                   -114.0, -118.5, -123.0];
+const DIAL_RIGHT = [2.4, 9.3, 16.2, 23.1, 30.9, 38.6, 46.2, 53.6, 60.8, 67.9, 75.0, 81.9,
+                    88.9, 95.9, 102.8, 109.9, 118.3];
+
+function renderDial(rightIdx, titleText, subText) {
+  const svg = document.getElementById('dial-svg');
+  const cx = 70, cy = 74, RR = 45, rk = 25;
+  const targetDeg = DIAL_RIGHT[rightIdx];
+  const pol = (r, deg) => {
+    const th = deg * Math.PI / 180;
+    return [cx + r * Math.sin(th), cy - r * Math.cos(th)];
+  };
+
+  let dots = '';
+  DIAL_LEFT.forEach(a => {
+    const [dx, dy] = pol(RR, a);
+    dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.5" fill="currentColor" opacity="0.45"/>`;
+  });
+  DIAL_RIGHT.forEach((a, i) => {
+    const [dx, dy] = pol(RR, a);
+    if (i === rightIdx) {
+      dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+      dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.5" fill="currentColor"/>`;
+    } else {
+      dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.5" fill="currentColor" opacity="0.45"/>`;
+    }
+  });
+
+  const [ix, iy] = pol(rk * 0.64, targetDeg);
+  const [fx, fy] = pol(RR + 14, -142);
+  const [cx2, cy2] = pol(RR + 14, 142);
+
+  svg.innerHTML = `
+    <text x="${cx}" y="15" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.75">MEDIUM</text>
+    <rect x="${cx - 1}" y="${cy - RR - 8}" width="2" height="5" fill="currentColor" opacity="0.8"/>
+    <text x="${fx.toFixed(1)}" y="${(fy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" opacity="0.65">FINE</text>
+    <text x="${cx2.toFixed(1)}" y="${(cy2 + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" opacity="0.65">COARSE</text>
+    ${dots}
+    <circle cx="${cx}" cy="${cy}" r="${rk}" fill="#18191D"/>
+    <circle cx="${cx}" cy="${cy}" r="${rk - 3}" fill="none" stroke="#3D4048" stroke-width="1"/>
+    <circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="3.4" fill="#FFFFFF"/>
+  `;
+  document.getElementById('dial-title').textContent = titleText;
+  document.getElementById('dial-sub').textContent = subText;
+}
+
+function fmtSec(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ':' + String(r).padStart(2, '0');
+}
+
+function fmtMinSec(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return r === 0 ? `${m}분` : `${m}분 ${r}초`;
+}
+
+function round5(n) {
+  return Math.round(n / 5) * 5;
+}
+
+function computePlan(beanId, mode, ml, ratio) {
+  const b = BEANS[beanId];
+  const clampedMl = Math.max(100, Math.min(600, Math.round(ml)));
+  const rawDose = clampedMl / ratio;
+  const dose = Math.round(rawDose * 2) / 2;
+  const doseText = Number.isInteger(dose) ? String(dose) : dose.toFixed(1);
+
+  const isIce = mode === 'ice';
+  const iceG = isIce ? round5(clampedMl * 0.4) : 0;
+  const pourMl = isIce ? clampedMl - iceG : clampedMl;
+
+  const isLarge = pourMl >= 360;
+  const bloom = pourMl <= 200 ? 30 : pourMl <= 330 ? 40 : Math.min(90, round5(pourMl * 0.13));
+  const bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+
+  let steps = [];
+  if (!isLarge) {
+    const p1End = bloomSec + (pourMl <= 220 ? 25 : 30);
+    const p1Water = round5(bloom + (pourMl - bloom) * 0.53);
+    const p2Start = p1End + 10;
+    const p2End = p2Start + (pourMl <= 220 ? 20 : 25);
+    steps = [
+      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기` },
+      { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: `가운데 500원 동전 크기로 ${p1Water}ml까지 잔잔하게` },
+      { start: p2Start, end: p2End, name: '2차 추출', water: pourMl, add: pourMl - p1Water, desc: `${pourMl}ml까지 채우고 드리퍼 돌리지 말고 대기` }
+    ];
+  } else {
+    const rem = pourMl - bloom;
+    const p1Water = round5(bloom + rem * 0.36);
+    const p2Water = round5(bloom + rem * 0.71);
+    steps = [
+      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기` },
+      { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: `가운데 500원 동전 크기로 ${p1Water}ml까지 붓기` },
+      { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: `${p2Water}ml까지 잔잔하게 채우기` },
+      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기` }
+    ];
+  }
+
+  let baseMin = Math.round(130 + (pourMl - 180) * 0.156) + b.cutOffset;
+  baseMin = Math.max(95, round5(baseMin));
+  const baseMax = baseMin + 20;
+  const hardCut = baseMax + 10;
+
+  let grind = isLarge ? b.largeGrind : b.baseGrind;
+  if (isIce) {
+    grind = '아이스는 진하게 내려야 해서 평소보다 MEDIUM 쪽으로 1~2칸 더 곱게';
+  }
+
+  return {
+    bean: b,
+    isIce,
+    iceG,
+    pourMl,
+    ml: clampedMl,
+    doseText,
+    grind,
+    steps,
+    goalMin: baseMin,
+    goalMax: baseMax,
+    hardCut
+  };
+}
+
+function render() {
+  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio);
+
+  document.querySelectorAll('#bean-chips .chip').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === state.bean);
+  });
+  document.querySelectorAll('#mode-presets .mini-btn').forEach(el => {
+    el.classList.toggle('active', el.dataset.mode === state.mode);
+  });
+  document.querySelectorAll('#ml-presets .mini-btn').forEach(el => {
+    el.classList.toggle('active', Number(el.dataset.ml) === plan.ml);
+  });
+  document.querySelectorAll('#ratio-presets .mini-btn').forEach(el => {
+    el.classList.toggle('active', Number(el.dataset.ratio) === state.ratio);
+  });
+
+  document.getElementById('ml-label').textContent = plan.isIce ? '완성 목표량' : '추출 물 양';
+  document.getElementById('bean-title').textContent = plan.bean.title;
+  document.getElementById('bean-meta').textContent = plan.bean.meta;
+  document.getElementById('stat-dose').innerHTML = `${plan.doseText}<small>g</small>`;
+  document.getElementById('stat-temp').innerHTML = `${plan.bean.temp}<small>°C</small>`;
+  document.getElementById('stat-time').textContent = `${fmtSec(plan.goalMin)}~${fmtSec(plan.goalMax)}`;
+
+  const iceBanner = plan.isIce
+    ? `<b>아이스 배합</b> · 서버에 얼음 <b>${plan.iceG}g</b> 먼저 넣고, 뜨거운 물 <b>${plan.pourMl}ml</b>만 진하게 내려서 흔들어 식히기<br><br>`
+    : '';
+  document.getElementById('grind-note').innerHTML = `${iceBanner}<b>그라인더</b> · ${plan.grind}`;
+  document.getElementById('bean-tip').innerHTML = `<b>포인트</b> · ${plan.bean.tip}`;
+
+  let dialIdx = 11;
+  let dialTitle = '오른쪽 12번째 점 (2시 반~3시)';
+  let dialSub = '인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행';
+  if (plan.isIce) {
+    dialIdx = 9;
+    dialTitle = '오른쪽 10번째 점 (MEDIUM 쪽 -2칸)';
+    dialSub = '아이스 급랭용 · 기본(12번째)보다 2칸 곱게 · 조절은 작동 중에 진행';
+  } else if (plan.pourMl >= 360 && plan.bean.id === 'yirgacheffe') {
+    dialIdx = 13;
+    dialTitle = '오른쪽 14번째 점 (COARSE 쪽 +2칸)';
+    dialSub = '대용량 추출용 · 기본(12번째)보다 2칸 굵게 · 조절은 작동 중에 진행';
+  } else if (plan.bean.id !== 'yirgacheffe') {
+    dialIdx = 11;
+    dialTitle = '오른쪽 12번째 점 시작 (2시 반~3시)';
+    dialSub = '물이 빨리 빠지거나 더 묵직하게 마시려면 10~11번째 점(MEDIUM 쪽)으로';
+  }
+  renderDial(dialIdx, dialTitle, dialSub);
+
+  document.getElementById('goal-line').textContent = `완료 목표: ${fmtMinSec(plan.goalMin)} ~ ${fmtMinSec(plan.goalMax)}`;
+  document.getElementById('warn-line').textContent = `${fmtMinSec(plan.hardCut)} 넘기면 끝물 받지 말고 드리퍼 바로 치우기`;
+
+  const stepsEl = document.getElementById('steps');
+  stepsEl.innerHTML = '';
+  plan.steps.forEach((s, idx) => {
+    const row = document.createElement('div');
+    let cls = 'step-row';
+    if (timerSec > 0) {
+      if (timerSec >= s.start && timerSec <= s.end) cls += ' now';
+      else if (timerSec > s.end) cls += ' done';
+    }
+    row.className = cls;
+    row.innerHTML = `
+      <div class="step-top">
+        <div class="step-left">
+          <span>${s.name}</span>
+          <span class="step-time">${fmtSec(s.start)}~${fmtSec(s.end)}</span>
+        </div>
+        <div class="step-amount">${s.water}ml <span class="sub">(+${s.add})</span></div>
+      </div>
+      <div class="step-desc">${s.desc}</div>
+    `;
+    stepsEl.appendChild(row);
+  });
+}
+
+function init() {
+  const chipsEl = document.getElementById('bean-chips');
+  Object.values(BEANS).forEach(b => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.dataset.id = b.id;
+    btn.textContent = b.label;
+    btn.addEventListener('click', () => {
+      state.bean = b.id;
+      localStorage.setItem('bean', state.bean);
+      render();
+    });
+    chipsEl.appendChild(btn);
+  });
+
+  const mlInput = document.getElementById('ml-input');
+  mlInput.value = Math.min(600, state.ml);
+  mlInput.addEventListener('input', () => {
+    const v = Number(mlInput.value);
+    if (!Number.isFinite(v)) return;
+    if (v > 600) {
+      state.ml = 600;
+      mlInput.value = 600;
+      localStorage.setItem('ml', '600');
+      render();
+    } else if (v >= 50) {
+      state.ml = v;
+      localStorage.setItem('ml', String(state.ml));
+      render();
+    }
+  });
+  mlInput.addEventListener('blur', () => {
+    const v = Number(mlInput.value);
+    const fixed = !Number.isFinite(v) || v < 100 ? 100 : Math.min(600, Math.round(v));
+    state.ml = fixed;
+    mlInput.value = fixed;
+    localStorage.setItem('ml', String(fixed));
+    render();
+  });
+
+  document.querySelectorAll('#mode-presets .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      localStorage.setItem('mode', state.mode);
+      render();
+    });
+  });
+
+  document.querySelectorAll('#ml-presets .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ml = Number(btn.dataset.ml);
+      mlInput.value = state.ml;
+      localStorage.setItem('ml', String(state.ml));
+      render();
+    });
+  });
+
+  document.querySelectorAll('#ratio-presets .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ratio = Number(btn.dataset.ratio);
+      localStorage.setItem('ratio', String(state.ratio));
+      render();
+    });
+  });
+
+  const toggleBtn = document.getElementById('timer-toggle');
+  const resetBtn = document.getElementById('timer-reset');
+  const timerRead = document.getElementById('timer-read');
+
+  toggleBtn.addEventListener('click', () => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+      toggleBtn.textContent = '계속';
+    } else {
+      toggleBtn.textContent = '일시정지';
+      timerId = setInterval(() => {
+        timerSec += 1;
+        timerRead.textContent = fmtSec(timerSec);
+        render();
+      }, 1000);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    timerSec = 0;
+    timerRead.textContent = '0:00';
+    toggleBtn.textContent = '시작';
+    render();
+  });
+
+  const gBtn = document.getElementById('glossary-btn');
+  const gBody = document.getElementById('glossary-body');
+  const gArrow = document.getElementById('glossary-arrow');
+  gBtn.addEventListener('click', () => {
+    const open = gBody.classList.toggle('open');
+    gBtn.setAttribute('aria-expanded', String(open));
+    gArrow.textContent = open ? '닫기' : '열기';
+  });
+
+  const panels = { calc: document.getElementById('panel-calc'), guide: document.getElementById('panel-guide') };
+  const tabs = document.querySelectorAll('.tab');
+  function setTab(name) {
+    if (!panels[name]) name = 'calc';
+    tabs.forEach(t => {
+      const on = t.id === 'tab-' + name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    Object.keys(panels).forEach(k => { panels[k].hidden = k !== name; });
+    localStorage.setItem('tab', name);
+  }
+  tabs.forEach(t => t.addEventListener('click', () => setTab(t.id.slice(4))));
+  setTab(localStorage.getItem('tab') === 'guide' ? 'guide' : 'calc');
+
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
