@@ -884,6 +884,20 @@
   .gloss-item, details.acc { transition: box-shadow 220ms ease; }
   .gloss-item.flash { box-shadow: 0 0 0 2px var(--amber); }
   details.acc.flash { box-shadow: 0 0 0 2px var(--wine); }
+  /* ── 추출 기록 카드 정렬 ── */
+  .log-item.log-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 12px 12px 12px 14px; }
+  .log-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .log-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .log-bean { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .log-meta { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .rating-pill { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--fill-strong); color: var(--text); white-space: nowrap; }
+  .rating-pill.r-good { background: var(--green-bg); color: var(--green); }
+  .rating-pill.r-strong { background: var(--amber-bg); color: var(--amber); }
+  .rating-pill.r-light { background: var(--red-bg); color: var(--red); }
+  .log-side { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .log-date { font-size: 11.5px; font-weight: 700; color: var(--faint); white-space: nowrap; }
+  .log-memo-text { font-size: 13px; line-height: 1.45; color: var(--text); font-weight: 600; }
+  .log-memo-text.empty { color: var(--faint); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -999,6 +1013,15 @@
     <div class="tip-box" id="brew-log-count"></div>
   </div>
 
+  <div class="card" id="calc-bean-logs-card">
+    <div class="header-row">
+      <h1 style="font-size:17px;" id="calc-bean-logs-title">내 추출 기록</h1>
+      <span class="sub" id="calc-bean-logs-count"></span>
+    </div>
+    <div class="log-list" id="calc-bean-logs-list"></div>
+    <button type="button" class="link-btn" id="calc-goto-logs">전체 기록 보기 →</button>
+  </div>
+
   </div>
 
   <div class="panel" id="panel-logs" hidden>
@@ -1006,6 +1029,12 @@
       <div class="header-row">
         <h1 style="font-size:17px;">내 추출 기록</h1>
         <span class="sub" id="brew-logs-page-count"></span>
+      </div>
+      <div class="chips" id="log-filter-chips" role="tablist" aria-label="원두 필터">
+        <button type="button" class="chip active" data-filter="all">전체</button>
+        <button type="button" class="chip" data-filter="예가체프">예가체프</button>
+        <button type="button" class="chip" data-filter="커클랜드 디카페인">커클랜드</button>
+        <button type="button" class="chip" data-filter="모모스 에스쇼콜라">에스쇼콜라</button>
       </div>
       <div class="log-list" id="brew-log-list"></div>
       <div class="log-actions">
@@ -1717,6 +1746,7 @@ function render() {
     `;
     stepsEl.appendChild(row);
   });
+  if (typeof window.__renderCalcLogs === 'function') window.__renderCalcLogs();
 }
 
 function init() {
@@ -1843,16 +1873,22 @@ function initBrewLogs() {
   const listEl = document.getElementById('brew-log-list');
   const pageCountEl = document.getElementById('brew-logs-page-count');
   const saveCountEl = document.getElementById('brew-log-count');
+  const calcListEl = document.getElementById('calc-bean-logs-list');
+  const calcCountEl = document.getElementById('calc-bean-logs-count');
+  const calcTitleEl = document.getElementById('calc-bean-logs-title');
+  const filterChips = Array.from(document.querySelectorAll('#log-filter-chips .chip'));
   const memoEl = document.getElementById('brew-memo');
   const saveBtn = document.getElementById('brew-save');
   const saveMsgEl = document.getElementById('brew-save-msg');
   const clearBtn = document.getElementById('brew-clear-all');
   const gotoLogsBtn = document.getElementById('goto-logs');
+  const calcGotoLogsBtn = document.getElementById('calc-goto-logs');
   const ratingChips = Array.from(document.querySelectorAll('#brew-rating-chips .chip'));
 
   let saveMsgTimer = null;
   let clearArmed = false;
   let clearTimer = null;
+  let pageFilter = 'all';
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1874,33 +1910,82 @@ function initBrewLogs() {
     clearTimeout(clearTimer);
     clearBtn.textContent = '전체 비우기';
   }
-  function renderLogs() {
-    listEl.innerHTML = '';
-    pageCountEl.textContent = `총 ${logs.length}건`;
-    saveCountEl.innerHTML = `<b>내 추출 기록</b> · 저장된 기록 ${logs.length}건 · 기록은 이 기기 브라우저(localStorage)에만 저장돼`;
-    if (!logs.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-note';
-      empty.style.background = 'var(--fill)';
-      empty.style.borderRadius = '12px';
-      empty.textContent = '아직 기록이 없어. 계산기에서 추출 후 기록을 저장해 봐.';
-      listEl.appendChild(empty);
-      disarmClear();
+  function ratingClass(r) {
+    if (r === '딱 좋음') return 'r-good';
+    if (r === '진함') return 'r-strong';
+    if (r === '연함') return 'r-light';
+    return '';
+  }
+  function makeLogCard(log, onDelete) {
+    const row = document.createElement('div');
+    row.className = 'log-item log-card';
+    const meta = [log.mode, log.volume, log.time].filter(Boolean).join(' · ');
+    row.innerHTML = `
+      <div class="log-top">
+        <div class="log-main">
+          <span class="log-bean">${esc(log.bean || '원두')}</span>
+          ${meta ? `<span class="log-meta">${esc(meta)}</span>` : ''}
+          ${log.rating ? `<span class="rating-pill ${ratingClass(log.rating)}">${esc(log.rating)}</span>` : ''}
+        </div>
+        <div class="log-side">
+          <span class="log-date">${esc(log.date || '')}</span>
+          <button type="button" class="log-del" aria-label="기록 삭제">✕</button>
+        </div>
+      </div>
+      <div class="log-memo-text${log.memo ? '' : ' empty'}">${log.memo ? esc(log.memo) : '메모 없음'}</div>`;
+    row.querySelector('.log-del').addEventListener('click', onDelete);
+    return row;
+  }
+  function emptyNote(text) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-note';
+    empty.style.background = 'var(--fill)';
+    empty.style.borderRadius = '12px';
+    empty.textContent = text;
+    return empty;
+  }
+  function renderCalcLogs() {
+    if (!calcListEl) return;
+    const label = BEANS[state.bean].label;
+    const mine = logs.filter(l => l.bean === label);
+    if (calcTitleEl) calcTitleEl.textContent = `내 추출 기록 · ${label}`;
+    if (calcCountEl) calcCountEl.textContent = `${mine.length}건`;
+    calcListEl.innerHTML = '';
+    if (!mine.length) {
+      calcListEl.appendChild(emptyNote(`${label} 기록이 아직 없어. 위에서 추출 후 기록을 저장해 봐.`));
       return;
     }
-    logs.forEach(log => {
-      const row = document.createElement('div');
-      row.className = 'log-item';
-      const line = [log.date, log.bean, log.mode, log.volume, log.rating, log.time, log.memo].filter(Boolean).join(' · ');
-      row.innerHTML = `<div class="log-text">${esc(line)}</div><button type="button" class="log-del" aria-label="기록 삭제">✕</button>`;
-      row.querySelector('.log-del').addEventListener('click', () => {
-        logs = logs.filter(x => x.id !== log.id);
-        persist();
-        renderLogs();
-      });
-      listEl.appendChild(row);
-    });
+    mine.forEach(log => calcListEl.appendChild(makeLogCard(log, () => {
+      logs = logs.filter(x => x.id !== log.id);
+      persist();
+      renderLogs();
+    })));
   }
+  function renderLogs() {
+    listEl.innerHTML = '';
+    filterChips.forEach(c => c.classList.toggle('active', c.dataset.filter === pageFilter));
+    const shown = pageFilter === 'all' ? logs : logs.filter(l => l.bean === pageFilter);
+    pageCountEl.textContent = pageFilter === 'all' ? `총 ${logs.length}건` : `${shown.length}건 / 총 ${logs.length}건`;
+    saveCountEl.innerHTML = `<b>내 추출 기록</b> · 저장된 기록 ${logs.length}건 · 기록은 이 기기 브라우저(localStorage)에만 저장돼`;
+    if (!logs.length) {
+      listEl.appendChild(emptyNote('아직 기록이 없어. 계산기에서 추출 후 기록을 저장해 봐.'));
+      disarmClear();
+      renderCalcLogs();
+      return;
+    }
+    if (!shown.length) {
+      listEl.appendChild(emptyNote(`${pageFilter} 기록이 없어.`));
+      renderCalcLogs();
+      return;
+    }
+    shown.forEach(log => listEl.appendChild(makeLogCard(log, () => {
+      logs = logs.filter(x => x.id !== log.id);
+      persist();
+      renderLogs();
+    })));
+    renderCalcLogs();
+  }
+  window.__renderCalcLogs = renderCalcLogs;
 
   ratingChips.forEach(chip => {
     chip.addEventListener('click', () => {
@@ -1950,6 +2035,17 @@ function initBrewLogs() {
   gotoLogsBtn.addEventListener('click', () => {
     const item = document.querySelector('.drawer-item[data-screen="coffee-logs"]');
     if (item) item.click();
+  });
+  if (calcGotoLogsBtn) calcGotoLogsBtn.addEventListener('click', () => {
+    const item = document.querySelector('.drawer-item[data-screen="coffee-logs"]');
+    if (item) item.click();
+    window.scrollTo({ top: 0 });
+  });
+  filterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      pageFilter = chip.dataset.filter;
+      renderLogs();
+    });
   });
 
   paintRating();
