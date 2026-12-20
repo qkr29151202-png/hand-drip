@@ -3151,18 +3151,16 @@ function initWine() {
         <div class="log-actions"><button type="button" class="mini-btn danger wl-del">기록 삭제</button></div>
       </div>`;
     const delBtn = d.querySelector('.wl-del');
-    let armed = false, timer = null;
     delBtn.addEventListener('click', () => {
-      if (!armed) {
-        armed = true;
-        delBtn.textContent = '한 번 더 누르면 삭제';
-        timer = setTimeout(() => { armed = false; delBtn.textContent = '기록 삭제'; }, 3000);
-        return;
-      }
-      clearTimeout(timer);
       wineLogs = wineLogs.filter(x => x.id !== log.id);
       persistWineLogs();
       renderWineLogs();
+      if (wlSaved) {
+        wlSaved.textContent = `기록 삭제됨 · ${log.name || '와인'}`;
+        wlSaved.hidden = false;
+        clearTimeout(wlSavedTimer);
+        wlSavedTimer = setTimeout(() => { wlSaved.hidden = true; }, 2500);
+      }
     });
     return d;
   }
