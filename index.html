@@ -951,7 +951,7 @@
   .map-pin.active circle.dot { transform-box: fill-box; transform-origin: center; transform: scale(1.3); }
   .map-pin .map-pin-label {
     display: none;
-    font-size: 6.3px;
+    font-size: 7px;
     font-weight: 800;
     fill: var(--text);
     paint-order: stroke;
@@ -1021,6 +1021,7 @@
   .sheet-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--quiet); }
   .sheet-body li b { color: var(--text); }
   /* ── 포도 품종 필터 · 미터 ── */
+  #variety-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   #variety-filter .chip { min-height: 40px; padding: 0 13px; font-size: 13px; }
   details.acc.variety summary { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px; }
   .var-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
@@ -3326,7 +3327,7 @@ function mapPinsHTML(pins) {
       + `<circle class="ring" cx="${p.x}" cy="${p.y}" r="${r + 4.2}"/>`
       + `<circle class="hit" cx="${p.x}" cy="${p.y}" r="${p.hit || 7}"/>`
       + `<circle class="dot" cx="${p.x}" cy="${p.y}" r="${r}"/>`
-      + `<text class="map-pin-label" x="${p.x}" y="${p.y - r - 3.8}" text-anchor="middle">${p.name}</text>`
+      + `<text class="map-pin-label" x="${p.x}" y="${p.y - r - 4.2}" text-anchor="middle">${p.name}</text>`
       + `</g>`;
   }).join('');
 }
@@ -3491,7 +3492,7 @@ function initMaps() {
       captionEl.innerHTML = `<b>${data.name}</b> · ${data.desc}`;
       pins.forEach(p => p.classList.toggle('active', p.dataset.target === target));
       chipEls.forEach(c => c.classList.toggle('active', c.dataset.target === target));
-      if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (mapCard) mapCard.scrollIntoView({ behavior: 'auto', block: 'start' });
       const sheetData = kind === 'coffee' ? sheetDataForCoffee(data) : sheetDataForWine(target);
       if (sheetData) openSheet(sheetData);
     }
