@@ -842,6 +842,14 @@
   .bean-specs { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--quiet); font-weight: 600; }
   .bean-specs b { color: var(--text); font-weight: 800; }
   .guide-section { scroll-margin-top: 76px; }
+  .balance-list { display: flex; flex-direction: column; gap: 6px; }
+  .balance-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .balance-row .b-label { width: 34px; }
+  .balance-dots { display: inline-flex; gap: 3px; }
+  .balance-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--fill-strong); display: inline-block; }
+  .balance-dots i.on { background: var(--amber); }
+  .balance-row .b-num { font-size: 11.5px; color: var(--faint); font-weight: 700; }
+  .brew-now-btn { width: 100%; min-height: 46px; }
 </style>
 </head>
 <body>
@@ -976,53 +984,11 @@
   </div>
 
   <div class="panel" id="panel-guide" hidden>
-    <div class="card" style="padding: 14px 18px;">
-      <div class="header-row">
-        <h1 style="font-size:17px;">핸드드립 레시피 3종</h1>
-        <span class="sub">Hario V60 02 기준</span>
-      </div>
-      <a class="pdf-link pdf-link-inline" href="recipe.pdf" target="_blank" rel="noopener">
-        <span>PDF 원본 보기 (recipe.pdf)</span>
-        <span class="pdf-arrow" aria-hidden="true">↗</span>
-      </a>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">원두 &amp; 레시피</h1>
+      <span class="sub">원두 3종 · 맛·향·추출 포인트</span>
     </div>
-
-    <div class="chips" id="recipe-bean-tabs" role="tablist" aria-label="레시피 원두 선택">
-      <button type="button" class="chip active" data-recipe-bean="yirgacheffe">① 예가체프</button>
-      <button type="button" class="chip" data-recipe-bean="kirkland">② 커클랜드 디카페인</button>
-      <button type="button" class="chip" data-recipe-bean="momos">③ 모모스 에스쇼콜라</button>
-    </div>
-
-    <div id="recipe-bean-body"></div>
-
-    <div class="card guide-section" id="recipe-compare">
-      <div class="header-row">
-        <h1 style="font-size:17px;">전체 비교 요약</h1>
-        <span class="sub">3종 한눈 비교</span>
-      </div>
-      <div id="recipe-compare-body"></div>
-    </div>
-
-    <div class="card guide-section" id="recipe-grinder">
-      <div class="header-row">
-        <h1 style="font-size:17px;">그라인더 세팅</h1>
-        <span class="sub">다이얼 2시 반~3시 방향</span>
-      </div>
-      <div id="recipe-grinder-body"></div>
-    </div>
-
-    <div class="card guide-section" id="recipe-prevent">
-      <div class="header-row">
-        <h1 style="font-size:17px;">실패 방지 핵심 3줄</h1>
-        <span class="sub">Hario V60 02 기준</span>
-      </div>
-      <div id="recipe-prevent-body"></div>
-    </div>
-
-    <a class="pdf-link" href="recipe.pdf" target="_blank" rel="noopener">
-      <span>PDF 원본 보기 (recipe.pdf)</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
+    <div id="recipe-bean-profiles"></div>
   </div>
 
   <div class="panel" id="panel-glossary" hidden>
@@ -1193,15 +1159,9 @@
   </div>
 
   <div class="panel" id="wp-guide" hidden>
-    <div class="card" style="padding: 14px 18px;">
-      <div class="header-row">
-        <h1 style="font-size:17px;">와인 가이드</h1>
-        <span class="sub">원리 · 품종 · 산지 · 시음 노트</span>
-      </div>
-      <a class="pdf-link pdf-link-inline" href="wine.pdf" target="_blank" rel="noopener">
-        <span>PDF 원본 보기 (wine.pdf)</span>
-        <span class="pdf-arrow" aria-hidden="true">↗</span>
-      </a>
+    <div class="header-row" style="padding: 4px 4px 0;">
+      <h1 style="font-size:17px;">와인 가이드</h1>
+      <span class="sub">원리 · 품종 · 산지 · 시음 노트</span>
     </div>
 
     <div class="jump-row">
@@ -1417,11 +1377,6 @@
       </div>
       <div class="note-box"><b>오늘의 취향 찾기 포인트 (진판델 비교)</b> · 같은 진판델 계열이라도 [8 Years(프렌치 오크·절제된 맛)] vs [카니버(아메리칸 오크·직관적 바닐라/잼)] 차이가 커. 오늘 마신 와인 중 제일 입에 맞았던 번호를 알려 주면 다음 구매 추천(10~20만 원대)에 바로 반영할게.</div>
     </div>
-
-    <a class="pdf-link" href="wine.pdf" target="_blank" rel="noopener">
-      <span>PDF 원본 보기 (wine.pdf)</span>
-      <span class="pdf-arrow" aria-hidden="true">↗</span>
-    </a>
   </div>
 
   <div class="panel" id="wp-storage" hidden>
@@ -1447,14 +1402,14 @@
     <div class="drawer-section">☕ 커피</div>
     <button type="button" class="drawer-item" data-screen="coffee-calc">계산기</button>
     <button type="button" class="drawer-item" data-screen="coffee-logs">추출 기록</button>
-    <button type="button" class="drawer-item" data-screen="coffee-recipe">레시피 (PDF)</button>
+    <button type="button" class="drawer-item" data-screen="coffee-recipe">원두 &amp; 레시피</button>
     <button type="button" class="drawer-item" data-screen="coffee-glossary">용어</button>
     <div class="drawer-section">🍷 와인</div>
     <button type="button" class="drawer-item" data-screen="wine-tasting">시음 기록</button>
     <button type="button" class="drawer-item" data-screen="wine-recommend">추천 후보</button>
     <button type="button" class="drawer-item" data-screen="wine-variety">포도 품종</button>
     <button type="button" class="drawer-item" data-screen="wine-region">지역별</button>
-    <button type="button" class="drawer-item" data-screen="wine-guide">가이드 (PDF)</button>
+    <button type="button" class="drawer-item" data-screen="wine-guide">가이드</button>
     <button type="button" class="drawer-item" data-screen="wine-storage">보관 (코라뱅)</button>
   </nav>
 </aside>
@@ -1952,13 +1907,13 @@ function initDrawer() {
   const SCREENS = {
     'coffee-calc': { title: '☕ 커피 · 계산기', panel: 'panel-calc' },
     'coffee-logs': { title: '☕ 커피 · 추출 기록', panel: 'panel-logs' },
-    'coffee-recipe': { title: '☕ 커피 · 레시피 (PDF)', panel: 'panel-guide' },
+    'coffee-recipe': { title: '☕ 커피 · 원두 & 레시피', panel: 'panel-guide' },
     'coffee-glossary': { title: '☕ 커피 · 용어', panel: 'panel-glossary' },
     'wine-tasting': { title: '🍷 와인 · 시음 기록', panel: 'wp-tasting' },
     'wine-recommend': { title: '🍷 와인 · 추천 후보', panel: 'wp-recommend' },
     'wine-variety': { title: '🍷 와인 · 포도 품종', panel: 'wp-variety' },
     'wine-region': { title: '🍷 와인 · 지역별', panel: 'wp-region' },
-    'wine-guide': { title: '🍷 와인 · 가이드 (PDF)', panel: 'wp-guide' },
+    'wine-guide': { title: '🍷 와인 · 가이드', panel: 'wp-guide' },
     'wine-storage': { title: '🍷 와인 · 보관 (코라뱅)', panel: 'wp-storage' }
   };
   const drawer = document.getElementById('drawer');
@@ -2119,49 +2074,62 @@ const RECIPE_GUIDE = {
 };
 
 function initRecipeGuide() {
-  const tabsEl = document.getElementById('recipe-bean-tabs');
-  const bodyEl = document.getElementById('recipe-bean-body');
-  if (!tabsEl || !bodyEl) return;
-  const keys = Object.keys(RECIPE_GUIDE);
+  const profileEl = document.getElementById('recipe-bean-profiles');
+  if (!profileEl) return;
 
-  function recipeCardHTML(rec) {
-    const prep = rec.prep.map(p => `<div class="prep-tile"><span>${p[0]}</span><b>${p[1]}</b></div>`).join('');
-    const steps = rec.steps.map(s => `<li><div class="step-chips"><span class="time-pill">${s[0]}</span><span class="phase-pill">${s[1]}</span></div><div class="pour-desc">${s[2]}</div></li>`).join('');
-    return `<div class="card recipe-card">
-      <div class="recipe-head">
-        <span class="recipe-vol">${rec.vol}</span>
-        <span class="recipe-pill">${rec.note}</span>
-        ${rec.badge ? `<span class="recipe-badge">${rec.badge}</span>` : ''}
-      </div>
-      <div class="prep-grid">${prep}</div>
-      <ol class="pour-steps">${steps}</ol>
-      <div class="goal-note"><span>완료 목표 · <b>${rec.goal}</b></span><span class="warn-text">⚠ ${rec.warn}</span></div>
-    </div>`;
+  const BEAN_PROFILE = {
+    yirgacheffe: {
+      sub: '워시드 · 라이트 로스팅', balance: { '산미': 5, '바디': 2, '단맛': 3 },
+      tip: '초고지대(1,900~2,300m) 라이트 로스팅 워시드 원두라 밀도가 높아 미분이 많이 나오기 쉬움. 물 온도 93~94°C로 자스민·천도복숭아 산미를 살리는 게 포인트!',
+      temp: '92~93°C', ratio: '1:15 기본 (연하게 1:16)', goals: '180ml 2:10~2:30 · 300ml 2:30~2:50 · 500ml 3:00~3:20'
+    },
+    kirkland: {
+      sub: '스위스 워터 · 미디엄~다크', balance: { '산미': 1, '바디': 3, '단맛': 3 },
+      tip: '미디엄~다크 디카페인 — 길게 우리면 떫고 탄 맛이 올라옴. 물 온도를 88~90°C로 낮춰(예가체프보다 3~5°C↓) 짧게 끊기. 얼음 100g 위에 150ml만 진하게 내려 아이스로, 우유와 섞어 라떼로도 잘 어울림.',
+      temp: '88~90°C', ratio: '1:15 (진하면 1:16 또는 가수 20~30ml)', goals: '180ml 2:00~2:20 · 300ml 2:15~2:35'
+    },
+    momos: {
+      sub: '워시드·화이트허니 · 중강배전', balance: { '산미': 1, '바디': 4, '단맛': 4 },
+      tip: '산미가 거의 없고 다크초콜릿과 견과류 고소함이 살아나는 블렌드. 물 온도를 90~91°C로 낮춰야 탄맛 없이 달콤하고 크리미하게 추출됨!',
+      temp: '90~91°C', ratio: '1:15 기본', goals: '180ml 2:10~2:30 · 300ml 2:25~2:45'
+    }
+  };
+
+  function dots(n) {
+    let s = '';
+    for (let i = 1; i <= 5; i++) s += `<i class="${i <= n ? 'on' : ''}"></i>`;
+    return `<span class="balance-dots" aria-hidden="true">${s}</span>`;
   }
 
-  function renderBean(key) {
+  profileEl.innerHTML = Object.keys(RECIPE_GUIDE).map(key => {
     const b = RECIPE_GUIDE[key];
-    if (!b) return;
+    const p = BEAN_PROFILE[key];
     const notes = b.notes.map(n => `<span class="info-chip">${n}</span>`).join('');
     const specs = b.specs.map(s => `<span>${s[0]} <b>${s[1]}</b></span>`).join('');
-    const tips = b.tips.map(t => `<div class="note-box"><b>${t.label}</b> · ${t.text}</div>`).join('');
-    bodyEl.innerHTML = `
-      <div class="card">
-        <div class="header-row">
-          <h1 style="font-size:17px;">${b.name}</h1>
-          <span class="sub">${b.roastery}</span>
-        </div>
-        <div class="sub" style="font-size:12px;letter-spacing:.04em;">${b.nameEn}</div>
-        <div class="info-chips">${notes}</div>
-        <div class="bean-specs">${specs}</div>
-        ${tips}
-      </div>` + b.volumes.map(recipeCardHTML).join('');
-  }
+    const bal = ['산미', '바디', '단맛'].map(k => `<div class="balance-row"><span class="b-label">${k}</span>${dots(p.balance[k])}<span class="b-num">${p.balance[k]}/5</span></div>`).join('');
+    return `<div class="card bean-card">
+      <div class="header-row">
+        <h1 style="font-size:17px;">${b.name}</h1>
+        <span class="sub">${p.sub}</span>
+      </div>
+      <div class="sub" style="font-size:12px;letter-spacing:.04em;">${b.nameEn} · ${b.roastery}</div>
+      <div class="info-chips">${notes}</div>
+      <div class="balance-list">${bal}</div>
+      <div class="bean-specs">${specs}</div>
+      <div class="note-box"><b>한 줄 팁</b> · ${p.tip}</div>
+      <div class="tip-box"><b>추천 온도</b> ${p.temp} · <b>추천 비율</b> ${p.ratio}<br><b>완료 목표</b> ${p.goals}</div>
+      <button type="button" class="btn-key brew-now-btn" data-bean="${key}">계산기에서 바로 내리기 →</button>
+    </div>`;
+  }).join('');
 
-  tabsEl.querySelectorAll('.chip').forEach(btn => {
+  profileEl.querySelectorAll('.brew-now-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      tabsEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
-      renderBean(btn.dataset.recipeBean);
+      state.bean = btn.dataset.bean;
+      localStorage.setItem('bean', state.bean);
+      render();
+      const item = document.querySelector('.drawer-item[data-screen="coffee-calc"]');
+      if (item) item.click();
+      window.scrollTo({ top: 0 });
     });
   });
 
@@ -2189,8 +2157,6 @@ function initRecipeGuide() {
       <div class="gloss-item"><div class="gloss-name">3. 시간 지키기</div><div class="gloss-desc">목표 시간 넘기면 끝물 받지 말고 드리퍼 바로 치우기</div></div>
     </div>
     <div class="tip-box">예가체프 92~93°C · 에스쇼콜라 90~91°C · 커클랜드 디카페인 88~90°C — 같은 순서로, 목표 시간 안에 끊기 (길면 떫고 탄 맛)</div>`;
-
-  renderBean(keys[0]);
 }
 
 /* ── 와인 화면 데이터 & 렌더 ── */
