@@ -223,6 +223,49 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .custom-picks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .custom-picks[hidden] { display: none; }
+  .custom-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .custom-k {
+    flex: 0 0 42px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .custom-chips {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .custom-chips .chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 4px;
+    background: var(--card);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .custom-chips .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
   .ratio-block {
     display: flex;
     flex-direction: column;
@@ -770,6 +813,16 @@
   .gloss-desc { font-size: 13px; color: var(--quiet); line-height: 1.45; }
   /* ── 내 추출 기록 ── */
   .log-form { display: flex; gap: 8px; }
+  .log-form[hidden] { display: none; }
+  #log-combo-chips {
+    margin-top: -4px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--fill);
+    gap: 6px;
+  }
+  #log-combo-chips[hidden] { display: none; }
+  #log-combo-chips .chip { min-height: 38px; padding: 0 12px; font-size: 12.5px; }
   .log-memo {
     flex: 1;
     min-width: 0;
@@ -1203,6 +1256,17 @@
       </div>
     </div>
 
+    <div class="custom-picks" id="custom-picks" hidden>
+      <div class="custom-row">
+        <span class="custom-k">배전도</span>
+        <div class="chips custom-chips" id="roast-chips" role="tablist" aria-label="배전도 선택"></div>
+      </div>
+      <div class="custom-row">
+        <span class="custom-k">가공</span>
+        <div class="chips custom-chips" id="process-chips" role="tablist" aria-label="가공 방식 선택"></div>
+      </div>
+    </div>
+
     <div class="ml-box">
       <span class="ml-label" id="ml-label">추출 물 양</span>
       <input class="ml-input" id="ml-input" type="number" inputmode="numeric" min="100" max="600" step="10" value="300" aria-label="추출 물 양 밀리리터">
@@ -1297,6 +1361,9 @@
       <button type="button" class="chip active" data-rating="딱 좋음">딱 좋음</button>
       <button type="button" class="chip" data-rating="연함">연함</button>
     </div>
+    <div class="log-form" id="brew-bean-name-row" hidden>
+      <input class="log-memo" id="brew-bean-name" type="text" maxlength="30" placeholder="원두 이름 (선택, 예: 프릳츠 올드독)" aria-label="원두 이름 (선택)" enterkeyhint="done" autocomplete="off">
+    </div>
     <div class="log-form">
       <input class="log-memo" id="brew-memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 3:07 / 499.1g 완벽 추출)" aria-label="추출 한줄 메모">
       <button type="button" class="btn-key" id="brew-save">기록 저장</button>
@@ -1327,7 +1394,9 @@
         <button type="button" class="chip" data-filter="예가체프">예가체프</button>
         <button type="button" class="chip" data-filter="커클랜드 디카페인">커클랜드</button>
         <button type="button" class="chip" data-filter="모모스 에스쇼콜라">에스쇼콜라</button>
+        <button type="button" class="chip" data-filter="__custom__">직접 조합</button>
       </div>
+      <div class="chips" id="log-combo-chips" role="tablist" aria-label="직접 조합 성향별 필터" hidden></div>
       <div class="log-list" id="brew-log-list"></div>
       <div class="log-actions">
         <button type="button" class="mini-btn danger" id="brew-clear-all">전체 비우기</button>
@@ -1859,6 +1928,130 @@ const BEANS = {
   }
 };
 
+/* ── 직접 조합 모드: 배전도 × 가공 방식 ── */
+const CUSTOM_ROASTS = {
+  light: {
+    key: 'light', label: '약배전', en: '라이트 로스팅',
+    baseTemp: 93, dialHot: 11, cutOffset: 0, bypass: false
+  },
+  medium: {
+    key: 'medium', label: '중배전', en: '미디엄 로스팅',
+    baseTemp: 91, dialHot: 11, cutOffset: -5, bypass: false
+  },
+  mediumdark: {
+    key: 'mediumdark', label: '중강배전', en: '미디엄-다크 로스팅',
+    baseTemp: 89, dialHot: 12, cutOffset: -10, bypass: false
+  },
+  dark: {
+    key: 'dark', label: '강배전', en: '다크 로스팅',
+    baseTemp: 85, dialHot: 14, cutOffset: -15, bypass: true
+  }
+};
+
+const CUSTOM_PROCESSES = {
+  washed: { key: 'washed', label: '워시드', tempDelta: 0, dialDelta: 0, cutDelta: 0 },
+  natural: { key: 'natural', label: '내추럴', tempDelta: -1, dialDelta: 1, cutDelta: -5 },
+  honey: { key: 'honey', label: '허니', tempDelta: -1, dialDelta: 0, cutDelta: -5 },
+  anaerobic: { key: 'anaerobic', label: '무산소', tempDelta: -2, dialDelta: 1, cutDelta: -10 }
+};
+
+const CUSTOM_ROAST_TIPS = {
+  light: '약배전은 밀도가 높고 산미·꽃향이 살아 있어 높은 온도와 충분한 뜸이 핵심이야. 미분이 필터를 막지 않게 가운데로만 부어.',
+  medium: '중배전은 산미와 고소함이 균형 잡힌 단계라 표준 온도에서 잔잔하게 부으면 깔끔하게 떨어져.',
+  mediumdark: '중강배전은 초콜릿·견과류 고소함이 중심이라 온도를 살짝 낮추고 추출을 살짝 줄여 쓴맛을 막아.',
+  dark: '강배전은 조직이 성겨 빨리 빠지니 굵게 갈고 일찍 끊은 뒤 뜨거운 물로 가수해 탄 쓴맛을 줄이는 게 포인트야.'
+};
+
+const CUSTOM_PROCESS_TIPS = {
+  washed: '워시드는 맑은 산미와 꽃향을 살리려고 가운데 500원 동전 크기로 천천히 붓고 마무리 스월링은 하지 마.',
+  natural: '내추럴은 발효 과일향·단맛 성분이 빨리 빠져 과추출되기 쉬워 물줄기를 가늘고 약하게 붓고 끝물은 길어지기 전에 빼.',
+  honey: '허니는 점착성 있는 단맛이 과추출로 떫어지지 않게 살살 붓고 교반을 최소화해.',
+  anaerobic: '무산소는 향이 강하고 추출 속도가 빨라 가늘고 약한 물줄기로 짧게 끊어 내야 향이 살아.'
+};
+
+const DIAL_CLOCK = {
+  8: '1시 반~2시', 9: '2시~2시 반', 10: '2시 반', 11: '2시 반~3시', 12: '3시',
+  13: '3시~3시 반', 14: '3시 반~4시', 15: '4시', 16: '4시~4시 반'
+};
+
+function customComboKey(roastKey, processKey) {
+  const r = CUSTOM_ROASTS[roastKey] || CUSTOM_ROASTS.light;
+  const p = CUSTOM_PROCESSES[processKey] || CUSTOM_PROCESSES.washed;
+  return `${r.label} · ${p.label}`;
+}
+
+function buildCustomBean(roastKey, processKey) {
+  const r = CUSTOM_ROASTS[roastKey] || CUSTOM_ROASTS.light;
+  const p = CUSTOM_PROCESSES[processKey] || CUSTOM_PROCESSES.washed;
+  const tempLow = Math.max(83, r.baseTemp + p.tempDelta);
+  const tempText = `${tempLow}~${tempLow + 1}`;
+  const dialHot = Math.min(15, r.dialHot + p.dialDelta);
+  const clock = DIAL_CLOCK[dialHot] || `${dialHot + 1}번째 점`;
+  return {
+    id: 'custom',
+    label: `${r.label} · ${p.label}`,
+    title: `직접 조합 · ${r.label} ${p.label}`,
+    meta: `${p.label} · ${r.en}`,
+    temp: tempText,
+    baseGrind: `오른쪽 ${dialHot + 1}번째 점 (${clock}) · MEDIUM +${dialHot}클릭`,
+    largeGrind: `오른쪽 ${dialHot + 1}번째 점 (${clock}) 유지 · 대용량은 물 빠짐 보며 1칸씩 조절`,
+    tip: `${CUSTOM_ROAST_TIPS[r.key]} ${CUSTOM_PROCESS_TIPS[p.key]}`,
+    cutOffset: r.cutOffset + p.cutDelta,
+    defaultRatio: 15,
+    dialHot,
+    bypass: r.bypass,
+    roastKey: r.key,
+    processKey: p.key
+  };
+}
+
+function logComboKey(log) {
+  if (!log) return null;
+  if (log.combo) return log.combo;
+  if (typeof log.bean === 'string') {
+    const m = log.bean.match(/^(약배전|중배전|중강배전|강배전) · (워시드|내추럴|허니|무산소)$/);
+    if (m) return m[0];
+  }
+  return null;
+}
+
+function currentBeanLabel() {
+  if (state.bean === 'custom') return customComboKey(state.roast, state.process);
+  return (BEANS[state.bean] || BEANS.yirgacheffe).label;
+}
+
+function customBloomDesc(roastKey, processKey, bloom, bloomSec) {
+  if (roastKey === 'dark') return `${bloom}ml 붓고 뭉친 곳만 가볍게 풀어준 뒤 ${bloomSec}초만 짧게 대기 (강배전은 뜸 25~30초)`;
+  if (processKey === 'natural') return `${bloom}ml 붓고 세게 젓지 말고 골고루 적신 뒤 ${bloomSec}초 대기 (내추럴은 성분이 빨리 빠져 과추출되기 쉬움)`;
+  if (processKey === 'anaerobic') return `${bloom}ml 붓고 세게 젓지 말고 골고루 적신 뒤 ${bloomSec}초 대기 (무산소는 향 성분이 빨리 빠져 과추출되기 쉬움)`;
+  if (roastKey === 'light' && processKey === 'washed') return `${bloom}ml 붓고 뭉친 곳 없게 가볍게 한 번 흔들어 ${bloomSec}초 충분히 대기`;
+  if (processKey === 'honey') return `${bloom}ml 붓고 세게 젓지 말고 살살 적신 뒤 ${bloomSec}초 대기 (허니 단맛을 부드럽게 깨우기)`;
+  return `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기`;
+}
+
+function customFirstPourDesc(roastKey, processKey, water) {
+  if (roastKey === 'dark') return `교반 없이 가운데로 살살 ${water}ml까지 붓기`;
+  if (processKey === 'natural' || processKey === 'anaerobic') return `물줄기를 가늘고 약하게 살살 부어 ${water}ml까지 (교반 없이)`;
+  if (processKey === 'honey') return `가운데로 가늘게 살살 부어 ${water}ml까지 (과교반 금지)`;
+  if (roastKey === 'light') return `가운데 500원 동전 크기로 ${water}ml까지 천천히 붓기`;
+  return `가운데 500원 동전 크기로 ${water}ml까지 잔잔하게`;
+}
+
+function customMidPourDesc(roastKey, processKey, water) {
+  if (roastKey === 'dark') return `교반 없이 살살 부어 ${water}ml까지`;
+  if (processKey === 'natural' || processKey === 'anaerobic') return `물줄기를 가늘고 약하게 살살 부어 ${water}ml까지`;
+  if (processKey === 'honey') return `가운데로 잔잔하게 ${water}ml까지`;
+  return `${water}ml까지 잔잔하게 붓기`;
+}
+
+function customLastPourDesc(roastKey, processKey, water, hasBypass) {
+  if (hasBypass) return `${water}ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기`;
+  if (roastKey === 'dark') return `교반 없이 살살 ${water}ml까지 붓고 물 빠지면 드리퍼 바로 치우기`;
+  if (processKey === 'natural' || processKey === 'anaerobic') return `${water}ml까지 가늘고 약하게 붓고 끝물이 길어지기 전에 드리퍼 빼기`;
+  if (processKey === 'honey') return `${water}ml까지 잔잔하게 붓고 끝물 길어지지 않게 바로 빼기`;
+  return `${water}ml까지 잔잔하게 붓고 마무리 스월링 없이 물 빠짐 대기`;
+}
+
 const RATIOS = {
   13: { name: '아주 진하게', desc: '묵직하고 진한 맛' },
   14: { name: '진하게', desc: '바디감 있는 한 잔' },
@@ -1878,11 +2071,13 @@ function savedRatioFor(beanId) {
 
 let state = {
   bean: localStorage.getItem('bean') || 'yirgacheffe',
+  roast: CUSTOM_ROASTS[localStorage.getItem('customRoast')] ? localStorage.getItem('customRoast') : 'light',
+  process: CUSTOM_PROCESSES[localStorage.getItem('customProcess')] ? localStorage.getItem('customProcess') : 'washed',
   mode: localStorage.getItem('mode') === 'ice' ? 'ice' : 'hot',
   ml: Number(localStorage.getItem('ml')) || 300,
   ratio: 15
 };
-if (!BEANS[state.bean]) state.bean = 'yirgacheffe';
+if (state.bean !== 'custom' && !BEANS[state.bean]) state.bean = 'yirgacheffe';
 if (!Number.isFinite(state.ml) || state.ml < 100) state.ml = 300;
 state.ratio = savedRatioFor(state.bean);
 
@@ -1953,8 +2148,9 @@ function round5(n) {
   return Math.round(n / 5) * 5;
 }
 
-function computePlan(beanId, mode, ml, ratio) {
-  const b = BEANS[beanId];
+function computePlan(beanId, mode, ml, ratio, customRoast, customProcess) {
+  const isCustom = beanId === 'custom';
+  const b = isCustom ? buildCustomBean(customRoast, customProcess) : BEANS[beanId];
   const clampedMl = Math.max(100, Math.min(600, Math.round(ml)));
   const rawDose = clampedMl / ratio;
   const dose = Math.round(rawDose * 2) / 2;
@@ -1970,7 +2166,13 @@ function computePlan(beanId, mode, ml, ratio) {
 
   const isLarge = pourMl >= 360;
   let bloom, bloomSec;
-  if (hasBypass) {
+  if (isCustom) {
+    if (hasBypass) bloom = Math.max(20, Math.min(round5(dose * 2), round5(pourMl * 0.4)));
+    else bloom = pourMl <= 200 ? 30 : pourMl <= 330 ? 40 : Math.min(90, round5(pourMl * 0.13));
+    if (b.roastKey === 'dark') bloomSec = pourMl <= 220 ? 25 : 30;
+    else if (b.roastKey === 'light') bloomSec = pourMl <= 220 ? 35 : 40;
+    else bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+  } else if (hasBypass) {
     bloom = Math.max(20, Math.min(round5(dose * 2), round5(pourMl * 0.4)));
     bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
   } else {
@@ -1978,6 +2180,10 @@ function computePlan(beanId, mode, ml, ratio) {
     bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
   }
 
+  const rk = b.roastKey, pk = b.processKey;
+  const bloomDesc = isCustom
+    ? customBloomDesc(rk, pk, bloom, bloomSec)
+    : `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기`;
   let steps = [];
   if (!isLarge) {
     const p1End = bloomSec + (pourMl <= 220 ? 25 : 30);
@@ -1985,19 +2191,19 @@ function computePlan(beanId, mode, ml, ratio) {
     const p2Start = p1End + 10;
     const p2End = p2Start + (pourMl <= 220 ? 20 : 25);
     steps = [
-      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기` },
-      { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: `가운데 500원 동전 크기로 ${p1Water}ml까지 잔잔하게` },
-      { start: p2Start, end: p2End, name: '2차 추출', water: pourMl, add: pourMl - p1Water, desc: hasBypass ? `${pourMl}ml까지 채우고 끝물 받지 말고 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 드리퍼 돌리지 말고 대기` }
+      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: bloomDesc },
+      { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: isCustom ? customFirstPourDesc(rk, pk, p1Water) : `가운데 500원 동전 크기로 ${p1Water}ml까지 잔잔하게` },
+      { start: p2Start, end: p2End, name: '2차 추출', water: pourMl, add: pourMl - p1Water, desc: isCustom ? customLastPourDesc(rk, pk, pourMl, hasBypass) : (hasBypass ? `${pourMl}ml까지 채우고 끝물 받지 말고 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 드리퍼 돌리지 말고 대기`) }
     ];
   } else {
     const rem = pourMl - bloom;
     const p1Water = round5(bloom + rem * 0.36);
     const p2Water = round5(bloom + rem * 0.71);
     steps = [
-      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: `${bloom}ml 붓고 골고루 적신 뒤 ${bloomSec}초 대기` },
-      { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: `가운데 500원 동전 크기로 ${p1Water}ml까지 붓기` },
-      { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: `${p2Water}ml까지 잔잔하게 채우기` },
-      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: hasBypass ? `${pourMl}ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기` }
+      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: bloomDesc },
+      { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: isCustom ? customFirstPourDesc(rk, pk, p1Water) : `가운데 500원 동전 크기로 ${p1Water}ml까지 붓기` },
+      { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: isCustom ? customMidPourDesc(rk, pk, p2Water) : `${p2Water}ml까지 잔잔하게 채우기` },
+      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: isCustom ? customLastPourDesc(rk, pk, pourMl, hasBypass) : (hasBypass ? `${pourMl}ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기`) }
     ];
   }
   if (hasBypass) {
@@ -2007,7 +2213,9 @@ function computePlan(beanId, mode, ml, ratio) {
       name: '마무리 가수',
       water: clampedMl,
       add: bypass,
-      desc: `드리퍼를 뺀 뒤 서버에 뜨거운 물 +${bypass}ml를 부어 총 ${clampedMl}ml 완성 (끝물 대신 뜨거운 물 가수)`
+      desc: isCustom
+        ? `드리퍼를 뺀 뒤 서버에 뜨거운 물 +${bypass}ml를 부어 총 ${clampedMl}ml 완성 (강배전은 일찍 끊고 뜨거운 물 가수로 탄 쓴맛 줄이기)`
+        : `드리퍼를 뺀 뒤 서버에 뜨거운 물 +${bypass}ml를 부어 총 ${clampedMl}ml 완성 (끝물 대신 뜨거운 물 가수)`
     });
   }
 
@@ -2018,7 +2226,9 @@ function computePlan(beanId, mode, ml, ratio) {
 
   let grind = isLarge ? b.largeGrind : b.baseGrind;
   if (isIce) {
-    grind = '아이스는 진하게 내려야 해서 평소보다 MEDIUM 쪽으로 1~2칸 더 곱게';
+    grind = isCustom
+      ? `아이스는 진하게 내려야 해서 기본보다 MEDIUM 쪽으로 2칸 곱게 (오른쪽 ${Math.max(0, b.dialHot - 2) + 1}번째 점)`
+      : '아이스는 진하게 내려야 해서 평소보다 MEDIUM 쪽으로 1~2칸 더 곱게';
   }
 
   return {
@@ -2039,11 +2249,22 @@ function computePlan(beanId, mode, ml, ratio) {
 }
 
 function render() {
-  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio);
+  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio, state.roast, state.process);
+  const isCustomBean = state.bean === 'custom';
 
   document.querySelectorAll('#bean-chips .chip').forEach(el => {
     el.classList.toggle('active', el.dataset.id === state.bean);
   });
+  const customPicksEl = document.getElementById('custom-picks');
+  if (customPicksEl) customPicksEl.hidden = !isCustomBean;
+  document.querySelectorAll('#roast-chips .chip').forEach(el => {
+    el.classList.toggle('active', el.dataset.roast === state.roast);
+  });
+  document.querySelectorAll('#process-chips .chip').forEach(el => {
+    el.classList.toggle('active', el.dataset.process === state.process);
+  });
+  const beanNameRow = document.getElementById('brew-bean-name-row');
+  if (beanNameRow) beanNameRow.hidden = !isCustomBean;
   document.querySelectorAll('#mode-presets .mini-btn').forEach(el => {
     el.classList.toggle('active', el.dataset.mode === state.mode);
   });
@@ -2078,7 +2299,17 @@ function render() {
   let dialIdx = hotDialIdx;
   let dialTitle = hotDialIdx === 11 ? '오른쪽 12번째 점 (2시 반~3시)' : `오른쪽 ${hotDialIdx + 1}번째 점 (3시 반~4시)`;
   let dialSub = hotDialIdx === 11 ? '인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행' : '인쇄 점 40개 기준 · COARSE 끝에서 위로 2칸 · 조절은 작동 중에 진행';
-  if (plan.isIce) {
+  if (isCustomBean) {
+    if (plan.isIce) {
+      dialIdx = Math.max(0, hotDialIdx - 2);
+      dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · 기본보다 2칸 곱게)`;
+      dialSub = `아이스 급랭용 · 기본(${hotDialIdx + 1}번째)보다 2칸 곱게 · 조절은 작동 중에 진행`;
+    } else {
+      dialIdx = hotDialIdx;
+      dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''})`;
+      dialSub = `인쇄 점 40개 기준 · COARSE 끝에서 위로 ${16 - dialIdx}칸 · 조절은 작동 중에 진행`;
+    }
+  } else if (plan.isIce) {
     dialIdx = Math.max(0, hotDialIdx - 2);
     dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (기본보다 2칸 곱게)`;
     dialSub = `아이스 급랭용 · 기본(${hotDialIdx + 1}번째)보다 2칸 곱게 · 조절은 작동 중에 진행`;
@@ -2141,6 +2372,49 @@ function init() {
       render();
     });
     chipsEl.appendChild(btn);
+  });
+
+  const customBtn = document.createElement('button');
+  customBtn.type = 'button';
+  customBtn.className = 'chip';
+  customBtn.dataset.id = 'custom';
+  customBtn.textContent = '직접 조합';
+  customBtn.addEventListener('click', () => {
+    state.bean = 'custom';
+    state.ratio = savedRatioFor('custom');
+    localStorage.setItem('bean', 'custom');
+    render();
+  });
+  chipsEl.appendChild(customBtn);
+
+  const roastChipsEl = document.getElementById('roast-chips');
+  Object.values(CUSTOM_ROASTS).forEach(r => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.dataset.roast = r.key;
+    btn.textContent = r.label;
+    btn.addEventListener('click', () => {
+      state.roast = r.key;
+      localStorage.setItem('customRoast', r.key);
+      render();
+    });
+    roastChipsEl.appendChild(btn);
+  });
+
+  const processChipsEl = document.getElementById('process-chips');
+  Object.values(CUSTOM_PROCESSES).forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.dataset.process = p.key;
+    btn.textContent = p.label;
+    btn.addEventListener('click', () => {
+      state.process = p.key;
+      localStorage.setItem('customProcess', p.key);
+      render();
+    });
+    processChipsEl.appendChild(btn);
   });
 
   const mlInput = document.getElementById('ml-input');
@@ -2256,6 +2530,8 @@ function initBrewLogs() {
   const calcCountEl = document.getElementById('calc-bean-logs-count');
   const calcTitleEl = document.getElementById('calc-bean-logs-title');
   const filterChips = Array.from(document.querySelectorAll('#log-filter-chips .chip'));
+  const comboFilterEl = document.getElementById('log-combo-chips');
+  const beanNameEl = document.getElementById('brew-bean-name');
   const memoEl = document.getElementById('brew-memo');
   const saveBtn = document.getElementById('brew-save');
   const saveMsgEl = document.getElementById('brew-save-msg');
@@ -2268,6 +2544,7 @@ function initBrewLogs() {
   let clearArmed = false;
   let clearTimer = null;
   let pageFilter = 'all';
+  let comboFilter = null;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2385,8 +2662,11 @@ function initBrewLogs() {
   }
   function renderCalcLogs() {
     if (!calcListEl) return;
-    const label = BEANS[state.bean].label;
-    const mine = logs.filter(l => l.bean === label);
+    const label = currentBeanLabel();
+    const isCustom = state.bean === 'custom';
+    const mine = isCustom
+      ? logs.filter(l => logComboKey(l) === label)
+      : logs.filter(l => l.bean === label && !logComboKey(l));
     if (calcTitleEl) calcTitleEl.textContent = `내 추출 기록 · ${label}`;
     if (calcCountEl) calcCountEl.textContent = `${mine.length}건`;
     if (editingId && calcListEl.querySelector('.log-item.editing')) return;
@@ -2400,7 +2680,37 @@ function initBrewLogs() {
   function renderLogs() {
     listEl.innerHTML = '';
     filterChips.forEach(c => c.classList.toggle('active', c.dataset.filter === pageFilter));
-    const shown = pageFilter === 'all' ? logs : logs.filter(l => l.bean === pageFilter);
+    const customCombos = [];
+    logs.forEach(l => {
+      const k = logComboKey(l);
+      if (k && !customCombos.includes(k)) customCombos.push(k);
+    });
+    if (comboFilter && !customCombos.includes(comboFilter)) comboFilter = null;
+    const isCustomPage = pageFilter === '__custom__';
+    if (isCustomPage) {
+      comboFilterEl.hidden = false;
+      comboFilterEl.innerHTML = '';
+      const allCombo = document.createElement('button');
+      allCombo.type = 'button';
+      allCombo.className = 'chip' + (comboFilter ? '' : ' active');
+      allCombo.textContent = '전체 성향';
+      allCombo.addEventListener('click', () => { comboFilter = null; renderLogs(); });
+      comboFilterEl.appendChild(allCombo);
+      customCombos.forEach(k => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (comboFilter === k ? ' active' : '');
+        b.textContent = k;
+        b.addEventListener('click', () => { comboFilter = k; renderLogs(); });
+        comboFilterEl.appendChild(b);
+      });
+    } else {
+      comboFilterEl.hidden = true;
+      comboFilterEl.innerHTML = '';
+    }
+    const shown = pageFilter === 'all' ? logs
+      : isCustomPage ? logs.filter(l => logComboKey(l) && (!comboFilter || logComboKey(l) === comboFilter))
+      : logs.filter(l => l.bean === pageFilter);
     pageCountEl.textContent = pageFilter === 'all' ? `총 ${logs.length}건` : `${shown.length}건 / 총 ${logs.length}건`;
     saveCountEl.innerHTML = `<b>내 추출 기록</b> · 저장된 기록 ${logs.length}건 · 기록은 이 기기 브라우저(localStorage)에만 저장돼`;
     if (!logs.length) {
@@ -2410,7 +2720,10 @@ function initBrewLogs() {
       return;
     }
     if (!shown.length) {
-      listEl.appendChild(emptyNote(`${pageFilter} 기록이 없어.`));
+      const msg = isCustomPage
+        ? (comboFilter ? `${comboFilter} 기록이 없어.` : '직접 조합 기록이 없어. 계산기에서 직접 조합을 골라 저장해 봐.')
+        : `${pageFilter} 기록이 없어.`;
+      listEl.appendChild(emptyNote(msg));
       renderCalcLogs();
       return;
     }
@@ -2431,22 +2744,33 @@ function initBrewLogs() {
     const now = new Date();
     const p2 = n => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
-    const bean = BEANS[state.bean];
+    const isCustom = state.bean === 'custom';
     const modeLabel = state.mode === 'ice' ? 'ICE' : 'HOT';
-    logs.unshift({
+    const entry = {
       id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
       date: stamp,
-      bean: bean.label,
+      bean: '',
       mode: modeLabel,
       volume: `${state.ml}ml (1:${state.ratio})`,
       rating: rating,
       time: timerSec > 0 ? fmtSec(timerSec) : '',
       memo: memoEl.value.trim()
-    });
+    };
+    if (isCustom) {
+      const combo = customComboKey(state.roast, state.process);
+      const customName = beanNameEl ? beanNameEl.value.trim().replace(/\s+/g, ' ') : '';
+      entry.combo = combo;
+      entry.bean = customName ? `${customName} (${combo})` : combo;
+      if (customName) entry.beanName = customName;
+    } else {
+      entry.bean = BEANS[state.bean].label;
+    }
+    logs.unshift(entry);
     persist();
     renderLogs();
     memoEl.value = '';
-    showSaveMsg(`저장됨 ✓ · ${stamp} · ${bean.label} ${modeLabel} ${state.ml}ml (1:${state.ratio}) · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
+    if (isCustom && beanNameEl) beanNameEl.value = '';
+    showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml (1:${state.ratio}) · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
   });
 
   clearBtn.addEventListener('click', () => {
@@ -2476,6 +2800,7 @@ function initBrewLogs() {
   filterChips.forEach(chip => {
     chip.addEventListener('click', () => {
       pageFilter = chip.dataset.filter;
+      if (pageFilter !== '__custom__') comboFilter = null;
       renderLogs();
     });
   });
