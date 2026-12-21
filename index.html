@@ -33,6 +33,11 @@
     --now-bg: #f7efe5;
     --now-border: #6f4e37;
     --now-name: #5c3d28;
+    --rec-bg: #FFF6E3;
+    --rec-border: #C2410C;
+    --rec-text: #7C2D12;
+    --rec-tag-bg: #C2410C;
+    --rec-tag-text: #FFFFFF;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -56,6 +61,11 @@
       --now-bg: #3a2d22;
       --now-border: #c9a37e;
       --now-name: #f3dcc4;
+      --rec-bg: rgb(251 191 36 / .16);
+      --rec-border: #FBBF24;
+      --rec-text: #FDE68A;
+      --rec-tag-bg: #FBBF24;
+      --rec-tag-text: #1B1D22;
     }
   }
   * { box-sizing: border-box; }
@@ -242,6 +252,11 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .mini-btn:disabled {
+    opacity: .35;
+    cursor: default;
+    transform: none;
+  }
   .custom-picks {
     display: flex;
     flex-direction: column;
@@ -343,11 +358,47 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
   }
+  .overnight-ratio-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .ratio-btn {
-    padding: 0 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px 2px;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .ratio-btn .ratio-num { display: block; }
+  .ratio-btn .rec-tag {
+    display: none;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--rec-tag-bg);
+    color: var(--rec-tag-text);
+  }
+  .ratio-btn.recommended {
+    background: var(--rec-bg);
+    color: var(--rec-text);
+    box-shadow: inset 0 0 0 1.5px var(--rec-border);
+  }
+  .ratio-btn.recommended .rec-tag { display: inline-block; }
+  .ratio-btn.active.recommended {
+    background: var(--key);
+    color: var(--on-key);
+    box-shadow: inset 0 0 0 2px var(--rec-border);
+  }
+  .ratio-btn.active.recommended .rec-tag {
+    background: var(--rec-tag-bg);
+    color: var(--rec-tag-text);
   }
   .stats {
     display: grid;
@@ -1351,18 +1402,31 @@
       <button type="button" class="mini-btn" data-ml="500">500ml</button>
     </div>
 
-    <div class="ratio-block">
+    <div class="ratio-block" id="final-ratio-block">
       <div class="ratio-head">
-        <span class="ratio-label">추출 비율</span>
+        <span class="ratio-label" id="ratio-label">추출 비율</span>
         <span class="ratio-desc" id="ratio-desc"><b>1:15 기본</b> · 가장 무난한 표준</span>
       </div>
       <div class="ratio-grid" id="ratio-presets" role="group" aria-label="추출 비율 선택">
-        <button type="button" class="mini-btn ratio-btn" data-ratio="13">1:13</button>
-        <button type="button" class="mini-btn ratio-btn" data-ratio="14">1:14</button>
-        <button type="button" class="mini-btn ratio-btn" data-ratio="15">1:15</button>
-        <button type="button" class="mini-btn ratio-btn" data-ratio="16">1:16</button>
-        <button type="button" class="mini-btn ratio-btn" data-ratio="17">1:17</button>
-        <button type="button" class="mini-btn ratio-btn" data-ratio="18">1:18</button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="13"><span class="ratio-num">1:13</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="14"><span class="ratio-num">1:14</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="15"><span class="ratio-num">1:15</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="16"><span class="ratio-num">1:16</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="17"><span class="ratio-num">1:17</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-ratio="18"><span class="ratio-num">1:18</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+      </div>
+    </div>
+
+    <div class="ratio-block" id="overnight-ratio-block" hidden>
+      <div class="ratio-head">
+        <span class="ratio-label">전날밤 농축 배율</span>
+        <span class="ratio-desc" id="overnight-ratio-desc"><b>1:10 진한 농축</b> · 아침에 물·얼음을 많이 더하는 원액</span>
+      </div>
+      <div class="ratio-grid overnight-ratio-grid" id="overnight-ratio-presets" role="group" aria-label="전날밤 농축 배율 선택">
+        <button type="button" class="mini-btn ratio-btn" data-oratio="10"><span class="ratio-num">1:10</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-oratio="11"><span class="ratio-num">1:11</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-oratio="12"><span class="ratio-num">1:12</span><span class="rec-tag" aria-hidden="true">추천</span></button>
+        <button type="button" class="mini-btn ratio-btn" data-oratio="13"><span class="ratio-num">1:13</span><span class="rec-tag" aria-hidden="true">추천</span></button>
       </div>
     </div>
   </div>
@@ -2182,6 +2246,35 @@ const RATIOS = {
   18: { name: '티라이크', desc: '차처럼 산뜻하게' }
 };
 
+const OVERNIGHT_RATIOS = {
+  10: { name: '진한 농축', desc: '아침에 물·얼음을 많이 더하는 원액' },
+  11: { name: '중농축', desc: '진하되 깔끔한 농축' },
+  12: { name: '균형 농축', desc: '진함과 마무리 균형' },
+  13: { name: '옅은 농축', desc: '쓴맛 적게, 물·얼음 적게 더함' }
+};
+
+/* 조건별 추천 비율 (스페셜티/바이패스 레퍼런스 기반) */
+function recommendedFinalRatio(mode, roastKey, processKey) {
+  const rk = CUSTOM_ROASTS[roastKey] ? roastKey : 'light';
+  const pk = CUSTOM_PROCESSES[processKey] ? processKey : 'washed';
+  if (mode === 'ice' || mode === 'overnight') {
+    return (rk === 'dark' || pk === 'anaerobic') ? 16 : 15;
+  }
+  if (rk === 'light') return (pk === 'washed' || pk === 'honey') ? 15 : 16;
+  if (rk === 'dark' || pk === 'anaerobic') return 17;
+  if (rk === 'medium') return 15;
+  return 16;
+}
+
+function recommendedOvernightRatio(roastKey, processKey) {
+  const rk = CUSTOM_ROASTS[roastKey] ? roastKey : 'light';
+  const pk = CUSTOM_PROCESSES[processKey] ? processKey : 'washed';
+  if (rk === 'light') return (pk === 'washed' || pk === 'honey') ? 10 : 11;
+  if (rk === 'medium') return (pk === 'washed' || pk === 'honey') ? 11 : 12;
+  if (rk === 'mediumdark') return pk === 'anaerobic' ? 13 : 12;
+  return 13;
+}
+
 function beanDefaultRatio(beanId) {
   return (BEANS[beanId] && BEANS[beanId].defaultRatio) || 15;
 }
@@ -2197,10 +2290,15 @@ let state = {
   method: CUSTOM_METHODS[localStorage.getItem('customMethod')] ? localStorage.getItem('customMethod') : 'basic',
   mode: ['ice', 'overnight'].includes(localStorage.getItem('mode')) ? localStorage.getItem('mode') : 'hot',
   ml: Number(localStorage.getItem('ml')) || 300,
-  ratio: 15
+  ratio: 15,
+  overnightRatio: 10
 };
 if (!Number.isFinite(state.ml) || state.ml < 100) state.ml = 300;
 state.ratio = savedRatioFor('custom');
+const savedOvernightRatio = Number(localStorage.getItem('overnightRatio'));
+state.overnightRatio = OVERNIGHT_RATIOS[savedOvernightRatio]
+  ? savedOvernightRatio
+  : recommendedOvernightRatio(state.roast, state.process);
 localStorage.setItem('bean', 'custom');
 
 let timerSec = 0;
@@ -2422,12 +2520,15 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
   };
 }
 
-function computeOvernightPlan(b, finalMl) {
-  // 🌙 전날밤: 최종 음용 목표량 기준 — 원두량 = 최종 용량 ÷ 15 (0.5g 단위 반올림),
-  // 전날 밤에 1:10 농축으로 미리 내려 냉장하고 아침에 차이만큼 물/얼음을 더한다.
-  const dose = Math.round((finalMl / 15) * 2) / 2;
+function computeOvernightPlan(b, finalMl, finalRatioArg, overnightRatioArg) {
+  // 🌙 전날밤: 최종 음용 목표량 기준 — 사용자가 고른 최종 비율로 원두량을 정하고,
+  // 고른 농축 배율(1:10~1:13)로 전날 밤에 진하게 내려 냉장 → 아침에 차이만큼 물/얼음을 더한다.
+  const finalRatio = RATIOS[Number(finalRatioArg)] ? Number(finalRatioArg) : 15;
+  let overnightRatio = OVERNIGHT_RATIOS[Number(overnightRatioArg)] ? Number(overnightRatioArg) : 10;
+  if (overnightRatio >= finalRatio) overnightRatio = Math.max(10, finalRatio - 1);
+  const dose = Math.round((finalMl / finalRatio) * 2) / 2;
   const doseText = Number.isInteger(dose) ? String(dose) : dose.toFixed(1);
-  const pourMl = Math.round(dose * 10);
+  const pourMl = Math.round(dose * overnightRatio);
   const addMl = finalMl - pourMl;
   const rk = b.roastKey, pk = b.processKey;
 
@@ -2476,18 +2577,20 @@ function computeOvernightPlan(b, finalMl) {
     desc: `식혀서 밀폐 냉장한 ${pourMl}ml에 아침에 [핫] 전자레인지 30초 후 끓인 물 +${addMl}ml 부어 ${finalMl}ml 완성 · [아이스] 얼음 ${addMl}g 추가해 ${finalMl}ml 완성`
   });
 
-  // 1:10 농축 소량 추출이라 짧고 깔끔하게 끊는다 — 120~220ml에서 1:10~1:30, hardCut 1:40
-  const goalMin = round5(70 + Math.max(0, pourMl - 200) * 0.14);
+  // 농축 추출은 짧고 깔끔하게 끊는다 — 120~240ml 소량은 1:10~1:30, 물량·농축 배율에 비례해 목표 시간을 늘린다.
+  const ratioSec = Math.max(0, overnightRatio - 10) * 5;
+  const goalMin = round5(70 + Math.max(0, pourMl - 200) * 0.14 + ratioSec);
   const goalMax = goalMin + 20;
   const hardCut = goalMax + 10;
 
-  // 1:10 농축은 곱게 갈면 과추출(쓴맛) — 핫 기본과 같게, 강배전·무산소만 1칸 굵게
+  // 농축은 곱게 갈면 과추출(쓴맛) — 핫 기본과 같게, 강배전·무산소만 1칸 굵게
   const overnightCoarse = rk === 'dark' || pk === 'anaerobic';
   const dialIdx = overnightCoarse ? Math.min(16, b.dialHot + 1) : b.dialHot;
   const clock = DIAL_CLOCK[dialIdx] || `${dialIdx + 1}번째 점`;
+  const ratioTag = `전날밤 1:${overnightRatio} 농축`;
   const grind = overnightCoarse
-    ? `🌙 전날밤 1:10 농축은 강배전·무산소가 과추출로 쉽게 써지니 기본보다 1칸 굵게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock}) · 짧고 깔끔하게 추출`
-    : `🌙 전날밤 1:10 농축은 곱게 갈면 과추출로 써지니 핫 기본과 동일하게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock}) · 짧고 깔끔하게 추출`;
+    ? `🌙 ${ratioTag}은 강배전·무산소가 과추출로 쉽게 써지니 기본보다 1칸 굵게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock}) · 짧고 깔끔하게 추출`
+    : `🌙 ${ratioTag}은 곱게 갈면 과추출로 써지니 핫 기본과 동일하게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock}) · 짧고 깔끔하게 추출`;
 
   return {
     bean: b,
@@ -2500,6 +2603,8 @@ function computeOvernightPlan(b, finalMl) {
     ml: finalMl,
     doseText,
     doseG: dose,
+    finalRatio,
+    overnightRatio,
     overnightMl: pourMl,
     morningAdd: addMl,
     dialIdx,
@@ -2512,11 +2617,11 @@ function computeOvernightPlan(b, finalMl) {
   };
 }
 
-function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, customMethod) {
+function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, customMethod, overnightRatio) {
   const isCustom = beanId === 'custom';
   const b = isCustom ? buildCustomBean(customRoast, customProcess) : BEANS[beanId];
   const clampedMl = Math.max(100, Math.min(600, Math.round(ml)));
-  if (mode === 'overnight') return computeOvernightPlan(b, clampedMl);
+  if (mode === 'overnight') return computeOvernightPlan(b, clampedMl, ratio, overnightRatio);
   const rawDose = clampedMl / ratio;
   const dose = Math.round(rawDose * 2) / 2;
   const doseText = Number.isInteger(dose) ? String(dose) : dose.toFixed(1);
@@ -2619,12 +2724,16 @@ function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, custom
 }
 
 function render() {
+  if (state.mode === 'overnight' && state.overnightRatio >= state.ratio) {
+    state.overnightRatio = Math.max(10, state.ratio - 1);
+    localStorage.setItem('overnightRatio', String(state.overnightRatio));
+  }
   const availMethods = methodsForCombo(state.roast, state.process);
   if (!availMethods.includes(state.method)) {
     state.method = 'basic';
     localStorage.setItem('customMethod', 'basic');
   }
-  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio, state.roast, state.process, state.method);
+  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio, state.roast, state.process, state.method, state.overnightRatio);
   const isCustomBean = state.bean === 'custom';
 
   const customPicksEl = document.getElementById('custom-picks');
@@ -2645,10 +2754,12 @@ function render() {
   const methodRowEl = document.getElementById('method-row');
   if (methodRowEl) methodRowEl.hidden = !!plan.isOvernight;
   if (hintEl) hintEl.innerHTML = plan.isOvernight
-    ? `🌙 전날밤은 <b>${customComboKey(state.roast, state.process)}</b> 기준 기본 2~3푸어 · 원두량은 최종 용량 ÷ 15 고정, 추출은 1:10 농축 · 분쇄는 핫 기본(강배전·무산소는 1칸 굵게)`
+    ? `🌙 전날밤은 <b>${customComboKey(state.roast, state.process)}</b> 기준 기본 2~3푸어 · 원두·물 배율 직접 선택 (추천 색 참고) · 분쇄는 핫 기본(강배전·무산소는 1칸 굵게)`
     : `💡 ${methodHintFor(state.roast, state.process)}`;
-  const ratioBlockEl = document.querySelector('.ratio-block');
-  if (ratioBlockEl) ratioBlockEl.hidden = !!plan.isOvernight;
+  const finalRatioBlockEl = document.getElementById('final-ratio-block');
+  if (finalRatioBlockEl) finalRatioBlockEl.hidden = false;
+  const overnightRatioBlockEl = document.getElementById('overnight-ratio-block');
+  if (overnightRatioBlockEl) overnightRatioBlockEl.hidden = !plan.isOvernight;
   const beanNameRow = document.getElementById('brew-bean-name-row');
   if (beanNameRow) beanNameRow.hidden = false;
   document.querySelectorAll('#mode-presets .mini-btn').forEach(el => {
@@ -2657,13 +2768,39 @@ function render() {
   document.querySelectorAll('#ml-presets .mini-btn').forEach(el => {
     el.classList.toggle('active', Number(el.dataset.ml) === plan.ml);
   });
+  const recFinal = recommendedFinalRatio(state.mode, state.roast, state.process);
+  const recOvernight = Math.min(recommendedOvernightRatio(state.roast, state.process), state.ratio - 1);
   document.querySelectorAll('#ratio-presets .mini-btn').forEach(el => {
-    el.classList.toggle('active', Number(el.dataset.ratio) === state.ratio);
-    el.setAttribute('aria-pressed', Number(el.dataset.ratio) === state.ratio ? 'true' : 'false');
+    const r = Number(el.dataset.ratio);
+    const active = r === state.ratio;
+    const recommended = r === recFinal;
+    el.classList.toggle('active', active);
+    el.classList.toggle('recommended', recommended);
+    el.disabled = false;
+    el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    el.setAttribute('aria-label', `1:${r}${recommended ? ' 추천' : ''}`);
   });
+  document.querySelectorAll('#overnight-ratio-presets .mini-btn').forEach(el => {
+    const o = Number(el.dataset.oratio);
+    const active = o === state.overnightRatio;
+    const recommended = o === recOvernight;
+    const disabled = o >= state.ratio;
+    el.classList.toggle('active', active);
+    el.classList.toggle('recommended', recommended);
+    el.disabled = disabled;
+    el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    el.setAttribute('aria-label', `1:${o}${recommended ? ' 추천' : ''}${disabled ? ' (최종 비율보다 작아야 함)' : ''}`);
+  });
+  const ratioLabelEl = document.getElementById('ratio-label');
+  if (ratioLabelEl) ratioLabelEl.textContent = plan.isOvernight ? '최종 비율' : '추출 비율';
   const ratioInfo = RATIOS[state.ratio] || RATIOS[15];
   const ratioDescEl = document.getElementById('ratio-desc');
-  if (ratioDescEl) ratioDescEl.innerHTML = `<b>1:${state.ratio} ${ratioInfo.name}</b> · ${ratioInfo.desc}`;
+  if (ratioDescEl) ratioDescEl.innerHTML = plan.isOvernight
+    ? `<b>최종 1:${state.ratio} ${ratioInfo.name}</b> · ${ratioInfo.desc}`
+    : `<b>1:${state.ratio} ${ratioInfo.name}</b> · ${ratioInfo.desc}`;
+  const ovRatioInfo = OVERNIGHT_RATIOS[state.overnightRatio] || OVERNIGHT_RATIOS[10];
+  const ovRatioDescEl = document.getElementById('overnight-ratio-desc');
+  if (ovRatioDescEl) ovRatioDescEl.innerHTML = `<b>1:${state.overnightRatio} ${ovRatioInfo.name}</b> · ${ovRatioInfo.desc}`;
 
   document.getElementById('ml-label').textContent = (plan.isIce || plan.hasBypass || plan.isOvernight) ? '완성 목표량' : '추출 물 양';
   const mlInputEl = document.getElementById('ml-input');
@@ -2683,7 +2820,7 @@ function render() {
         : `<b>가수(바이패스) 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 바로 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 <b>${plan.ml}ml</b> 완성<br><br>`)
     : '';
   const overnightBanner = plan.isOvernight
-    ? `<b>🌙 전날밤 배합</b> · 최종 <b>${plan.ml}ml</b> 기준 원두 <b>${plan.doseText}g</b>으로 1:10 농축 <b>${plan.overnightMl}ml</b>를 전날 밤에 내려 냉장 → 아침에 [핫] 전자레인지 30초 후 끓인 물 <b>+${plan.morningAdd}ml</b> / [아이스] 얼음 <b>${plan.morningAdd}g</b> 추가<br><br>`
+    ? `<b>🌙 전날밤 배합</b> · 최종 <b>${plan.ml}ml (1:${plan.finalRatio})</b> 기준 원두 <b>${plan.doseText}g</b>으로 1:${plan.overnightRatio} 농축 <b>${plan.overnightMl}ml</b>를 전날 밤에 내려 냉장 → 아침에 [핫] 전자레인지 30초 후 끓인 물 <b>+${plan.morningAdd}ml</b> / [아이스] 얼음 <b>${plan.morningAdd}g</b> 추가<br><br>`
     : '';
   document.getElementById('grind-note').innerHTML = `${iceBanner}${bypassBanner}${overnightBanner}<b>그라인더</b> · ${plan.grind}`;
   document.getElementById('bean-tip').innerHTML = `<b>포인트</b> · ${plan.bean.tip}`;
@@ -2697,8 +2834,8 @@ function render() {
       dialIdx = plan.dialIdx;
       dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · ${plan.overnightCoarse ? '기본보다 1칸 굵게' : '기본과 동일'})`;
       dialSub = plan.overnightCoarse
-        ? `🌙 전날밤 1:10 농축용 · 기본(${hotDialIdx + 1}번째)보다 1칸 굵게 · 조절은 작동 중에 진행`
-        : `🌙 전날밤 1:10 농축용 · 핫 기본(${hotDialIdx + 1}번째)과 동일 · 조절은 작동 중에 진행`;
+        ? `🌙 전날밤 1:${plan.overnightRatio} 농축용 · 기본(${hotDialIdx + 1}번째)보다 1칸 굵게 · 조절은 작동 중에 진행`
+        : `🌙 전날밤 1:${plan.overnightRatio} 농축용 · 핫 기본(${hotDialIdx + 1}번째)과 동일 · 조절은 작동 중에 진행`;
     } else if (plan.isIce) {
       dialIdx = Math.max(0, hotDialIdx - 2);
       if (plan.method) {
@@ -2859,8 +2996,22 @@ function init() {
   document.querySelectorAll('#ratio-presets .mini-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.ratio = Number(btn.dataset.ratio);
+      if (state.mode === 'overnight' && state.overnightRatio >= state.ratio) {
+        state.overnightRatio = Math.max(10, state.ratio - 1);
+        localStorage.setItem('overnightRatio', String(state.overnightRatio));
+      }
       localStorage.setItem('ratio', String(state.ratio));
       localStorage.setItem('ratio_' + state.bean, String(state.ratio));
+      render();
+    });
+  });
+
+  document.querySelectorAll('#overnight-ratio-presets .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const o = Number(btn.dataset.oratio);
+      if (!OVERNIGHT_RATIOS[o] || o >= state.ratio) return;
+      state.overnightRatio = o;
+      localStorage.setItem('overnightRatio', String(o));
       render();
     });
   });
@@ -3144,7 +3295,7 @@ function initBrewLogs() {
     const isCustom = state.bean === 'custom';
     const modeLabel = state.mode === 'ice' ? 'ICE' : state.mode === 'overnight' ? '전날밤' : 'HOT';
     const volumeLabel = state.mode === 'overnight'
-      ? `${state.ml}ml (전날밤 1:10)`
+      ? `${state.ml}ml (전날밤 1:${state.overnightRatio} → 1:${state.ratio})`
       : `${state.ml}ml (1:${state.ratio})`;
     const entry = {
       id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
@@ -3173,7 +3324,7 @@ function initBrewLogs() {
     renderLogs();
     memoEl.value = '';
     if (isCustom && beanNameEl) beanNameEl.value = '';
-    showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml${state.mode === 'overnight' ? ' (전날밤 1:10)' : ` (1:${state.ratio})`} · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
+    showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml${state.mode === 'overnight' ? ` (전날밤 1:${state.overnightRatio} → 1:${state.ratio})` : ` (1:${state.ratio})`} · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
   });
 
   clearBtn.addEventListener('click', () => {
