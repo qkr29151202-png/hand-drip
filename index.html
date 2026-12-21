@@ -2440,10 +2440,10 @@ function computeOvernightPlan(b, finalMl) {
   const isLarge = pourMl >= 360;
   let steps = [];
   if (!isLarge) {
-    const p1End = bloomSec + (pourMl <= 220 ? 25 : 30);
+    const p1End = bloomSec + 25;
     const p1Water = round5(bloom + (pourMl - bloom) * 0.53);
-    const p2Start = p1End + 10;
-    const p2End = p2Start + (pourMl <= 220 ? 20 : 25);
+    const p2Start = p1End + 5;
+    const p2End = p2Start + 20;
     steps = [
       { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: customBloomDesc(rk, pk, bloom, bloomSec) },
       { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: customFirstPourDesc(rk, pk, p1Water) },
@@ -2455,9 +2455,9 @@ function computeOvernightPlan(b, finalMl) {
     const p2Water = round5(bloom + rem * 0.71);
     steps = [
       { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: customBloomDesc(rk, pk, bloom, bloomSec) },
-      { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: customFirstPourDesc(rk, pk, p1Water) },
-      { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: customMidPourDesc(rk, pk, p2Water) },
-      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: customLastPourDesc(rk, pk, pourMl, false) }
+      { start: bloomSec, end: bloomSec + 20, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: customFirstPourDesc(rk, pk, p1Water) },
+      { start: bloomSec + 25, end: bloomSec + 45, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: customMidPourDesc(rk, pk, p2Water) },
+      { start: bloomSec + 50, end: bloomSec + 65, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: customLastPourDesc(rk, pk, pourMl, false) }
     ];
   }
 
@@ -2476,15 +2476,18 @@ function computeOvernightPlan(b, finalMl) {
     desc: `식혀서 밀폐 냉장한 ${pourMl}ml에 아침에 [핫] 전자레인지 30초 후 끓인 물 +${addMl}ml 부어 ${finalMl}ml 완성 · [아이스] 얼음 ${addMl}g 추가해 ${finalMl}ml 완성`
   });
 
-  let baseMin = Math.round(130 + (pourMl - 180) * 0.156) + b.cutOffset;
-  baseMin = Math.max(95, round5(baseMin));
-  const goalMin = Math.max(75, round5(baseMin - 25));
+  // 1:10 농축 소량 추출이라 짧고 깔끔하게 끊는다 — 120~220ml에서 1:10~1:30, hardCut 1:40
+  const goalMin = round5(70 + Math.max(0, pourMl - 200) * 0.14);
   const goalMax = goalMin + 20;
   const hardCut = goalMax + 10;
 
-  const dialIdx = Math.max(9, b.dialHot - 1);
+  // 1:10 농축은 곱게 갈면 과추출(쓴맛) — 핫 기본과 같게, 강배전·무산소만 1칸 굵게
+  const overnightCoarse = rk === 'dark' || pk === 'anaerobic';
+  const dialIdx = overnightCoarse ? Math.min(16, b.dialHot + 1) : b.dialHot;
   const clock = DIAL_CLOCK[dialIdx] || `${dialIdx + 1}번째 점`;
-  const grind = `🌙 전날밤은 1:10 농축으로 짧게 뽑으니 기본보다 MEDIUM 쪽으로 1칸 곱게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock})`;
+  const grind = overnightCoarse
+    ? `🌙 전날밤 1:10 농축은 강배전·무산소가 과추출로 쉽게 써지니 기본보다 1칸 굵게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock}) · 짧고 깔끔하게 추출`
+    : `🌙 전날밤 1:10 농축은 곱게 갈면 과추출로 써지니 핫 기본과 동일하게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock}) · 짧고 깔끔하게 추출`;
 
   return {
     bean: b,
@@ -2500,6 +2503,7 @@ function computeOvernightPlan(b, finalMl) {
     overnightMl: pourMl,
     morningAdd: addMl,
     dialIdx,
+    overnightCoarse,
     grind,
     steps,
     goalMin,
@@ -2641,7 +2645,7 @@ function render() {
   const methodRowEl = document.getElementById('method-row');
   if (methodRowEl) methodRowEl.hidden = !!plan.isOvernight;
   if (hintEl) hintEl.innerHTML = plan.isOvernight
-    ? `🌙 전날밤은 <b>${customComboKey(state.roast, state.process)}</b> 기준 기본 2~3푸어 · 원두량은 최종 용량 ÷ 15 고정, 추출은 1:10 농축`
+    ? `🌙 전날밤은 <b>${customComboKey(state.roast, state.process)}</b> 기준 기본 2~3푸어 · 원두량은 최종 용량 ÷ 15 고정, 추출은 1:10 농축 · 분쇄는 핫 기본(강배전·무산소는 1칸 굵게)`
     : `💡 ${methodHintFor(state.roast, state.process)}`;
   const ratioBlockEl = document.querySelector('.ratio-block');
   if (ratioBlockEl) ratioBlockEl.hidden = !!plan.isOvernight;
@@ -2690,9 +2694,11 @@ function render() {
   let dialSub = hotDialIdx === 11 ? '인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행' : '인쇄 점 40개 기준 · COARSE 끝에서 위로 2칸 · 조절은 작동 중에 진행';
   if (isCustomBean) {
     if (plan.isOvernight) {
-      dialIdx = Math.max(9, hotDialIdx - 1);
-      dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · 기본보다 1칸 곱게)`;
-      dialSub = `🌙 전날밤 1:10 농축용 · 기본(${hotDialIdx + 1}번째)보다 1칸 곱게 · 조절은 작동 중에 진행`;
+      dialIdx = plan.dialIdx;
+      dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · ${plan.overnightCoarse ? '기본보다 1칸 굵게' : '기본과 동일'})`;
+      dialSub = plan.overnightCoarse
+        ? `🌙 전날밤 1:10 농축용 · 기본(${hotDialIdx + 1}번째)보다 1칸 굵게 · 조절은 작동 중에 진행`
+        : `🌙 전날밤 1:10 농축용 · 핫 기본(${hotDialIdx + 1}번째)과 동일 · 조절은 작동 중에 진행`;
     } else if (plan.isIce) {
       dialIdx = Math.max(0, hotDialIdx - 2);
       if (plan.method) {
