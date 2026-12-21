@@ -266,6 +266,28 @@
     background: var(--key);
     color: var(--on-key);
   }
+  .custom-chips .chip[hidden] { display: none; }
+  .method-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .method-chips .chip {
+    flex-direction: column;
+    gap: 1px;
+    min-height: 46px;
+    padding: 5px 2px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  .method-chips .mc-name { font-size: 12.5px; font-weight: 800; word-break: keep-all; }
+  .method-chips .mc-sub { font-size: 10.5px; font-weight: 600; opacity: .62; }
+  .method-chips .chip.active .mc-sub { opacity: .82; }
+  .custom-hint {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--quiet);
+    padding-left: 50px;
+    margin-top: -2px;
+  }
+  .custom-hint b { color: var(--text); font-weight: 700; }
   .ratio-block {
     display: flex;
     flex-direction: column;
@@ -1249,14 +1271,13 @@
   <div class="panel" id="panel-calc">
   <div class="card">
     <div class="ratio-row">
-      <div class="chips" id="bean-chips" role="tablist" aria-label="원두 선택"></div>
       <div class="presets" id="mode-presets">
         <button type="button" class="mini-btn" data-mode="hot">HOT</button>
         <button type="button" class="mini-btn" data-mode="ice">ICE</button>
       </div>
     </div>
 
-    <div class="custom-picks" id="custom-picks" hidden>
+    <div class="custom-picks" id="custom-picks">
       <div class="custom-row">
         <span class="custom-k">배전도</span>
         <div class="chips custom-chips" id="roast-chips" role="tablist" aria-label="배전도 선택"></div>
@@ -1265,6 +1286,11 @@
         <span class="custom-k">가공</span>
         <div class="chips custom-chips" id="process-chips" role="tablist" aria-label="가공 방식 선택"></div>
       </div>
+      <div class="custom-row">
+        <span class="custom-k">방식</span>
+        <div class="chips custom-chips method-chips" id="method-chips" role="tablist" aria-label="추출 방식 선택"></div>
+      </div>
+      <div class="custom-hint" id="custom-method-hint"></div>
     </div>
 
     <div class="ml-box">
@@ -1361,7 +1387,7 @@
       <button type="button" class="chip active" data-rating="딱 좋음">딱 좋음</button>
       <button type="button" class="chip" data-rating="연함">연함</button>
     </div>
-    <div class="log-form" id="brew-bean-name-row" hidden>
+    <div class="log-form" id="brew-bean-name-row">
       <input class="log-memo" id="brew-bean-name" type="text" maxlength="30" placeholder="원두 이름 (선택, 예: 프릳츠 올드독)" aria-label="원두 이름 (선택)" enterkeyhint="done" autocomplete="off">
     </div>
     <div class="log-form">
@@ -1392,9 +1418,10 @@
       <div class="chips" id="log-filter-chips" role="tablist" aria-label="원두 필터">
         <button type="button" class="chip active" data-filter="all">전체</button>
         <button type="button" class="chip" data-filter="예가체프">예가체프</button>
+        <!-- 기존 원두 3종 기록 호환용 필터 -->
         <button type="button" class="chip" data-filter="커클랜드 디카페인">커클랜드</button>
         <button type="button" class="chip" data-filter="모모스 에스쇼콜라">에스쇼콜라</button>
-        <button type="button" class="chip" data-filter="__custom__">직접 조합</button>
+        <button type="button" class="chip" data-filter="__custom__">성향별</button>
       </div>
       <div class="chips" id="log-combo-chips" role="tablist" aria-label="직접 조합 성향별 필터" hidden></div>
       <div class="log-list" id="brew-log-list"></div>
@@ -1969,6 +1996,55 @@ const CUSTOM_PROCESS_TIPS = {
   anaerobic: '무산소는 향이 강하고 추출 속도가 빨라 가늘고 약한 물줄기로 짧게 끊어 내야 향이 살아.'
 };
 
+const CUSTOM_METHODS = {
+  basic: {
+    key: 'basic', btnName: '기본', btnSub: '2~3푸어', short: '기본 2~3푸어', logLabel: ''
+  },
+  hoffmann: {
+    key: 'hoffmann', btnName: '제임스 호프만', btnSub: '5푸어', short: '호프만 5푸어', logLabel: '호프만 5푸어',
+    tip: '5번에 20%씩 나눠 붓고 마지막에 가볍게 스월 1회. 약·중배전 워시드처럼 산미·꽃향이 맑은 원두의 향과 수율을 끝까지 끌어내.'
+  },
+  scottRao: {
+    key: 'scottRao', btnName: '스콧 라오', btnSub: '라오 스핀', short: '스콧 라오 스핀', logLabel: '스콧 라오 스핀',
+    tip: '뜸에 원두 무게 3배 물을 붓고 스월, 본 추출 2번 뒤 라오 스핀으로 커피베드를 평평하게 만들어 추출 편차를 줄여.'
+  },
+  katsuya46: {
+    key: 'katsuya46', btnName: '테츠 카츠야', btnSub: '4:6', short: '카츠야 4:6', logLabel: '카츠야 4:6',
+    tip: '앞 40%는 단맛(2푸어), 뒤 60%는 산미·농도(3푸어). 굵게 갈고 물이 완전히 빠진 뒤 다음 물을 부어 단맛과 밸런스를 살려.'
+  },
+  compBypass: {
+    key: 'compBypass', btnName: '대회식 바이패스', btnSub: '저온+가수', short: '대회식 바이패스', logLabel: '대회식 바이패스',
+    tip: '저온에서 진하게 짧게 뽑아 일찍 끊고, 끝물 대신 뜨거운 물로 가수해 떫은맛 없이 깔끔하게.'
+  },
+  osmotic: {
+    key: 'osmotic', btnName: '오스모틱 플로우', btnSub: '저온 점드립', short: '오스모틱 플로우', logLabel: '오스모틱 플로우',
+    tip: '저온에서 가운데 10원~500원 동전 크기로만 점드립해 커피빵을 띄우고 일찍 끊어 쓴맛을 막고 단맛을 살려.'
+  }
+};
+
+function methodsForCombo(roastKey, processKey) {
+  const rk = CUSTOM_ROASTS[roastKey] ? roastKey : 'light';
+  const pk = CUSTOM_PROCESSES[processKey] ? processKey : 'washed';
+  const lightish = rk === 'light' || rk === 'medium';
+  if (lightish && pk === 'washed') return ['basic', 'hoffmann', 'scottRao'];
+  if (lightish) return ['basic', 'katsuya46', 'compBypass'];
+  return ['basic', 'osmotic', 'katsuya46'];
+}
+
+function normalizeMethod(methodKey, roastKey, processKey) {
+  const list = methodsForCombo(roastKey, processKey);
+  return CUSTOM_METHODS[methodKey] && list.includes(methodKey) ? methodKey : 'basic';
+}
+
+function methodHintFor(roastKey, processKey) {
+  const r = CUSTOM_ROASTS[roastKey] || CUSTOM_ROASTS.light;
+  const p = CUSTOM_PROCESSES[processKey] || CUSTOM_PROCESSES.washed;
+  const lightish = r.key === 'light' || r.key === 'medium';
+  if (lightish && p.key === 'washed') return `${r.label}·${p.label}엔 <b>제임스 호프만 5푸어</b> · <b>스콧 라오 스핀</b> 추천`;
+  if (lightish) return `${r.label}·${p.label}엔 <b>테츠 카츠야 4:6</b> · <b>대회식 바이패스</b> 추천`;
+  return `${r.label}엔 <b>오스모틱 플로우</b> · <b>테츠 카츠야 4:6</b> 추천`;
+}
+
 const DIAL_CLOCK = {
   8: '1시 반~2시', 9: '2시~2시 반', 10: '2시 반', 11: '2시 반~3시', 12: '3시',
   13: '3시~3시 반', 14: '3시 반~4시', 15: '4시', 16: '4시~4시 반'
@@ -1990,7 +2066,7 @@ function buildCustomBean(roastKey, processKey) {
   return {
     id: 'custom',
     label: `${r.label} · ${p.label}`,
-    title: `직접 조합 · ${r.label} ${p.label}`,
+    title: `${r.label} ${p.label}`,
     meta: `${p.label} · ${r.en}`,
     temp: tempText,
     baseGrind: `오른쪽 ${dialHot + 1}번째 점 (${clock}) · MEDIUM +${dialHot}클릭`,
@@ -2070,16 +2146,17 @@ function savedRatioFor(beanId) {
 }
 
 let state = {
-  bean: localStorage.getItem('bean') || 'yirgacheffe',
+  bean: 'custom',
   roast: CUSTOM_ROASTS[localStorage.getItem('customRoast')] ? localStorage.getItem('customRoast') : 'light',
   process: CUSTOM_PROCESSES[localStorage.getItem('customProcess')] ? localStorage.getItem('customProcess') : 'washed',
+  method: CUSTOM_METHODS[localStorage.getItem('customMethod')] ? localStorage.getItem('customMethod') : 'basic',
   mode: localStorage.getItem('mode') === 'ice' ? 'ice' : 'hot',
   ml: Number(localStorage.getItem('ml')) || 300,
   ratio: 15
 };
-if (state.bean !== 'custom' && !BEANS[state.bean]) state.bean = 'yirgacheffe';
 if (!Number.isFinite(state.ml) || state.ml < 100) state.ml = 300;
-state.ratio = savedRatioFor(state.bean);
+state.ratio = savedRatioFor('custom');
+localStorage.setItem('bean', 'custom');
 
 let timerSec = 0;
 let timerId = null;
@@ -2148,7 +2225,159 @@ function round5(n) {
   return Math.round(n / 5) * 5;
 }
 
-function computePlan(beanId, mode, ml, ratio, customRoast, customProcess) {
+function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
+  const r = CUSTOM_ROASTS[b.roastKey] || CUSTOM_ROASTS.light;
+  const p = CUSTOM_PROCESSES[b.processKey] || CUSTOM_PROCESSES.washed;
+  const m = CUSTOM_METHODS[methodKey];
+  const iceG = isIce ? round5(clampedMl * 0.4) : 0;
+  const targetMl = isIce ? clampedMl - iceG : clampedMl;
+  const dose = Math.round((clampedMl / ratio) * 2) / 2;
+  const doseText = Number.isInteger(dose) ? String(dose) : dose.toFixed(1);
+  const baseLow = Math.max(83, r.baseTemp + p.tempDelta);
+  const baseDial = b.dialHot;
+
+  let tempText, dialHot, pourMl, bypass = 0, hasBypass = false, steps = [], goalMin, goalMax, dialNote, dialGrindNote;
+
+  if (methodKey === 'hoffmann') {
+    const low = r.key === 'dark' ? baseLow : Math.min(94, baseLow + 1);
+    tempText = `${low}~${low + 1}`;
+    dialHot = Math.max(9, baseDial - 1);
+    dialNote = '호프만 5푸어 · 기본보다 1칸 곱게';
+    dialGrindNote = '기본보다 1칸 곱게';
+    pourMl = targetMl;
+    const w1 = round5(pourMl * 0.2), w2 = round5(pourMl * 0.4), w3 = round5(pourMl * 0.6), w4 = round5(pourMl * 0.8);
+    steps = [
+      { start: 0, end: 45, name: '1차 뜸 (20%)', water: w1, add: w1, desc: '가운데로 적신 뒤 가볍게 스월 1회, 45초 대기' },
+      { start: 45, end: 70, name: '2차 푸어 (20%)', water: w2, add: w2 - w1, desc: `가운데로 잔잔히 부어 ${w2}ml` },
+      { start: 70, end: 95, name: '3차 푸어 (20%)', water: w3, add: w3 - w2, desc: `가운데로 잔잔히 부어 ${w3}ml` },
+      { start: 95, end: 120, name: '4차 푸어 (20%)', water: w4, add: w4 - w3, desc: `가운데로 잔잔히 부어 ${w4}ml` },
+      { start: 120, end: 150, name: '5차 푸어 (20%)', water: pourMl, add: pourMl - w4, desc: `${pourMl}ml 채운 뒤 가볍게 스월 1회, 드립 완료 대기` }
+    ];
+    goalMin = isIce ? 150 : 165;
+    goalMax = goalMin + 30;
+  } else if (methodKey === 'scottRao') {
+    tempText = r.key === 'dark' ? '85~86' : '93~94';
+    dialHot = baseDial;
+    dialNote = '스콧 라오 스핀 · 기본 분쇄 유지';
+    dialGrindNote = '기본 분쇄 유지';
+    pourMl = targetMl;
+    const bloom = Math.max(20, Math.min(round5(dose * 3), round5(pourMl * 0.45)));
+    const w2 = Math.max(bloom + 10, Math.min(pourMl - 10, round5(pourMl * 0.6)));
+    steps = [
+      { start: 0, end: 45, name: '1차 뜸 (3배 물)', water: bloom, add: bloom, desc: `원두 무게 3배(${bloom}ml) 가운데 부어 적신 뒤 스핀 1회, 45초 대기` },
+      { start: 45, end: 75, name: '2차 추출 (60%)', water: w2, add: w2 - bloom, desc: `가운데 500원 동전 크기로 천천히 ${w2}ml까지` },
+      { start: 75, end: 105, name: '3차 추출 (100%)', water: pourMl, add: pourMl - w2, desc: `${pourMl}ml 채운 뒤 라오 스핀 1회(커피베드 평평하게), 물 빠짐 대기` }
+    ];
+    goalMin = isIce ? 125 : 135;
+    goalMax = goalMin + 25;
+  } else if (methodKey === 'katsuya46') {
+    const low = r.key === 'dark' ? 85 : baseLow;
+    tempText = `${low}~${low + 1}`;
+    dialHot = Math.min(15, baseDial + 1);
+    dialNote = '카츠야 4:6 · 기본보다 1칸 굵게';
+    dialGrindNote = '기본보다 1칸 굵게';
+    pourMl = targetMl;
+    const w1 = round5(pourMl * 0.2), w2 = round5(pourMl * 0.4), w3 = round5(pourMl * 0.6), w4 = round5(pourMl * 0.8);
+    steps = [
+      { start: 0, end: 45, name: '1차 · 단맛 (20%)', water: w1, add: w1, desc: `가운데로 천천히 부어 ${w1}ml — 물 거의 빠지면 다음` },
+      { start: 45, end: 90, name: '2차 · 단맛 (20%)', water: w2, add: w2 - w1, desc: `${w2 - w1}ml 부어 ${w2}ml — 물 다 빠진 뒤 다음` },
+      { start: 90, end: 135, name: '3차 · 산미·농도 (20%)', water: w3, add: w3 - w2, desc: `${w3 - w2}ml 부어 ${w3}ml — 물 다 빠진 뒤 다음` },
+      { start: 135, end: 180, name: '4차 · 산미·농도 (20%)', water: w4, add: w4 - w3, desc: `${w4 - w3}ml 부어 ${w4}ml — 물 다 빠진 뒤 다음` },
+      { start: 180, end: 210, name: '5차 · 산미·농도 (20%)', water: pourMl, add: pourMl - w4, desc: `${pourMl - w4}ml 부어 ${pourMl}ml — 물 다 빠지면 완료` }
+    ];
+    goalMin = isIce ? 190 : 210;
+    goalMax = goalMin + 20;
+  } else if (methodKey === 'compBypass') {
+    tempText = '86~88';
+    dialHot = baseDial;
+    dialNote = '대회식 바이패스 · 기본 분쇄 유지';
+    dialGrindNote = '기본 분쇄 유지';
+    pourMl = Math.max(60, round5(targetMl * 0.7));
+    bypass = targetMl - pourMl;
+    hasBypass = true;
+    const bloom = Math.max(20, Math.min(round5(dose * 2), round5(pourMl * 0.35)));
+    const w2 = round5(bloom + (pourMl - bloom) * 0.55);
+    steps = [
+      { start: 0, end: 30, name: '1차 뜸', water: bloom, add: bloom, desc: `가운데만 ${bloom}ml로 적시고 30초 대기` },
+      { start: 30, end: 70, name: '2차 추출', water: w2, add: w2 - bloom, desc: `가운데로 천천히 ${w2}ml까지` },
+      { start: 75, end: 110, name: '3차 · 일찍 끊기', water: pourMl, add: pourMl - w2, desc: `${pourMl}ml 채운 뒤 물이 반쯤 빠지면 드리퍼 바로 빼기 — 끝물 버림` }
+    ];
+    steps.push({
+      start: null, end: null, noTimer: true, bypass: true,
+      timeLabel: '드리퍼 뺀 뒤',
+      name: '마무리 가수',
+      water: isIce ? targetMl : clampedMl,
+      add: bypass,
+      desc: `뜨거운 물 +${bypass}ml를 서버에 바로 부어 ${isIce ? '얼음과 합쳐 ' : ''}${clampedMl}ml 완성`
+    });
+    goalMin = Math.max(95, round5(105 + (pourMl - 180) * 0.14));
+    goalMax = goalMin + 20;
+  } else {
+    const low = Math.max(82, Math.min(baseLow, 85));
+    tempText = `${low}~${low + 1}`;
+    dialHot = Math.min(15, baseDial + 1);
+    dialNote = '오스모틱 플로우 · 기본보다 1칸 굵게';
+    dialGrindNote = '기본보다 1칸 굵게';
+    pourMl = Math.max(50, round5(targetMl * 0.8));
+    bypass = targetMl - pourMl;
+    hasBypass = true;
+    const bloom = Math.max(20, round5(pourMl * 0.15));
+    const w2 = round5(bloom + (pourMl - bloom) * 0.55);
+    steps = [
+      { start: 0, end: 30, name: '1차 뜸 (15%)', water: bloom, add: bloom, desc: '가운데만 살살 적시고 30초 대기 — 교반·스월 금지' },
+      { start: 30, end: 65, name: '2차 본 추출', water: w2, add: w2 - bloom, desc: `가운데 10원~500원 동전 크기로만 천천히 부어 ${w2}ml (거품층 유지)` },
+      { start: 70, end: 105, name: '3차 · 일찍 끊기', water: pourMl, add: pourMl - w2, desc: `가운데만 유지하며 ${pourMl}ml에서 일찍 끊기 — 남은 끝물은 버리기` }
+    ];
+    steps.push({
+      start: null, end: null, noTimer: true, bypass: true,
+      timeLabel: '드리퍼 뺀 뒤',
+      name: '마무리 가수',
+      water: isIce ? targetMl : clampedMl,
+      add: bypass,
+      desc: `드리퍼를 뺀 뒤 뜨거운 물 +${bypass}ml를 부어 ${isIce ? '얼음과 합쳐 ' : ''}${clampedMl}ml 완성 — 버린 끝물 대신 새 뜨거운 물`
+    });
+    goalMin = isIce ? 125 : 140;
+    goalMax = goalMin + 25;
+  }
+
+  const hardCut = goalMax + 10;
+  const clock = DIAL_CLOCK[dialHot] || `${dialHot + 1}번째 점`;
+  const dialPos = `오른쪽 ${dialHot + 1}번째 점 (${clock})`;
+  const grind = isIce
+    ? `아이스는 진하게 내려야 해서 ${m.short} 기준에서 MEDIUM 쪽으로 2칸 더 곱게 (오른쪽 ${Math.max(0, dialHot - 2) + 1}번째 점)`
+    : `${dialPos} · ${m.short} (${dialGrindNote})`;
+  const bean = {
+    ...b,
+    temp: tempText,
+    dialHot,
+    title: `${r.label} ${p.label}`,
+    meta: m.short,
+    tip: m.tip,
+    baseGrind: grind,
+    largeGrind: grind
+  };
+
+  return {
+    bean,
+    methodKey,
+    method: m,
+    dialNote,
+    isIce,
+    hasBypass,
+    bypass,
+    iceG,
+    pourMl,
+    ml: clampedMl,
+    doseText,
+    grind,
+    steps,
+    goalMin,
+    goalMax,
+    hardCut
+  };
+}
+
+function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, customMethod) {
   const isCustom = beanId === 'custom';
   const b = isCustom ? buildCustomBean(customRoast, customProcess) : BEANS[beanId];
   const clampedMl = Math.max(100, Math.min(600, Math.round(ml)));
@@ -2158,6 +2387,11 @@ function computePlan(beanId, mode, ml, ratio, customRoast, customProcess) {
 
   const isIce = mode === 'ice';
   const iceG = isIce ? round5(clampedMl * 0.4) : 0;
+
+  const method = isCustom ? normalizeMethod(customMethod, customRoast, customProcess) : 'basic';
+  if (isCustom && method !== 'basic') {
+    return computeMethodPlan(method, b, isIce, clampedMl, ratio);
+  }
 
   // 커클랜드 디카페인 HOT: 목표량을 '드립 추출 물'과 '뜨거운 물 가수(약 12%)'로 나눠 계산
   const hasBypass = !isIce && !!b.bypass;
@@ -2249,22 +2483,32 @@ function computePlan(beanId, mode, ml, ratio, customRoast, customProcess) {
 }
 
 function render() {
-  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio, state.roast, state.process);
+  const availMethods = methodsForCombo(state.roast, state.process);
+  if (!availMethods.includes(state.method)) {
+    state.method = 'basic';
+    localStorage.setItem('customMethod', 'basic');
+  }
+  const plan = computePlan(state.bean, state.mode, state.ml, state.ratio, state.roast, state.process, state.method);
   const isCustomBean = state.bean === 'custom';
 
-  document.querySelectorAll('#bean-chips .chip').forEach(el => {
-    el.classList.toggle('active', el.dataset.id === state.bean);
-  });
   const customPicksEl = document.getElementById('custom-picks');
-  if (customPicksEl) customPicksEl.hidden = !isCustomBean;
+  if (customPicksEl) customPicksEl.hidden = false;
   document.querySelectorAll('#roast-chips .chip').forEach(el => {
     el.classList.toggle('active', el.dataset.roast === state.roast);
   });
   document.querySelectorAll('#process-chips .chip').forEach(el => {
     el.classList.toggle('active', el.dataset.process === state.process);
   });
+  document.querySelectorAll('#method-chips .chip').forEach(el => {
+    const key = el.dataset.method;
+    el.hidden = !availMethods.includes(key);
+    el.classList.toggle('active', key === state.method);
+    el.setAttribute('aria-selected', key === state.method ? 'true' : 'false');
+  });
+  const hintEl = document.getElementById('custom-method-hint');
+  if (hintEl) hintEl.innerHTML = `💡 ${methodHintFor(state.roast, state.process)}`;
   const beanNameRow = document.getElementById('brew-bean-name-row');
-  if (beanNameRow) beanNameRow.hidden = !isCustomBean;
+  if (beanNameRow) beanNameRow.hidden = false;
   document.querySelectorAll('#mode-presets .mini-btn').forEach(el => {
     el.classList.toggle('active', el.dataset.mode === state.mode);
   });
@@ -2290,7 +2534,9 @@ function render() {
     ? `<b>아이스 배합</b> · 서버에 얼음 <b>${plan.iceG}g</b> 먼저 넣고, 뜨거운 물 <b>${plan.pourMl}ml</b>만 진하게 내려서 흔들어 식히기<br><br>`
     : '';
   const bypassBanner = plan.hasBypass
-    ? `<b>가수(바이패스) 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 바로 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 <b>${plan.ml}ml</b> 완성<br><br>`
+    ? (plan.isIce
+        ? `<b>가수 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 얼음과 합쳐 <b>${plan.ml}ml</b> 완성<br><br>`
+        : `<b>가수(바이패스) 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 바로 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 <b>${plan.ml}ml</b> 완성<br><br>`)
     : '';
   document.getElementById('grind-note').innerHTML = `${iceBanner}${bypassBanner}<b>그라인더</b> · ${plan.grind}`;
   document.getElementById('bean-tip').innerHTML = `<b>포인트</b> · ${plan.bean.tip}`;
@@ -2302,12 +2548,19 @@ function render() {
   if (isCustomBean) {
     if (plan.isIce) {
       dialIdx = Math.max(0, hotDialIdx - 2);
-      dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · 기본보다 2칸 곱게)`;
-      dialSub = `아이스 급랭용 · 기본(${hotDialIdx + 1}번째)보다 2칸 곱게 · 조절은 작동 중에 진행`;
+      if (plan.method) {
+        dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · ${plan.method.short} 기준 2칸 곱게)`;
+        dialSub = `아이스 급랭용 · ${plan.method.short} 기준 2칸 더 곱게 · 조절은 작동 중에 진행`;
+      } else {
+        dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · 기본보다 2칸 곱게)`;
+        dialSub = `아이스 급랭용 · 기본(${hotDialIdx + 1}번째)보다 2칸 곱게 · 조절은 작동 중에 진행`;
+      }
     } else {
       dialIdx = hotDialIdx;
       dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''})`;
-      dialSub = `인쇄 점 40개 기준 · COARSE 끝에서 위로 ${16 - dialIdx}칸 · 조절은 작동 중에 진행`;
+      dialSub = plan.dialNote
+        ? `${plan.dialNote} · COARSE 끝에서 위로 ${16 - dialIdx}칸 · 조절은 작동 중에 진행`
+        : `인쇄 점 40개 기준 · COARSE 끝에서 위로 ${16 - dialIdx}칸 · 조절은 작동 중에 진행`;
     }
   } else if (plan.isIce) {
     dialIdx = Math.max(0, hotDialIdx - 2);
@@ -2358,35 +2611,6 @@ function render() {
 }
 
 function init() {
-  const chipsEl = document.getElementById('bean-chips');
-  Object.values(BEANS).forEach(b => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip';
-    btn.dataset.id = b.id;
-    btn.textContent = b.label;
-    btn.addEventListener('click', () => {
-      state.bean = b.id;
-      state.ratio = savedRatioFor(state.bean);
-      localStorage.setItem('bean', state.bean);
-      render();
-    });
-    chipsEl.appendChild(btn);
-  });
-
-  const customBtn = document.createElement('button');
-  customBtn.type = 'button';
-  customBtn.className = 'chip';
-  customBtn.dataset.id = 'custom';
-  customBtn.textContent = '직접 조합';
-  customBtn.addEventListener('click', () => {
-    state.bean = 'custom';
-    state.ratio = savedRatioFor('custom');
-    localStorage.setItem('bean', 'custom');
-    render();
-  });
-  chipsEl.appendChild(customBtn);
-
   const roastChipsEl = document.getElementById('roast-chips');
   Object.values(CUSTOM_ROASTS).forEach(r => {
     const btn = document.createElement('button');
@@ -2415,6 +2639,23 @@ function init() {
       render();
     });
     processChipsEl.appendChild(btn);
+  });
+
+  const methodChipsEl = document.getElementById('method-chips');
+  Object.values(CUSTOM_METHODS).forEach(m => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.dataset.method = m.key;
+    btn.setAttribute('role', 'tab');
+    btn.innerHTML = `<span class="mc-name">${m.btnName}</span><span class="mc-sub">${m.btnSub}</span>`;
+    btn.addEventListener('click', () => {
+      if (!methodsForCombo(state.roast, state.process).includes(m.key)) return;
+      state.method = m.key;
+      localStorage.setItem('customMethod', m.key);
+      render();
+    });
+    methodChipsEl.appendChild(btn);
   });
 
   const mlInput = document.getElementById('ml-input');
@@ -2721,7 +2962,7 @@ function initBrewLogs() {
     }
     if (!shown.length) {
       const msg = isCustomPage
-        ? (comboFilter ? `${comboFilter} 기록이 없어.` : '직접 조합 기록이 없어. 계산기에서 직접 조합을 골라 저장해 봐.')
+        ? (comboFilter ? `${comboFilter} 기록이 없어.` : '성향별 기록이 없어. 계산기에서 배전도·가공을 골라 저장해 봐.')
         : `${pageFilter} 기록이 없어.`;
       listEl.appendChild(emptyNote(msg));
       renderCalcLogs();
@@ -2758,9 +2999,12 @@ function initBrewLogs() {
     };
     if (isCustom) {
       const combo = customComboKey(state.roast, state.process);
+      const methodLabel = state.method !== 'basic' && CUSTOM_METHODS[state.method] ? CUSTOM_METHODS[state.method].logLabel : '';
+      const comboWithMethod = methodLabel ? `${combo} · ${methodLabel}` : combo;
       const customName = beanNameEl ? beanNameEl.value.trim().replace(/\s+/g, ' ') : '';
       entry.combo = combo;
-      entry.bean = customName ? `${customName} (${combo})` : combo;
+      if (methodLabel) entry.method = methodLabel;
+      entry.bean = customName ? `${customName} (${comboWithMethod})` : comboWithMethod;
       if (customName) entry.beanName = customName;
     } else {
       entry.bean = BEANS[state.bean].label;
@@ -3040,21 +3284,8 @@ function initRecipeGuide() {
       <div class="bean-specs">${specs}</div>
       <div class="note-box"><b>한 줄 팁</b> · ${p.tip}</div>
       <div class="tip-box"><b>추천 온도</b> ${p.temp} · <b>추천 비율</b> ${p.ratio}<br><b>완료 목표</b> ${p.goals}</div>
-      <button type="button" class="btn-key brew-now-btn" data-bean="${key}">계산기에서 바로 내리기 →</button>
     </div>`;
   }).join('');
-
-  profileEl.querySelectorAll('.brew-now-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.bean = btn.dataset.bean;
-      localStorage.setItem('bean', state.bean);
-      state.ratio = savedRatioFor(state.bean);
-      render();
-      const item = document.querySelector('.drawer-item[data-screen="coffee-calc"]');
-      if (item) item.click();
-      window.scrollTo({ top: 0 });
-    });
-  });
 
   const compareEl = document.getElementById('recipe-compare-body');
   if (compareEl) compareEl.innerHTML = `
