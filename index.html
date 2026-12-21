@@ -203,6 +203,19 @@
     gap: 6px;
     flex-wrap: wrap;
   }
+  #mode-presets {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  #mode-presets .mini-btn {
+    padding: 0 6px;
+    white-space: nowrap;
+    font-weight: 700;
+    min-width: 0;
+  }
   .mini-btn {
     appearance: none;
     border: 0;
@@ -243,6 +256,8 @@
     align-items: center;
     gap: 8px;
   }
+  .custom-row[hidden] { display: none; }
+  .ratio-block[hidden] { display: none; }
   .custom-k {
     flex: 0 0 42px;
     font-size: 13px;
@@ -463,6 +478,27 @@
   }
   .step-row.done {
     opacity: .55;
+  }
+  .step-row.overnight-chill {
+    background: var(--fill);
+  }
+  .step-row.overnight-morning {
+    background: var(--now-bg);
+  }
+  .step-row.overnight-morning .step-left > span:first-child {
+    color: var(--now-name);
+    font-weight: 800;
+  }
+  .step-row.overnight-morning .step-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .step-row.overnight-morning .step-amount {
+    color: var(--now-name);
+    font-size: 15px;
+    text-align: right;
+    white-space: nowrap;
   }
   .step-top {
     display: flex;
@@ -1282,6 +1318,7 @@
       <div class="presets" id="mode-presets">
         <button type="button" class="mini-btn" data-mode="hot">HOT</button>
         <button type="button" class="mini-btn" data-mode="ice">ICE</button>
+        <button type="button" class="mini-btn" data-mode="overnight">🌙 전날밤</button>
       </div>
     </div>
 
@@ -1294,7 +1331,7 @@
         <span class="custom-k">가공</span>
         <div class="chips custom-chips" id="process-chips" role="tablist" aria-label="가공 방식 선택"></div>
       </div>
-      <div class="custom-row">
+      <div class="custom-row" id="method-row">
         <span class="custom-k">방식</span>
         <div class="chips custom-chips method-chips" id="method-chips" role="tablist" aria-label="추출 방식 선택"></div>
       </div>
@@ -2158,7 +2195,7 @@ let state = {
   roast: CUSTOM_ROASTS[localStorage.getItem('customRoast')] ? localStorage.getItem('customRoast') : 'light',
   process: CUSTOM_PROCESSES[localStorage.getItem('customProcess')] ? localStorage.getItem('customProcess') : 'washed',
   method: CUSTOM_METHODS[localStorage.getItem('customMethod')] ? localStorage.getItem('customMethod') : 'basic',
-  mode: localStorage.getItem('mode') === 'ice' ? 'ice' : 'hot',
+  mode: ['ice', 'overnight'].includes(localStorage.getItem('mode')) ? localStorage.getItem('mode') : 'hot',
   ml: Number(localStorage.getItem('ml')) || 300,
   ratio: 15
 };
@@ -2385,10 +2422,97 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
   };
 }
 
+function computeOvernightPlan(b, finalMl) {
+  // 🌙 전날밤: 최종 음용 목표량 기준 — 원두량 = 최종 용량 ÷ 15 (0.5g 단위 반올림),
+  // 전날 밤에 1:10 농축으로 미리 내려 냉장하고 아침에 차이만큼 물/얼음을 더한다.
+  const dose = Math.round((finalMl / 15) * 2) / 2;
+  const doseText = Number.isInteger(dose) ? String(dose) : dose.toFixed(1);
+  const pourMl = Math.round(dose * 10);
+  const addMl = finalMl - pourMl;
+  const rk = b.roastKey, pk = b.processKey;
+
+  let bloom, bloomSec;
+  bloom = pourMl <= 200 ? 30 : pourMl <= 330 ? 40 : Math.min(90, round5(pourMl * 0.13));
+  if (rk === 'dark') bloomSec = pourMl <= 220 ? 25 : 30;
+  else if (rk === 'light') bloomSec = pourMl <= 220 ? 35 : 40;
+  else bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+
+  const isLarge = pourMl >= 360;
+  let steps = [];
+  if (!isLarge) {
+    const p1End = bloomSec + (pourMl <= 220 ? 25 : 30);
+    const p1Water = round5(bloom + (pourMl - bloom) * 0.53);
+    const p2Start = p1End + 10;
+    const p2End = p2Start + (pourMl <= 220 ? 20 : 25);
+    steps = [
+      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: customBloomDesc(rk, pk, bloom, bloomSec) },
+      { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: customFirstPourDesc(rk, pk, p1Water) },
+      { start: p2Start, end: p2End, name: '2차 추출', water: pourMl, add: pourMl - p1Water, desc: customLastPourDesc(rk, pk, pourMl, false) }
+    ];
+  } else {
+    const rem = pourMl - bloom;
+    const p1Water = round5(bloom + rem * 0.36);
+    const p2Water = round5(bloom + rem * 0.71);
+    steps = [
+      { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: customBloomDesc(rk, pk, bloom, bloomSec) },
+      { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: customFirstPourDesc(rk, pk, p1Water) },
+      { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: customMidPourDesc(rk, pk, p2Water) },
+      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: customLastPourDesc(rk, pk, pourMl, false) }
+    ];
+  }
+
+  steps.push({
+    start: null, end: null, noTimer: true, overnightChill: true,
+    timeLabel: '드립 끝난 뒤',
+    name: '🌙 식혀서 냉장',
+    water: pourMl, add: 0, amountText: `${pourMl}ml`,
+    desc: '드리퍼를 치우고 서버에 옮겨 충분히 식힌 뒤 밀폐 용기에 담아 냉장 보관 — 뜨거울 때 뚜껑을 닫지 말고 아침까지 최대 24시간'
+  });
+  steps.push({
+    start: null, end: null, noTimer: true, overnightMorning: true,
+    timeLabel: '다음 날 아침',
+    name: '🌙 아침 마무리',
+    water: finalMl, add: addMl, amountText: `+${addMl}ml / 얼음 ${addMl}g`,
+    desc: `식혀서 밀폐 냉장한 ${pourMl}ml에 아침에 [핫] 전자레인지 30초 후 끓인 물 +${addMl}ml 부어 ${finalMl}ml 완성 · [아이스] 얼음 ${addMl}g 추가해 ${finalMl}ml 완성`
+  });
+
+  let baseMin = Math.round(130 + (pourMl - 180) * 0.156) + b.cutOffset;
+  baseMin = Math.max(95, round5(baseMin));
+  const goalMin = Math.max(75, round5(baseMin - 25));
+  const goalMax = goalMin + 20;
+  const hardCut = goalMax + 10;
+
+  const dialIdx = Math.max(9, b.dialHot - 1);
+  const clock = DIAL_CLOCK[dialIdx] || `${dialIdx + 1}번째 점`;
+  const grind = `🌙 전날밤은 1:10 농축으로 짧게 뽑으니 기본보다 MEDIUM 쪽으로 1칸 곱게 — 오른쪽 ${dialIdx + 1}번째 점 (${clock})`;
+
+  return {
+    bean: b,
+    isOvernight: true,
+    isIce: false,
+    hasBypass: false,
+    bypass: 0,
+    iceG: 0,
+    pourMl,
+    ml: finalMl,
+    doseText,
+    doseG: dose,
+    overnightMl: pourMl,
+    morningAdd: addMl,
+    dialIdx,
+    grind,
+    steps,
+    goalMin,
+    goalMax,
+    hardCut
+  };
+}
+
 function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, customMethod) {
   const isCustom = beanId === 'custom';
   const b = isCustom ? buildCustomBean(customRoast, customProcess) : BEANS[beanId];
   const clampedMl = Math.max(100, Math.min(600, Math.round(ml)));
+  if (mode === 'overnight') return computeOvernightPlan(b, clampedMl);
   const rawDose = clampedMl / ratio;
   const dose = Math.round(rawDose * 2) / 2;
   const doseText = Number.isInteger(dose) ? String(dose) : dose.toFixed(1);
@@ -2514,7 +2638,13 @@ function render() {
     el.setAttribute('aria-selected', key === state.method ? 'true' : 'false');
   });
   const hintEl = document.getElementById('custom-method-hint');
-  if (hintEl) hintEl.innerHTML = `💡 ${methodHintFor(state.roast, state.process)}`;
+  const methodRowEl = document.getElementById('method-row');
+  if (methodRowEl) methodRowEl.hidden = !!plan.isOvernight;
+  if (hintEl) hintEl.innerHTML = plan.isOvernight
+    ? `🌙 전날밤은 <b>${customComboKey(state.roast, state.process)}</b> 기준 기본 2~3푸어 · 원두량은 최종 용량 ÷ 15 고정, 추출은 1:10 농축`
+    : `💡 ${methodHintFor(state.roast, state.process)}`;
+  const ratioBlockEl = document.querySelector('.ratio-block');
+  if (ratioBlockEl) ratioBlockEl.hidden = !!plan.isOvernight;
   const beanNameRow = document.getElementById('brew-bean-name-row');
   if (beanNameRow) beanNameRow.hidden = false;
   document.querySelectorAll('#mode-presets .mini-btn').forEach(el => {
@@ -2531,7 +2661,9 @@ function render() {
   const ratioDescEl = document.getElementById('ratio-desc');
   if (ratioDescEl) ratioDescEl.innerHTML = `<b>1:${state.ratio} ${ratioInfo.name}</b> · ${ratioInfo.desc}`;
 
-  document.getElementById('ml-label').textContent = (plan.isIce || plan.hasBypass) ? '완성 목표량' : '추출 물 양';
+  document.getElementById('ml-label').textContent = (plan.isIce || plan.hasBypass || plan.isOvernight) ? '완성 목표량' : '추출 물 양';
+  const mlInputEl = document.getElementById('ml-input');
+  if (mlInputEl) mlInputEl.setAttribute('aria-label', plan.isOvernight ? '최종 음용 목표 용량 밀리리터' : '추출 물 양 밀리리터');
   document.getElementById('bean-title').textContent = plan.bean.title;
   document.getElementById('bean-meta').textContent = plan.bean.meta;
   document.getElementById('stat-dose').innerHTML = `${plan.doseText}<small>g</small>`;
@@ -2546,7 +2678,10 @@ function render() {
         ? `<b>가수 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 얼음과 합쳐 <b>${plan.ml}ml</b> 완성<br><br>`
         : `<b>가수(바이패스) 배합</b> · 드립은 <b>${plan.pourMl}ml</b>까지만 받고 드리퍼를 바로 치운 뒤, 서버에 뜨거운 물 <b>+${plan.bypass}ml</b>를 부어 <b>${plan.ml}ml</b> 완성<br><br>`)
     : '';
-  document.getElementById('grind-note').innerHTML = `${iceBanner}${bypassBanner}<b>그라인더</b> · ${plan.grind}`;
+  const overnightBanner = plan.isOvernight
+    ? `<b>🌙 전날밤 배합</b> · 최종 <b>${plan.ml}ml</b> 기준 원두 <b>${plan.doseText}g</b>으로 1:10 농축 <b>${plan.overnightMl}ml</b>를 전날 밤에 내려 냉장 → 아침에 [핫] 전자레인지 30초 후 끓인 물 <b>+${plan.morningAdd}ml</b> / [아이스] 얼음 <b>${plan.morningAdd}g</b> 추가<br><br>`
+    : '';
+  document.getElementById('grind-note').innerHTML = `${iceBanner}${bypassBanner}${overnightBanner}<b>그라인더</b> · ${plan.grind}`;
   document.getElementById('bean-tip').innerHTML = `<b>포인트</b> · ${plan.bean.tip}`;
 
   const hotDialIdx = typeof plan.bean.dialHot === 'number' ? plan.bean.dialHot : 11;
@@ -2554,7 +2689,11 @@ function render() {
   let dialTitle = hotDialIdx === 11 ? '오른쪽 12번째 점 (2시 반~3시)' : `오른쪽 ${hotDialIdx + 1}번째 점 (3시 반~4시)`;
   let dialSub = hotDialIdx === 11 ? '인쇄 점 40개 기준 · COARSE 끝에서 위로 5칸 · 조절은 작동 중에 진행' : '인쇄 점 40개 기준 · COARSE 끝에서 위로 2칸 · 조절은 작동 중에 진행';
   if (isCustomBean) {
-    if (plan.isIce) {
+    if (plan.isOvernight) {
+      dialIdx = Math.max(9, hotDialIdx - 1);
+      dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · 기본보다 1칸 곱게)`;
+      dialSub = `🌙 전날밤 1:10 농축용 · 기본(${hotDialIdx + 1}번째)보다 1칸 곱게 · 조절은 작동 중에 진행`;
+    } else if (plan.isIce) {
       dialIdx = Math.max(0, hotDialIdx - 2);
       if (plan.method) {
         dialTitle = `오른쪽 ${dialIdx + 1}번째 점 (${DIAL_CLOCK[dialIdx] || ''} · ${plan.method.short} 기준 2칸 곱게)`;
@@ -2598,18 +2737,21 @@ function render() {
     const row = document.createElement('div');
     let cls = 'step-row';
     if (s.bypass) cls += ' bypass';
+    if (s.overnightChill) cls += ' overnight-chill';
+    if (s.overnightMorning) cls += ' overnight-morning';
     if (!s.noTimer && timerSec > 0) {
       if (timerSec >= s.start && timerSec <= s.end) cls += ' now';
       else if (timerSec > s.end) cls += ' done';
     }
     row.className = cls;
+    const amountHtml = s.amountText ? s.amountText : `${s.water}ml <span class="sub">(+${s.add})</span>`;
     row.innerHTML = `
       <div class="step-top">
         <div class="step-left">
           <span>${s.name}</span>
           <span class="step-time">${s.timeLabel ? s.timeLabel : `${fmtSec(s.start)}~${fmtSec(s.end)}`}</span>
         </div>
-        <div class="step-amount">${s.water}ml <span class="sub">(+${s.add})</span></div>
+        <div class="step-amount">${amountHtml}</div>
       </div>
       <div class="step-desc">${s.desc}</div>
     `;
@@ -2994,13 +3136,16 @@ function initBrewLogs() {
     const p2 = n => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
     const isCustom = state.bean === 'custom';
-    const modeLabel = state.mode === 'ice' ? 'ICE' : 'HOT';
+    const modeLabel = state.mode === 'ice' ? 'ICE' : state.mode === 'overnight' ? '전날밤' : 'HOT';
+    const volumeLabel = state.mode === 'overnight'
+      ? `${state.ml}ml (전날밤 1:10)`
+      : `${state.ml}ml (1:${state.ratio})`;
     const entry = {
       id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
       date: stamp,
       bean: '',
       mode: modeLabel,
-      volume: `${state.ml}ml (1:${state.ratio})`,
+      volume: volumeLabel,
       rating: rating,
       time: timerSec > 0 ? fmtSec(timerSec) : '',
       memo: memoEl.value.trim()
@@ -3022,7 +3167,7 @@ function initBrewLogs() {
     renderLogs();
     memoEl.value = '';
     if (isCustom && beanNameEl) beanNameEl.value = '';
-    showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml (1:${state.ratio}) · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
+    showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml${state.mode === 'overnight' ? ' (전날밤 1:10)' : ` (1:${state.ratio})`} · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
   });
 
   clearBtn.addEventListener('click', () => {
