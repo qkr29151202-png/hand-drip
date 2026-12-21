@@ -30,6 +30,9 @@
     --red-bg: #FEE2E2;
     --wine: #6B1D33;
     --wine-soft: #F6ECEF;
+    --now-bg: #f7efe5;
+    --now-border: #6f4e37;
+    --now-name: #5c3d28;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -50,6 +53,9 @@
       --red-bg: rgb(248 113 113 / .14);
       --wine: #E8A7B8;
       --wine-soft: rgb(232 167 184 / .13);
+      --now-bg: #3a2d22;
+      --now-border: #c9a37e;
+      --now-name: #f3dcc4;
     }
   }
   * { box-sizing: border-box; }
@@ -448,7 +454,12 @@
     transition: background 150ms ease-out, box-shadow 150ms ease-out;
   }
   .step-row.now {
-    box-shadow: 0 0 0 2px var(--key);
+    background: var(--now-bg);
+    box-shadow: 0 0 0 2px var(--now-border);
+  }
+  .step-row.now .step-left > span:first-child {
+    color: var(--now-name);
+    font-weight: 800;
   }
   .step-row.done {
     opacity: .55;
