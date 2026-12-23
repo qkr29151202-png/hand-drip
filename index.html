@@ -2094,8 +2094,8 @@ const CUSTOM_PROCESSES = {
 const CUSTOM_ROAST_TIPS = {
   light: '약배전은 밀도가 높고 산미·꽃향이 살아 있어 높은 온도와 충분한 뜸이 핵심이야. 미분이 필터를 막지 않게 가운데로만 부어.',
   medium: '중배전은 산미와 고소함이 균형 잡힌 단계라 표준 온도에서 잔잔하게 부으면 깔끔하게 떨어져.',
-  mediumdark: '중강배전은 초콜릿·견과류 고소함이 중심이라 온도를 살짝 낮추고 추출을 살짝 줄여 쓴맛을 막아.',
-  dark: '강배전은 조직이 성겨 빨리 빠지니 굵게 갈고 일찍 끊은 뒤 뜨거운 물로 가수해 탄 쓴맛을 줄이는 게 포인트야.'
+  mediumdark: '중강배전은 초콜릿·견과류 고소함이 중심이고 성분이 빨리 녹아 나와 길게 내리면 떫어져. 온도를 살짝 낮추고 2분~2분 30초 안에 끊어.',
+  dark: '강배전은 조직이 성겨 빨리 빠지고 성분도 빨리 녹아 나와 굵게 갈고 2분~2분 30초 안에 일찍 끊은 뒤 뜨거운 물로 가수해 탄 쓴맛을 줄이는 게 포인트야.'
 };
 
 const CUSTOM_PROCESS_TIPS = {
@@ -2137,7 +2137,7 @@ function methodsForCombo(roastKey, processKey) {
   const lightish = rk === 'light' || rk === 'medium';
   if (lightish && pk === 'washed') return ['basic', 'hoffmann', 'scottRao'];
   if (lightish) return ['basic', 'katsuya46', 'compBypass'];
-  return ['basic', 'osmotic', 'katsuya46'];
+  return ['basic', 'osmotic'];
 }
 
 function normalizeMethod(methodKey, roastKey, processKey) {
@@ -2151,7 +2151,7 @@ function methodHintFor(roastKey, processKey) {
   const lightish = r.key === 'light' || r.key === 'medium';
   if (lightish && p.key === 'washed') return `${r.label}·${p.label}엔 <b>제임스 호프만 5푸어</b> · <b>스콧 라오 스핀</b> 추천`;
   if (lightish) return `${r.label}·${p.label}엔 <b>테츠 카츠야 4:6</b> · <b>대회식 바이패스</b> 추천`;
-  return `${r.label}엔 <b>오스모틱 플로우</b> · <b>테츠 카츠야 4:6</b> 추천`;
+  return `${r.label}엔 <b>기본 (2~3푸어)</b> · <b>오스모틱 플로우</b> 추천 (성분이 빨리 녹아 나와 2분대에 끊기)`;
 }
 
 const DIAL_CLOCK = {
@@ -2479,8 +2479,9 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
       add: bypass,
       desc: `드리퍼를 뺀 뒤 뜨거운 물 +${bypass}ml를 부어 ${isIce ? '얼음과 합쳐 ' : ''}${clampedMl}ml 완성 — 버린 끝물 대신 새 뜨거운 물`
     });
-    goalMin = isIce ? 125 : 140;
-    goalMax = goalMin + 25;
+    // HOT 오스모틱(중강·강배전 전용)은 2:10~2:40에 끊고, ICE는 기존 2:05~2:30 유지
+    goalMin = isIce ? 125 : 130;
+    goalMax = isIce ? 150 : 160;
   }
 
   const hardCut = goalMax + 10;
@@ -2647,6 +2648,8 @@ function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, custom
     if (b.roastKey === 'dark') bloomSec = pourMl <= 220 ? 25 : 30;
     else if (b.roastKey === 'light') bloomSec = pourMl <= 220 ? 35 : 40;
     else bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
+    // 중강·강배전 HOT 대용량도 2:00~2:30 완료에 맞춰 뜸을 30초로 줄인다
+    if (!isIce && (b.roastKey === 'mediumdark' || b.roastKey === 'dark') && pourMl >= 360) bloomSec = 30;
   } else if (hasBypass) {
     bloom = Math.max(20, Math.min(round5(dose * 2), round5(pourMl * 0.4)));
     bloomSec = pourMl <= 220 ? 30 : pourMl <= 350 ? 35 : 40;
@@ -2674,11 +2677,17 @@ function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, custom
     const rem = pourMl - bloom;
     const p1Water = round5(bloom + rem * 0.36);
     const p2Water = round5(bloom + rem * 0.71);
+    const fastRoast = isCustom && !isIce && (rk === 'mediumdark' || rk === 'dark');
+    const p1End = bloomSec + (fastRoast ? 25 : 35);
+    const p2Start = bloomSec + (fastRoast ? 30 : 40);
+    const p2End = bloomSec + (fastRoast ? 55 : 75);
+    const p3Start = bloomSec + (fastRoast ? 60 : 80);
+    const p3End = bloomSec + (fastRoast ? 85 : 110);
     steps = [
       { start: 0, end: bloomSec, name: '뜸 들이기', water: bloom, add: bloom, desc: bloomDesc },
-      { start: bloomSec, end: bloomSec + 35, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: isCustom ? customFirstPourDesc(rk, pk, p1Water) : `가운데 500원 동전 크기로 ${p1Water}ml까지 붓기` },
-      { start: bloomSec + 40, end: bloomSec + 75, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: isCustom ? customMidPourDesc(rk, pk, p2Water) : `${p2Water}ml까지 잔잔하게 채우기` },
-      { start: bloomSec + 80, end: bloomSec + 110, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: isCustom ? customLastPourDesc(rk, pk, pourMl, hasBypass) : (hasBypass ? `${pourMl}ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기`) }
+      { start: bloomSec, end: p1End, name: '1차 추출', water: p1Water, add: p1Water - bloom, desc: isCustom ? customFirstPourDesc(rk, pk, p1Water) : `가운데 500원 동전 크기로 ${p1Water}ml까지 붓기` },
+      { start: p2Start, end: p2End, name: '2차 추출', water: p2Water, add: p2Water - p1Water, desc: isCustom ? customMidPourDesc(rk, pk, p2Water) : `${p2Water}ml까지 잔잔하게 채우기` },
+      { start: p3Start, end: p3End, name: '3차 추출', water: pourMl, add: pourMl - p2Water, desc: isCustom ? customLastPourDesc(rk, pk, pourMl, hasBypass) : (hasBypass ? `${pourMl}ml까지 채우고 스월링 없이 물 빠진 뒤 드리퍼 바로 치우기` : `${pourMl}ml까지 채우고 스월링 없이 물 빠짐 대기`) }
     ];
   }
   if (hasBypass) {
@@ -2696,7 +2705,12 @@ function computePlan(beanId, mode, ml, ratio, customRoast, customProcess, custom
 
   let baseMin = Math.round(130 + (pourMl - 180) * 0.156) + b.cutOffset;
   baseMin = Math.max(95, round5(baseMin));
-  const baseMax = baseMin + 20;
+  let baseMax = baseMin + 20;
+  // 중강·강배전은 성분이 빨리 녹아 나와 길게 내리면 떫다 — HOT은 2:00~2:30(오스모틱은 2:10~2:40)에 끊는다
+  if (isCustom && !isIce && (b.roastKey === 'mediumdark' || b.roastKey === 'dark')) {
+    baseMin = 120;
+    baseMax = 150;
+  }
   const hardCut = baseMax + 10;
 
   let grind = isLarge ? b.largeGrind : b.baseGrind;
@@ -2733,6 +2747,8 @@ function render() {
     state.method = 'basic';
     localStorage.setItem('customMethod', 'basic');
   }
+  const methodChipsWrap = document.getElementById('method-chips');
+  if (methodChipsWrap) methodChipsWrap.style.gridTemplateColumns = `repeat(${availMethods.length}, minmax(0, 1fr))`;
   const plan = computePlan(state.bean, state.mode, state.ml, state.ratio, state.roast, state.process, state.method, state.overnightRatio);
   const isCustomBean = state.bean === 'custom';
 
