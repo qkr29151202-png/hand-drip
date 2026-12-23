@@ -2109,6 +2109,10 @@ const CUSTOM_METHODS = {
   basic: {
     key: 'basic', btnName: '기본', btnSub: '2~3푸어', short: '기본 2~3푸어', logLabel: ''
   },
+  jeong2m: {
+    key: 'jeong2m', btnName: '정인성 2분', btnSub: '1:13 · 2분 컷', short: '정인성 2분', logLabel: '정인성 2분',
+    tip: '정인성 바리스타의 다크로스트 2분 컷 레시피. 필터 린싱 없이 94~96°C 물로 굵게 갈아 1:13(260ml면 20g)으로, 뜸 30초 뒤 20초마다 써클푸어로 부어 2:00에 끊어 떫은맛을 막아.'
+  },
   hoffmann: {
     key: 'hoffmann', btnName: '제임스 호프만', btnSub: '5푸어', short: '호프만 5푸어', logLabel: '호프만 5푸어',
     tip: '5번에 20%씩 나눠 붓고 마지막에 가볍게 스월 1회. 약·중배전 워시드처럼 산미·꽃향이 맑은 원두의 향과 수율을 끝까지 끌어내.'
@@ -2137,7 +2141,7 @@ function methodsForCombo(roastKey, processKey) {
   const lightish = rk === 'light' || rk === 'medium';
   if (lightish && pk === 'washed') return ['basic', 'hoffmann', 'scottRao'];
   if (lightish) return ['basic', 'katsuya46', 'compBypass'];
-  return ['basic', 'osmotic'];
+  return ['basic', 'jeong2m', 'osmotic'];
 }
 
 function normalizeMethod(methodKey, roastKey, processKey) {
@@ -2151,7 +2155,7 @@ function methodHintFor(roastKey, processKey) {
   const lightish = r.key === 'light' || r.key === 'medium';
   if (lightish && p.key === 'washed') return `${r.label}·${p.label}엔 <b>제임스 호프만 5푸어</b> · <b>스콧 라오 스핀</b> 추천`;
   if (lightish) return `${r.label}·${p.label}엔 <b>테츠 카츠야 4:6</b> · <b>대회식 바이패스</b> 추천`;
-  return `${r.label}엔 <b>기본 (2~3푸어)</b> · <b>오스모틱 플로우</b> 추천 (성분이 빨리 녹아 나와 2분대에 끊기)`;
+  return `${r.label}엔 <b>정인성 2분 (1:13)</b> · <b>기본 (2~3푸어)</b> · <b>오스모틱 플로우</b> 추천 (성분이 빨리 녹아 2분 안에 끊기)`;
 }
 
 const DIAL_CLOCK = {
@@ -2254,9 +2258,11 @@ const OVERNIGHT_RATIOS = {
 };
 
 /* 조건별 추천 비율 (스페셜티/바이패스 레퍼런스 기반) */
-function recommendedFinalRatio(mode, roastKey, processKey) {
+function recommendedFinalRatio(mode, roastKey, processKey, methodKey) {
   const rk = CUSTOM_ROASTS[roastKey] ? roastKey : 'light';
   const pk = CUSTOM_PROCESSES[processKey] ? processKey : 'washed';
+  // 정인성 2분(중강·강배전 HOT)은 1:13 — 다른 방식은 기존 추천 비율 유지
+  if (mode === 'hot' && methodKey === 'jeong2m' && (rk === 'mediumdark' || rk === 'dark')) return 13;
   if (mode === 'ice' || mode === 'overnight') {
     return (rk === 'dark' || pk === 'anaerobic') ? 16 : 15;
   }
@@ -2430,6 +2436,24 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
     ];
     goalMin = isIce ? 190 : 210;
     goalMax = goalMin + 20;
+  } else if (methodKey === 'jeong2m') {
+    tempText = '94~96';
+    dialHot = 14; // 오른쪽 15번째 점 (3시 반~4시) · COARSE 끝에서 위로 2칸
+    dialNote = '정인성 2분 · 성글게(굵게)';
+    dialGrindNote = '성글게 굵게';
+    pourMl = targetMl;
+    // 260ml 기준 50 / 50 / 50 / 50 / 60ml — 앞 4푸어를 20초 간격으로 붓고 잔여량은 4차에 맞춘다
+    const per = Math.round(pourMl * 50 / 260);
+    const w1 = per, w2 = per * 2, w3 = per * 3, w4 = per * 4, w5 = pourMl;
+    steps = [
+      { start: 0, end: 30, name: '뜸들이기', water: w1, add: w1, desc: `필터 린싱 없이 가운데로 ${w1}ml 부어 30초 대기 (뭉친 곳만 가볍게 풀기)` },
+      { start: 30, end: 50, name: '1차 써클푸어', water: w2, add: w2 - w1, desc: `가운데에서 바깥으로 원을 그리며 ${w2 - w1}ml 부어 ${w2}ml까지 (20초)` },
+      { start: 50, end: 70, name: '2차 써클푸어', water: w3, add: w3 - w2, desc: `원을 그리며 ${w3 - w2}ml 부어 ${w3}ml까지 (20초)` },
+      { start: 70, end: 90, name: '3차 써클푸어', water: w4, add: w4 - w3, desc: `원을 그리며 ${w4 - w3}ml 부어 ${w4}ml까지 (20초)` },
+      { start: 90, end: 120, name: '4차 써클푸어', water: w5, add: w5 - w4, desc: `원을 그리며 남은 ${w5 - w4}ml 부어 ${w5}ml 채우기 — 2:00에 드리퍼 빼고 마무리` }
+    ];
+    goalMin = 110;
+    goalMax = 130;
   } else if (methodKey === 'compBypass') {
     tempText = '86~88';
     dialHot = baseDial;
@@ -2784,7 +2808,7 @@ function render() {
   document.querySelectorAll('#ml-presets .mini-btn').forEach(el => {
     el.classList.toggle('active', Number(el.dataset.ml) === plan.ml);
   });
-  const recFinal = recommendedFinalRatio(state.mode, state.roast, state.process);
+  const recFinal = recommendedFinalRatio(state.mode, state.roast, state.process, state.method);
   const recOvernight = Math.min(recommendedOvernightRatio(state.roast, state.process), state.ratio - 1);
   document.querySelectorAll('#ratio-presets .mini-btn').forEach(el => {
     const r = Number(el.dataset.ratio);
