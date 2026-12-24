@@ -975,21 +975,6 @@
     font-weight: 600;
     color: var(--text);
   }
-  .log-del {
-    appearance: none;
-    border: 0;
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--quiet);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .log-del:active { background: var(--fill-strong); }
   /* ── Vivino 평점 배지 ── */
   .vivino-badge {
     display: inline-flex;
@@ -1586,9 +1571,6 @@
       </div>
       <div class="chips" id="log-combo-chips" role="tablist" aria-label="직접 조합 성향별 필터" hidden></div>
       <div class="log-list" id="brew-log-list"></div>
-      <div class="log-actions">
-        <button type="button" class="mini-btn danger" id="brew-clear-all">전체 비우기</button>
-      </div>
     </div>
     <div class="tip-box">
       <b>기록 규칙</b> · 계산기에서 원두 칩을 누르면 배전도·가공이 자동으로 잡히고, 방식·비율·용량을 고른 뒤 평가 칩(진함 · 딱 좋음 · 연함)과 특이사항 한 줄만 적어 <b>기록 저장</b>을 누르면 여기에 쌓여. 추출 기록·원두 목록은 Firebase 클라우드에 자동 저장돼.<br>
@@ -3480,14 +3462,11 @@ function initBrewLogs() {
   const memoEl = document.getElementById('brew-memo');
   const saveBtn = document.getElementById('brew-save');
   const saveMsgEl = document.getElementById('brew-save-msg');
-  const clearBtn = document.getElementById('brew-clear-all');
   const gotoLogsBtn = document.getElementById('goto-logs');
   const calcGotoLogsBtn = document.getElementById('calc-goto-logs');
   const ratingChips = Array.from(document.querySelectorAll('#brew-rating-chips .chip'));
 
   let saveMsgTimer = null;
-  let clearArmed = false;
-  let clearTimer = null;
   let pageFilter = 'all';
   let comboFilter = null;
 
@@ -3527,11 +3506,6 @@ function initBrewLogs() {
     saveMsgEl.hidden = false;
     clearTimeout(saveMsgTimer);
     saveMsgTimer = setTimeout(() => { saveMsgEl.hidden = true; }, 4000);
-  }
-  function disarmClear() {
-    clearArmed = false;
-    clearTimeout(clearTimer);
-    clearBtn.textContent = '전체 비우기';
   }
   function ratingClass(r) {
     if (r === '딱 좋음') return 'r-good';
@@ -3630,7 +3604,6 @@ function initBrewLogs() {
         <div class="log-side">
           <span class="log-date">${esc(log.date || '')}</span>
           <button type="button" class="log-edit-btn" aria-label="기록 수정">수정</button>
-          <button type="button" class="log-del" aria-label="기록 삭제">✕</button>
         </div>
       </div>
       ${specsHtml ? `<div class="log-specs">${specsHtml}</div>` : ''}
@@ -3638,14 +3611,6 @@ function initBrewLogs() {
     row.querySelector('.log-edit-btn').addEventListener('click', () => {
       editingId = log.id;
       renderLogs();
-    });
-    row.querySelector('.log-del').addEventListener('click', () => {
-      logs = logs.filter(x => x.id !== log.id);
-      if (editingId === log.id) editingId = null;
-      markPending(log.id, 'delete');
-      persist();
-      renderLogs();
-      pushLogsToCloud();
     });
     return row;
   }
@@ -3744,7 +3709,6 @@ function initBrewLogs() {
     if (!logs.length) {
       const msg = Cloud.state === 'loading' ? '클라우드에서 기록을 불러오는 중…' : '아직 기록이 없어. 계산기에서 추출 후 기록을 저장해 봐.';
       listEl.appendChild(emptyNote(msg));
-      disarmClear();
       renderCalcLogs();
       return;
     }
@@ -3845,25 +3809,6 @@ function initBrewLogs() {
     memoEl.value = '';
     if (isCustom && beanNameEl) beanNameEl.value = '';
     showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml${state.mode === 'overnight' ? ` (전날밤 1:${state.overnightRatio} → 1:${state.ratio})` : ` (1:${state.ratio})`} · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
-  });
-
-  clearBtn.addEventListener('click', () => {
-    if (!logs.length) return;
-    if (!clearArmed) {
-      clearArmed = true;
-      clearBtn.textContent = '한 번 더 누르면 전체 삭제';
-      clearTimeout(clearTimer);
-      clearTimer = setTimeout(disarmClear, 4000);
-      return;
-    }
-    logs.forEach(x => { pending[x.id] = 'delete'; });
-    logs = [];
-    savePending();
-    logsRev += 1;
-    persist();
-    disarmClear();
-    renderLogs();
-    pushLogsToCloud();
   });
 
   gotoLogsBtn.addEventListener('click', () => {
