@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="커피&와인">
 <meta name="theme-color" content="#F6F7F9">
+<meta name="app-version" content="20261224-2055">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=familyslash2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=familyslash2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=familyslash2">
@@ -696,6 +697,29 @@
     transition: transform 120ms ease-out;
   }
   .menu-btn:active { transform: scale(.95); }
+  .refresh-btn {
+    appearance: none;
+    border: 0;
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .10);
+    transition: transform 120ms ease-out;
+  }
+  .refresh-btn:active { transform: scale(.95); }
   .screen-title {
     margin: 0;
     flex: 1;
@@ -1390,6 +1414,7 @@
   <div class="topbar-inner">
     <button type="button" class="menu-btn" id="menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">☰</button>
     <h1 class="screen-title" id="screen-title">☕ 커피 · 계산기</h1>
+    <button type="button" class="refresh-btn" id="refresh-btn" aria-label="최신 버전으로 새로고침" title="최신 버전으로 새로고침">↻ 새로고침</button>
   </div>
 </header>
 
@@ -2059,6 +2084,60 @@
 </section>
 
 <script>
+/* ── 앱 자동 최신화: 서버 app-version과 비교해 새 버전이면 캐시 우회 리로드 ── */
+(function () {
+  const meta = document.querySelector('meta[name="app-version"]');
+  const currentVer = meta ? (meta.getAttribute('content') || '') : '';
+  const RELOAD_KEY = 'cw_reload_for';
+  const COOLDOWN_MS = 30000;
+  let lastCheck = 0;
+  let checking = false;
+
+  function versionedUrl(ver) {
+    return location.pathname + '?v=' + encodeURIComponent(ver) + location.hash;
+  }
+
+  function checkForUpdate(force) {
+    if (!currentVer || checking) return;
+    const now = Date.now();
+    if (!force && now - lastCheck < COOLDOWN_MS) return;
+    lastCheck = now;
+    checking = true;
+    fetch(location.pathname + '?_=' + now, { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.text() : ''; })
+      .then(function (html) {
+        if (!html) return;
+        const m = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+        const serverVer = m ? m[1] : '';
+        if (!serverVer || serverVer === currentVer) return;
+        let already = '';
+        try { already = sessionStorage.getItem(RELOAD_KEY) || ''; } catch (e) {}
+        if (already === serverVer) return;
+        try { sessionStorage.setItem(RELOAD_KEY, serverVer); } catch (e) {}
+        location.replace(versionedUrl(serverVer));
+      })
+      .catch(function () { /* 오프라인 등: 다음 확인 기회에 재시도 */ })
+      .then(function () { checking = false; });
+  }
+
+  function onForeground() {
+    if (document.visibilityState === 'hidden') return;
+    checkForUpdate(false);
+  }
+
+  window.addEventListener('pageshow', onForeground);
+  document.addEventListener('visibilitychange', onForeground);
+  checkForUpdate(true);
+
+  const refreshBtn = document.getElementById('refresh-btn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function () {
+      try { sessionStorage.clear(); } catch (e) {}
+      location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+    });
+  }
+})();
+
 const BEANS = {
   yirgacheffe: {
     id: 'yirgacheffe',
