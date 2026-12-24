@@ -2385,7 +2385,7 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
   const baseLow = Math.max(83, r.baseTemp + p.tempDelta);
   const baseDial = b.dialHot;
 
-  let tempText, dialHot, pourMl, bypass = 0, hasBypass = false, steps = [], goalMin, goalMax, dialNote, dialGrindNote;
+  let tempText, dialHot, pourMl, bypass = 0, hasBypass = false, steps = [], goalMin, goalMax, dialNote, dialGrindNote, tipText = m.tip;
 
   if (methodKey === 'hoffmann') {
     const low = r.key === 'dark' ? baseLow : Math.min(94, baseLow + 1);
@@ -2452,6 +2452,19 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
       { start: 70, end: 90, name: '3차 써클푸어', water: w4, add: w4 - w3, desc: `원을 그리며 ${w4 - w3}ml 부어 ${w4}ml까지 (20초)` },
       { start: 90, end: 120, name: '4차 써클푸어', water: w5, add: w5 - w4, desc: `원을 그리며 남은 ${w5 - w4}ml 부어 ${w5}ml 채우기 — 2:00에 드리퍼 빼고 마무리` }
     ];
+    // 추출 완료 후 바이패스(가수): 원두 20g 기준 뜨거운 물 40~60ml — 현재 원두량에 비례해 2~3배로 안내
+    const bypLo = Math.round(dose * 2), bypHi = Math.round(dose * 3);
+    steps.push({
+      start: null, end: null, noTimer: true, bypass: true,
+      timeLabel: '드리퍼 뺀 뒤',
+      name: '마무리 가수 (바이패스)',
+      water: clampedMl, add: 0,
+      amountText: `+${bypLo}~${bypHi}ml`,
+      desc: isIce
+        ? `드리퍼를 빼고 뜨거운 물 ${bypLo}~${bypHi}ml(원두 ${doseText}g 기준 2~3배)를 부어 얼음과 합쳐 총 ${clampedMl + bypLo}~${clampedMl + bypHi}ml 마무리`
+        : `드리퍼를 빼고 서버에 뜨거운 물 ${bypLo}~${bypHi}ml(원두 ${doseText}g 기준 2~3배)를 부어 총 ${clampedMl + bypLo}~${clampedMl + bypHi}ml로 마무리 — 진하게 뽑은 1:13을 마시기 좋게 풀어줘`
+    });
+    tipText = `${m.tip} 추출 후 뜨거운 물 ${bypLo}~${bypHi}ml 바이패스(가수)로 마무리.`;
     goalMin = 110;
     goalMax = 130;
   } else if (methodKey === 'compBypass') {
@@ -2520,7 +2533,7 @@ function computeMethodPlan(methodKey, b, isIce, clampedMl, ratio) {
     dialHot,
     title: `${r.label} ${p.label}`,
     meta: m.short,
-    tip: m.tip,
+    tip: tipText,
     baseGrind: grind,
     largeGrind: grind
   };
