@@ -1352,6 +1352,52 @@
   .wine-memo-save { flex-shrink: 0; min-height: 44px; padding: 0 14px; }
   .my-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green); white-space: nowrap; }
   .my-tag.air-tag { background: var(--wine-soft); color: var(--wine); }
+  /* ── 내 원두 칩 · 조합 배지 · 기록 카드 스펙 ── */
+  .bean-picks {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--fill); border-radius: 14px; padding: 10px 12px;
+  }
+  .bean-row { align-items: flex-start; }
+  .bean-chips {
+    flex: 1; min-width: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  }
+  .bean-chips .chip {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 0 6px; background: var(--card);
+    font-size: 13px; font-weight: 700; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .bean-chips .chip.active { background: var(--key); color: var(--on-key); }
+  .bean-combo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding-left: 50px; }
+  .bean-combo-badge {
+    display: inline-flex; align-items: center;
+    font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-bg); color: var(--amber); white-space: nowrap;
+  }
+  .bean-combo-now { font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .cloud-status { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .cloud-status[data-state="synced"] { color: var(--green); }
+  .cloud-status[data-state="offline"] { color: var(--red); }
+  .cloud-status[data-state="saving"], .cloud-status[data-state="loading"] { color: var(--amber); }
+  .log-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .log-tag {
+    font-size: 11px; font-weight: 800; letter-spacing: -0.01em;
+    padding: 3px 8px; border-radius: 999px;
+    background: var(--fill-strong); color: var(--quiet); white-space: nowrap;
+  }
+  .log-tag.mode { background: var(--amber-bg); color: var(--amber); }
+  .log-roaster { font-size: 11.5px; font-weight: 600; color: var(--faint); }
+  .log-specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .spec-chip {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    background: var(--card); border-radius: 10px; padding: 7px 8px;
+  }
+  .spec-chip em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--faint); line-height: 1.1; }
+  .spec-chip b { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.25; }
+  .spec-chip.wide { grid-column: span 2; }
+  .log-card .log-memo-text { border-top: 1px dashed var(--fill-strong); padding-top: 7px; }
 </style>
 </head>
 <body>
@@ -1373,12 +1419,23 @@
       </div>
     </div>
 
+    <div class="bean-picks" id="bean-picks">
+      <div class="custom-row bean-row">
+        <span class="custom-k">내 원두</span>
+        <div class="chips bean-chips" id="bean-chips" role="tablist" aria-label="내 원두 선택"></div>
+      </div>
+      <div class="bean-combo-row">
+        <span class="bean-combo-badge" id="bean-combo-badge">약배전 · 워시드</span>
+        <span class="bean-combo-now" id="bean-combo-now"></span>
+      </div>
+    </div>
+
     <div class="custom-picks" id="custom-picks">
-      <div class="custom-row">
+      <div class="custom-row" id="roast-row">
         <span class="custom-k">배전도</span>
         <div class="chips custom-chips" id="roast-chips" role="tablist" aria-label="배전도 선택"></div>
       </div>
-      <div class="custom-row">
+      <div class="custom-row" id="process-row">
         <span class="custom-k">가공</span>
         <div class="chips custom-chips" id="process-chips" role="tablist" aria-label="가공 방식 선택"></div>
       </div>
@@ -1496,11 +1553,11 @@
       <button type="button" class="chip active" data-rating="딱 좋음">딱 좋음</button>
       <button type="button" class="chip" data-rating="연함">연함</button>
     </div>
-    <div class="log-form" id="brew-bean-name-row">
-      <input class="log-memo" id="brew-bean-name" type="text" maxlength="30" placeholder="원두 이름 (선택, 예: 프릳츠 올드독)" aria-label="원두 이름 (선택)" enterkeyhint="done" autocomplete="off">
+    <div class="log-form" id="brew-bean-name-row" hidden>
+      <input class="log-memo" id="brew-bean-name" type="text" maxlength="30" placeholder="원두 이름 (선택 · 직접 조합)" aria-label="원두 이름 (선택)" enterkeyhint="done" autocomplete="off">
     </div>
     <div class="log-form">
-      <input class="log-memo" id="brew-memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 3:07 / 499.1g 완벽 추출)" aria-label="추출 한줄 메모">
+      <input class="log-memo" id="brew-memo" type="text" maxlength="120" placeholder="추출 시 특이사항 (예: 분쇄도 18, 물줄기 약하게)" aria-label="추출 특이사항">
       <button type="button" class="btn-key" id="brew-save">기록 저장</button>
     </div>
     <div class="save-msg" id="brew-save-msg" role="status" hidden></div>
@@ -1526,11 +1583,6 @@
       </div>
       <div class="chips" id="log-filter-chips" role="tablist" aria-label="원두 필터">
         <button type="button" class="chip active" data-filter="all">전체</button>
-        <button type="button" class="chip" data-filter="예가체프">예가체프</button>
-        <!-- 기존 원두 3종 기록 호환용 필터 -->
-        <button type="button" class="chip" data-filter="커클랜드 디카페인">커클랜드</button>
-        <button type="button" class="chip" data-filter="모모스 에스쇼콜라">에스쇼콜라</button>
-        <button type="button" class="chip" data-filter="__custom__">성향별</button>
       </div>
       <div class="chips" id="log-combo-chips" role="tablist" aria-label="직접 조합 성향별 필터" hidden></div>
       <div class="log-list" id="brew-log-list"></div>
@@ -1539,7 +1591,8 @@
       </div>
     </div>
     <div class="tip-box">
-      <b>기록 규칙</b> · 계산기 화면에서 평가 칩(진함 · 딱 좋음 · 연함)과 한줄 메모를 넣고 <b>기록 저장</b>을 누르면 여기에 쌓여. 기록은 이 기기 브라우저(localStorage)에만 저장돼.
+      <b>기록 규칙</b> · 계산기에서 원두 칩을 누르면 배전도·가공이 자동으로 잡히고, 방식·비율·용량을 고른 뒤 평가 칩(진함 · 딱 좋음 · 연함)과 특이사항 한 줄만 적어 <b>기록 저장</b>을 누르면 여기에 쌓여. 추출 기록·원두 목록은 Firebase 클라우드에 자동 저장돼.<br>
+      <span class="cloud-status" id="cloud-status" data-state="loading">☁️ 클라우드 불러오는 중…</span>
     </div>
   </div>
 
@@ -1675,6 +1728,7 @@
     </details>
     <div class="save-msg" id="wl-saved" role="status" hidden></div>
     <div class="wine-list" id="tasting-list"></div>
+    <div class="cloud-status" id="cloud-status-wine" data-state="loading">☁️ 클라우드 불러오는 중…</div>
     <div class="tip-box" id="vivino-note-tasting"></div>
   </div>
 
@@ -2289,8 +2343,164 @@ function savedRatioFor(beanId) {
   return RATIOS[v] ? v : beanDefaultRatio(beanId);
 }
 
+/* ============================================================
+   내 원두 · Firebase Firestore (fitness-log-bf1c3) 클라우드 동기화
+     coffee_wine/main  { beans: [...], brewLogs: [...], wineMemos: {...} }
+   ============================================================ */
+const FIREBASE = {
+  apiKey: 'AIzaSyAVvDRCQcVwuEeR61Nwb_sHtRiHk9pBIqU',
+  projectId: 'fitness-log-bf1c3'
+};
+const FS_DOC_PATH = 'coffee_wine/main';
+const FS_API = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/(default)/documents';
+const FS_DOC_NAME = 'projects/' + FIREBASE.projectId + '/databases/(default)/documents/' + FS_DOC_PATH;
+const BEANS_CACHE_KEY = 'coffee_beans_v1';
+
+function fsDecode(v) {
+  if (!v || typeof v !== 'object') return v;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return !!v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('mapValue' in v) {
+    const out = {};
+    const f = v.mapValue.fields || {};
+    Object.keys(f).forEach(k => { out[k] = fsDecode(f[k]); });
+    return out;
+  }
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsDecode);
+  return null;
+}
+function fsDecodeFields(fields) {
+  const out = {};
+  const f = fields || {};
+  Object.keys(f).forEach(k => { out[k] = fsDecode(f[k]); });
+  return out;
+}
+function fsEncode(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(fsEncode) } };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') {
+    if (!isFinite(v)) return { nullValue: null };
+    if (Math.abs(v - Math.round(v)) < 1e-9) return { integerValue: String(Math.round(v)) };
+    return { doubleValue: v };
+  }
+  if (typeof v === 'object') {
+    const fields = {};
+    Object.keys(v).forEach(k => { if (v[k] !== undefined) fields[k] = fsEncode(v[k]); });
+    return { mapValue: { fields: fields } };
+  }
+  return { stringValue: String(v) };
+}
+function fsEncodeFields(obj) {
+  const fields = {};
+  Object.keys(obj || {}).forEach(k => { if (obj[k] !== undefined) fields[k] = fsEncode(obj[k]); });
+  return fields;
+}
+
+async function fsGetDoc() {
+  const res = await fetch(FS_API + '/' + FS_DOC_PATH + '?key=' + encodeURIComponent(FIREBASE.apiKey), {
+    method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store'
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('Firestore GET ' + res.status);
+  const doc = await res.json();
+  return { data: fsDecodeFields(doc.fields || {}), updateTime: doc.updateTime };
+}
+
+/* 트랜잭션형 부분 업데이트(updateMask + updateTime 선조건) */
+async function fsCommitFields(fieldsObj, maskPaths, updateTime, mustNotExist) {
+  const write = {
+    update: { name: FS_DOC_NAME, fields: fsEncodeFields(fieldsObj) },
+    updateMask: { fieldPaths: maskPaths && maskPaths.length ? maskPaths : Object.keys(fieldsObj) }
+  };
+  if (mustNotExist) write.currentDocument = { exists: false };
+  else if (updateTime) write.currentDocument = { updateTime: updateTime };
+  const res = await fetch(FS_API + ':commit?key=' + encodeURIComponent(FIREBASE.apiKey), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [write] })
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    const err = new Error('Firestore commit ' + res.status + ' ' + text.slice(0, 200));
+    err.conflict = res.status === 409 || res.status === 400 || text.indexOf('FAILED_PRECONDITION') >= 0 || text.indexOf('ALREADY_EXISTS') >= 0;
+    throw err;
+  }
+  const out = await res.json();
+  const wt = out.writeResults && out.writeResults[0] && out.writeResults[0].updateTime;
+  if (wt) Cloud.updateTime = wt;
+  return out;
+}
+
+const ROAST_ALIASES = { light: 'light', medium: 'medium', mediumdark: 'mediumdark', medium_dark: 'mediumdark', 'medium-dark': 'mediumdark', dark: 'dark' };
+const PROCESS_ALIASES = { washed: 'washed', natural: 'natural', honey: 'honey', anaerobic: 'anaerobic' };
+function normRoastKey(v) {
+  const s = String(v == null ? '' : v).trim();
+  return ROAST_ALIASES[s] || ROAST_ALIASES[s.toLowerCase()] || 'light';
+}
+function normProcessKey(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase();
+  return PROCESS_ALIASES[s] || 'washed';
+}
+
+const CLOUD_SEED_BEANS = [
+  { id: 'yirgacheffe', name: '예가체프', roaster: 'HIT COFFEE ROASTERS', roast: 'light', process: 'washed', note: '', active: true },
+  { id: 'kirkland', name: '커클랜드 디카페인', roaster: '코스트코', roast: 'dark', process: 'washed', note: '1:18 가수 추천', active: true },
+  { id: 'momos', name: '모모스 에스쇼콜라', roaster: '모모스커피', roast: 'mediumdark', process: 'natural', note: '다크초콜릿 · 견과류 · 산미 적음', active: true }
+];
+const CLOUD_SEED_LOGS = [
+  {
+    id: 'seed-1', date: '2026-12-20',
+    bean: '예가체프', beanId: 'yirgacheffe', roaster: 'HIT COFFEE ROASTERS',
+    roastKey: 'light', processKey: 'washed', roastLabel: '약배전', processLabel: '워시드',
+    mode: 'HOT', methodLabel: '기본 2~3푸어',
+    ratio: 15, overnightRatio: null, coffeeG: 33.5, waterMl: 500,
+    temp: '93~94', dial: 12, time: '3:07', goalTime: '3:00~3:20',
+    rating: '딱 좋음', memo: '3:07 / 499.1g 완벽 추출'
+  },
+  {
+    id: 'seed-2', date: '2026-12-20',
+    bean: '커클랜드 디카페인', beanId: 'kirkland', roaster: '코스트코',
+    roastKey: 'dark', processKey: 'washed', roastLabel: '강배전', processLabel: '워시드',
+    mode: 'HOT', methodLabel: '기본 2~3푸어',
+    ratio: 15, overnightRatio: null, coffeeG: 20, waterMl: 300,
+    temp: '85~86', dial: 15, time: '', goalTime: '2:00~2:30',
+    rating: '진함', memo: '농도 셈 → 다음엔 1:16 · 88°C 또는 가수 25ml'
+  }
+];
+
+function loadBeansCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BEANS_CACHE_KEY) || 'null');
+    if (Array.isArray(raw) && raw.length) return raw;
+  } catch (e) {}
+  return CLOUD_SEED_BEANS.map(b => Object.assign({}, b));
+}
+function saveBeansCache(list) {
+  try { localStorage.setItem(BEANS_CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+const Cloud = {
+  updateTime: null,
+  exists: false,
+  state: 'loading',
+  beans: loadBeansCache()
+};
+
+function pantryBeans() {
+  return (Cloud.beans || []).filter(b => b && b.name && b.active !== false);
+}
+function beanById(id) {
+  return pantryBeans().find(b => b.id === id) || null;
+}
+
 let state = {
   bean: 'custom',
+  beanId: 'custom',
+  customRoast: CUSTOM_ROASTS[localStorage.getItem('customRoast')] ? localStorage.getItem('customRoast') : 'light',
+  customProcess: CUSTOM_PROCESSES[localStorage.getItem('customProcess')] ? localStorage.getItem('customProcess') : 'washed',
   roast: CUSTOM_ROASTS[localStorage.getItem('customRoast')] ? localStorage.getItem('customRoast') : 'light',
   process: CUSTOM_PROCESSES[localStorage.getItem('customProcess')] ? localStorage.getItem('customProcess') : 'washed',
   method: CUSTOM_METHODS[localStorage.getItem('customMethod')] ? localStorage.getItem('customMethod') : 'basic',
@@ -2306,6 +2516,79 @@ state.overnightRatio = OVERNIGHT_RATIOS[savedOvernightRatio]
   ? savedOvernightRatio
   : recommendedOvernightRatio(state.roast, state.process);
 localStorage.setItem('bean', 'custom');
+
+function applyBeanToState(id) {
+  const b = beanById(id);
+  if (!b) return false;
+  state.beanId = b.id;
+  state.roast = normRoastKey(b.roast);
+  state.process = normProcessKey(b.process);
+  return true;
+}
+
+/* 첫 진입: 저장된 원두 선택 복원, 없으면 첫 원두(예가체프)를 기본으로 */
+function restoreInitialBeanSelection() {
+  const saved = localStorage.getItem('selectedBean');
+  if (saved === 'custom') {
+    state.beanId = 'custom';
+    state.roast = state.customRoast;
+    state.process = state.customProcess;
+    return;
+  }
+  if (saved && applyBeanToState(saved)) return;
+  const first = pantryBeans()[0];
+  if (first) { applyBeanToState(first.id); return; }
+  state.beanId = 'custom';
+  state.roast = state.customRoast;
+  state.process = state.customProcess;
+}
+
+function selectBean(id) {
+  if (id === 'custom' || !beanById(id)) {
+    state.beanId = 'custom';
+    state.roast = state.customRoast;
+    state.process = state.customProcess;
+    localStorage.setItem('selectedBean', 'custom');
+  } else {
+    applyBeanToState(id);
+    localStorage.setItem('selectedBean', id);
+  }
+  render();
+}
+
+function renderBeanChips() {
+  const wrap = document.getElementById('bean-chips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  pantryBeans().forEach(b => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.dataset.beanId = b.id;
+    btn.setAttribute('role', 'tab');
+    btn.textContent = b.name;
+    btn.title = [b.roaster, (CUSTOM_ROASTS[normRoastKey(b.roast)] || {}).label, (CUSTOM_PROCESSES[normProcessKey(b.process)] || {}).label].filter(Boolean).join(' · ');
+    btn.addEventListener('click', () => selectBean(b.id));
+    wrap.appendChild(btn);
+  });
+  const customBtn = document.createElement('button');
+  customBtn.type = 'button';
+  customBtn.className = 'chip';
+  customBtn.dataset.beanId = 'custom';
+  customBtn.setAttribute('role', 'tab');
+  customBtn.textContent = '직접 조합';
+  customBtn.addEventListener('click', () => selectBean('custom'));
+  wrap.appendChild(customBtn);
+  paintBeanChips();
+}
+
+function paintBeanChips() {
+  document.querySelectorAll('#bean-chips .chip').forEach(el => {
+    const on = el.dataset.beanId === state.beanId;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
 
 let timerSec = 0;
 let timerId = null;
@@ -2779,6 +3062,13 @@ function render() {
     state.overnightRatio = Math.max(10, state.ratio - 1);
     localStorage.setItem('overnightRatio', String(state.overnightRatio));
   }
+  if (state.beanId !== 'custom' && !beanById(state.beanId)) {
+    state.beanId = 'custom';
+    state.roast = state.customRoast;
+    state.process = state.customProcess;
+  }
+  const selBean = state.beanId === 'custom' ? null : beanById(state.beanId);
+  const isCustomMode = !selBean;
   const availMethods = methodsForCombo(state.roast, state.process);
   if (!availMethods.includes(state.method)) {
     state.method = 'basic';
@@ -2791,6 +3081,17 @@ function render() {
 
   const customPicksEl = document.getElementById('custom-picks');
   if (customPicksEl) customPicksEl.hidden = false;
+  const roastRowEl = document.getElementById('roast-row');
+  if (roastRowEl) roastRowEl.hidden = !isCustomMode;
+  const processRowEl = document.getElementById('process-row');
+  if (processRowEl) processRowEl.hidden = !isCustomMode;
+  paintBeanChips();
+  const comboBadgeEl = document.getElementById('bean-combo-badge');
+  if (comboBadgeEl) comboBadgeEl.textContent = customComboKey(state.roast, state.process);
+  const comboNowEl = document.getElementById('bean-combo-now');
+  if (comboNowEl) comboNowEl.textContent = selBean
+    ? [selBean.roaster, selBean.note].filter(Boolean).join(' · ')
+    : '배전도·가공을 직접 골라';
   document.querySelectorAll('#roast-chips .chip').forEach(el => {
     el.classList.toggle('active', el.dataset.roast === state.roast);
   });
@@ -2814,7 +3115,7 @@ function render() {
   const overnightRatioBlockEl = document.getElementById('overnight-ratio-block');
   if (overnightRatioBlockEl) overnightRatioBlockEl.hidden = !plan.isOvernight;
   const beanNameRow = document.getElementById('brew-bean-name-row');
-  if (beanNameRow) beanNameRow.hidden = false;
+  if (beanNameRow) beanNameRow.hidden = !isCustomMode;
   document.querySelectorAll('#mode-presets .mini-btn').forEach(el => {
     el.classList.toggle('active', el.dataset.mode === state.mode);
   });
@@ -2858,8 +3159,10 @@ function render() {
   document.getElementById('ml-label').textContent = (plan.isIce || plan.hasBypass || plan.isOvernight) ? '완성 목표량' : '추출 물 양';
   const mlInputEl = document.getElementById('ml-input');
   if (mlInputEl) mlInputEl.setAttribute('aria-label', plan.isOvernight ? '최종 음용 목표 용량 밀리리터' : '추출 물 양 밀리리터');
-  document.getElementById('bean-title').textContent = plan.bean.title;
-  document.getElementById('bean-meta').textContent = plan.bean.meta;
+  document.getElementById('bean-title').textContent = selBean ? selBean.name : plan.bean.title;
+  document.getElementById('bean-meta').textContent = selBean
+    ? `${(CUSTOM_ROASTS[state.roast] || CUSTOM_ROASTS.light).label} · ${(CUSTOM_PROCESSES[state.process] || CUSTOM_PROCESSES.washed).label}`
+    : plan.bean.meta;
   document.getElementById('stat-dose').innerHTML = `${plan.doseText}<small>g</small>`;
   document.getElementById('stat-temp').innerHTML = `${plan.bean.temp}<small>°C</small>`;
   document.getElementById('stat-time').textContent = `${fmtSec(plan.goalMin)}~${fmtSec(plan.goalMax)}`;
@@ -2923,6 +3226,8 @@ function render() {
     dialSub = '물이 빨리 빠지거나 더 묵직하게 마시려면 10~11번째 점(MEDIUM 쪽)으로';
   }
   renderDial(dialIdx, dialTitle, dialSub);
+  window.__lastPlan = plan;
+  window.__lastDial = dialIdx + 1;
 
   document.getElementById('goal-line').textContent = `완료 목표: ${fmtMinSec(plan.goalMin)} ~ ${fmtMinSec(plan.goalMax)}`;
   document.getElementById('warn-line').textContent = `${fmtMinSec(plan.hardCut)} 넘기면 끝물 받지 말고 드리퍼 바로 치우기`;
@@ -2957,6 +3262,8 @@ function render() {
 }
 
 function init() {
+  restoreInitialBeanSelection();
+  renderBeanChips();
   const roastChipsEl = document.getElementById('roast-chips');
   Object.values(CUSTOM_ROASTS).forEach(r => {
     const btn = document.createElement('button');
@@ -2965,6 +3272,7 @@ function init() {
     btn.dataset.roast = r.key;
     btn.textContent = r.label;
     btn.addEventListener('click', () => {
+      state.customRoast = r.key;
       state.roast = r.key;
       localStorage.setItem('customRoast', r.key);
       render();
@@ -2980,6 +3288,7 @@ function init() {
     btn.dataset.process = p.key;
     btn.textContent = p.label;
     btn.addEventListener('click', () => {
+      state.customProcess = p.key;
       state.process = p.key;
       localStorage.setItem('customProcess', p.key);
       render();
@@ -3105,22 +3414,57 @@ function init() {
   initWine();
   initMaps();
   render();
+  startCloudSync();
 }
 
-/* ── 내 추출 기록 (localStorage 'brew_logs') ── */
-function initBrewLogs() {
-  const DEFAULT_LOGS = [
-    { id: 'seed-1', date: '2026-12-20', bean: '예가체프', mode: 'HOT', volume: '500ml (1:15)', rating: '딱 좋음', time: '', memo: '3:07 / 499.1g 완벽 추출' },
-    { id: 'seed-2', date: '2026-12-20', bean: '커클랜드 디카페인', mode: 'HOT', volume: '1:15', rating: '진함', time: '', memo: '농도 셈 → 다음엔 1:16 · 88°C 또는 가수 25ml' }
-  ];
-  let logs;
-  try {
-    const raw = localStorage.getItem('brew_logs');
-    const parsed = raw ? JSON.parse(raw) : null;
-    logs = Array.isArray(parsed) ? parsed : DEFAULT_LOGS.slice();
-  } catch (e) {
-    logs = DEFAULT_LOGS.slice();
+/* ── 내 추출 기록 (Firestore 'coffee_wine/main'.brewLogs + localStorage 캐시) ── */
+function upgradeLegacyLog(log) {
+  if (!log || typeof log !== 'object') return log;
+  const out = Object.assign({}, log);
+  if (!out.id) out.id = 'legacy-' + String(out.date || Date.now()) + Math.random().toString(36).slice(2, 6);
+  const combo = logComboKey(out) || null;
+  if (!out.roastLabel || !out.processLabel) {
+    const m = combo ? combo.match(/^(약배전|중배전|중강배전|강배전) · (워시드|내추럴|허니|무산소)$/) : null;
+    if (m) {
+      out.roastLabel = out.roastLabel || m[1];
+      out.processLabel = out.processLabel || m[2];
+      if (!out.roastKey) { const rk = Object.keys(CUSTOM_ROASTS).find(k => CUSTOM_ROASTS[k].label === m[1]); if (rk) out.roastKey = rk; }
+      if (!out.processKey) { const pk = Object.keys(CUSTOM_PROCESSES).find(k => CUSTOM_PROCESSES[k].label === m[2]); if (pk) out.processKey = pk; }
+    }
   }
+  if (out.ratio == null) {
+    const src = String(out.volume || '');
+    const ms = src.match(/1:(\d+)/g);
+    if (ms && ms.length) out.ratio = Number(ms[ms.length - 1].slice(2));
+    if (out.overnightRatio == null) {
+      const om = /전날밤\s*1:(\d+)/.exec(src);
+      if (om) out.overnightRatio = Number(om[1]);
+    }
+    if (out.waterMl == null) {
+      const wm = /^(\d+)\s*ml/.exec(src);
+      if (wm) out.waterMl = Number(wm[1]);
+    }
+  }
+  if (out.coffeeG == null && out.waterMl != null && out.ratio) {
+    out.coffeeG = Math.round((out.waterMl / out.ratio) * 2) / 2;
+  }
+  if (!out.methodLabel) out.methodLabel = out.method || '기본 2~3푸어';
+  if (out.beanId == null) {
+    const b = pantryBeans().find(x => x.name === out.bean);
+    out.beanId = b ? b.id : 'custom';
+  }
+  return out;
+}
+
+function initBrewLogs() {
+  let logs = (function loadLocalLogs() {
+    try {
+      const raw = localStorage.getItem('brew_logs');
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) return parsed.map(upgradeLegacyLog);
+    } catch (e) {}
+    return [];
+  })();
   let rating = localStorage.getItem('brewRating') || '딱 좋음';
   if (!['진함', '딱 좋음', '연함'].includes(rating)) rating = '딱 좋음';
 
@@ -3130,7 +3474,7 @@ function initBrewLogs() {
   const calcListEl = document.getElementById('calc-bean-logs-list');
   const calcCountEl = document.getElementById('calc-bean-logs-count');
   const calcTitleEl = document.getElementById('calc-bean-logs-title');
-  const filterChips = Array.from(document.querySelectorAll('#log-filter-chips .chip'));
+  const filterChipsWrap = document.getElementById('log-filter-chips');
   const comboFilterEl = document.getElementById('log-combo-chips');
   const beanNameEl = document.getElementById('brew-bean-name');
   const memoEl = document.getElementById('brew-memo');
@@ -3147,11 +3491,33 @@ function initBrewLogs() {
   let pageFilter = 'all';
   let comboFilter = null;
 
+  /* 클라우드와 합칠 이 기기의 대기 변경 (오프라인 저장·수정·삭제도 유실되지 않게) */
+  const PENDING_KEY = 'coffee_pending_logs_v1';
+  function loadPending() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PENDING_KEY) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch (e) { return {}; }
+  }
+  function savePending() {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch (e) {}
+  }
+  let pending = loadPending();
+  let logsRev = 0;
+  function markPending(id, action) {
+    pending[id] = action;
+    savePending();
+    logsRev += 1;
+  }
+
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function persist() {
     try { localStorage.setItem('brew_logs', JSON.stringify(logs)); } catch (e) {}
+  }
+  function pushLogsToCloud() {
+    if (window.CloudSync) window.CloudSync.pushLogs();
   }
   function paintRating() {
     ratingChips.forEach(c => c.classList.toggle('active', c.dataset.rating === rating));
@@ -3173,31 +3539,60 @@ function initBrewLogs() {
     if (r === '연함') return 'r-light';
     return '';
   }
+  function isCustomLog(l) { return !l.beanId || l.beanId === 'custom'; }
+  function comboOf(l) {
+    return logComboKey(l) || (l.roastLabel && l.processLabel ? `${l.roastLabel} · ${l.processLabel}` : null);
+  }
+  function specChipsHtml(log) {
+    const chips = [];
+    const ratioText = log.overnightRatio ? `전날밤 1:${log.overnightRatio} → 1:${log.ratio}` : (log.ratio ? `1:${log.ratio}` : '');
+    if (ratioText) chips.push(['비율', ratioText]);
+    if (log.coffeeG != null || log.waterMl != null) {
+      const g = log.coffeeG != null ? `${log.coffeeG}g` : '';
+      const ml = log.waterMl != null ? `${log.waterMl}ml` : '';
+      chips.push(['용량', g && ml ? `${g} → ${ml}` : (g || ml)]);
+    }
+    const timeText = log.time || log.goalTime || '';
+    if (timeText) chips.push([log.time ? '시간' : '목표 시간', timeText]);
+    if (log.methodLabel) chips.push(['방식', log.methodLabel]);
+    if (log.temp) chips.push(['온도', `${log.temp}°C`]);
+    if (log.dial) chips.push(['분쇄', `오른쪽 ${log.dial}번째 점`]);
+    return chips.map(([k, v]) => `<span class="spec-chip"><em>${esc(k)}</em><b>${esc(String(v))}</b></span>`).join('');
+  }
   let editingId = null;
   function makeLogCard(log) {
     const row = document.createElement('div');
     row.className = 'log-item log-card';
     row.dataset.id = log.id;
-    const meta = [log.mode, log.volume, log.time].filter(Boolean).join(' · ');
+    const comboTag = [log.roastLabel, log.processLabel].filter(Boolean).join(' · ');
+    const specsHtml = specChipsHtml(log);
+    const topHtml = `
+      <div class="log-main">
+        <span class="log-bean">${esc(log.bean || '원두')}</span>
+        ${log.rating ? `<span class="rating-pill ${ratingClass(log.rating)}">${esc(log.rating)}</span>` : ''}
+        <span class="log-tags">
+          ${comboTag ? `<span class="log-tag">${esc(comboTag)}</span>` : ''}
+          ${log.mode ? `<span class="log-tag mode">${esc(log.mode)}</span>` : ''}
+          ${log.roaster ? `<span class="log-roaster">${esc(log.roaster)}</span>` : ''}
+        </span>
+      </div>`;
     if (editingId === log.id) {
       row.classList.add('editing');
       const ratings = ['진함', '딱 좋음', '연함'];
       const current = ['진함', '딱 좋음', '연함'].includes(log.rating) ? log.rating : '딱 좋음';
       row.innerHTML = `
         <div class="log-top">
-          <div class="log-main">
-            <span class="log-bean">${esc(log.bean || '원두')}</span>
-            ${meta ? `<span class="log-meta">${esc(meta)}</span>` : ''}
-          </div>
+          ${topHtml}
           <div class="log-side">
             <span class="log-date">${esc(log.date || '')}</span>
           </div>
         </div>
+        ${specsHtml ? `<div class="log-specs">${specsHtml}</div>` : ''}
         <div class="log-edit">
           <div class="chips log-edit-chips" role="tablist" aria-label="추출 평가">
             ${ratings.map(r => `<button type="button" class="chip${current === r ? ' active' : ''}" data-rating="${r}">${r}</button>`).join('')}
           </div>
-          <input class="log-memo log-edit-memo" type="text" maxlength="80" placeholder="한줄 메모" aria-label="추출 한줄 메모" enterkeyhint="done" autocomplete="off" value="${esc(log.memo || '')}">
+          <input class="log-memo log-edit-memo" type="text" maxlength="120" placeholder="추출 시 특이사항 (예: 분쇄도 18, 물줄기 약하게)" aria-label="추출 특이사항" enterkeyhint="done" autocomplete="off" value="${esc(log.memo || '')}">
           <div class="log-edit-actions">
             <button type="button" class="mini-btn log-edit-cancel">취소</button>
             <button type="button" class="btn-key log-edit-save">저장</button>
@@ -3214,8 +3609,10 @@ function initBrewLogs() {
         log.rating = chosen;
         log.memo = memoInput.value.trim();
         editingId = null;
+        markPending(log.id, 'upsert');
         persist();
         renderLogs();
+        pushLogsToCloud();
       };
       row.querySelector('.log-edit-save').addEventListener('click', commit);
       memoInput.addEventListener('keydown', e => {
@@ -3229,18 +3626,15 @@ function initBrewLogs() {
     }
     row.innerHTML = `
       <div class="log-top">
-        <div class="log-main">
-          <span class="log-bean">${esc(log.bean || '원두')}</span>
-          ${meta ? `<span class="log-meta">${esc(meta)}</span>` : ''}
-          ${log.rating ? `<span class="rating-pill ${ratingClass(log.rating)}">${esc(log.rating)}</span>` : ''}
-        </div>
+        ${topHtml}
         <div class="log-side">
           <span class="log-date">${esc(log.date || '')}</span>
           <button type="button" class="log-edit-btn" aria-label="기록 수정">수정</button>
           <button type="button" class="log-del" aria-label="기록 삭제">✕</button>
         </div>
       </div>
-      <div class="log-memo-text${log.memo ? '' : ' empty'}">${log.memo ? esc(log.memo) : '메모 없음'}</div>`;
+      ${specsHtml ? `<div class="log-specs">${specsHtml}</div>` : ''}
+      <div class="log-memo-text${log.memo ? '' : ' empty'}">${log.memo ? esc(log.memo) : '특이사항 없음'}</div>`;
     row.querySelector('.log-edit-btn').addEventListener('click', () => {
       editingId = log.id;
       renderLogs();
@@ -3248,8 +3642,10 @@ function initBrewLogs() {
     row.querySelector('.log-del').addEventListener('click', () => {
       logs = logs.filter(x => x.id !== log.id);
       if (editingId === log.id) editingId = null;
+      markPending(log.id, 'delete');
       persist();
       renderLogs();
+      pushLogsToCloud();
     });
     return row;
   }
@@ -3261,30 +3657,61 @@ function initBrewLogs() {
     empty.textContent = text;
     return empty;
   }
+  function calcBeanLabel() {
+    if (state.beanId !== 'custom') {
+      const b = beanById(state.beanId);
+      if (b) return b.name;
+    }
+    return customComboKey(state.roast, state.process);
+  }
   function renderCalcLogs() {
     if (!calcListEl) return;
-    const label = currentBeanLabel();
-    const isCustom = state.bean === 'custom';
+    const label = calcBeanLabel();
+    const isCustom = state.beanId === 'custom' || !beanById(state.beanId);
     const mine = isCustom
-      ? logs.filter(l => logComboKey(l) === label)
-      : logs.filter(l => l.bean === label && !logComboKey(l));
+      ? logs.filter(l => isCustomLog(l) && comboOf(l) === label)
+      : logs.filter(l => l.beanId === state.beanId || (!l.beanId && l.bean === label));
     if (calcTitleEl) calcTitleEl.textContent = `내 추출 기록 · ${label}`;
     if (calcCountEl) calcCountEl.textContent = `${mine.length}건`;
     if (editingId && calcListEl.querySelector('.log-item.editing')) return;
     calcListEl.innerHTML = '';
     if (!mine.length) {
-      calcListEl.appendChild(emptyNote(`${label} 기록이 아직 없어. 위에서 추출 후 기록을 저장해 봐.`));
+      const msg = (Cloud.state === 'loading' && !logs.length)
+        ? '클라우드에서 기록을 불러오는 중…'
+        : `${label} 기록이 아직 없어. 위에서 추출 후 기록을 저장해 봐.`;
+      calcListEl.appendChild(emptyNote(msg));
       return;
     }
     mine.forEach(log => calcListEl.appendChild(makeLogCard(log)));
   }
+  function renderFilterChips() {
+    if (!filterChipsWrap) return;
+    const mk = (val, text) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.filter = val;
+      b.textContent = text;
+      return b;
+    };
+    filterChipsWrap.innerHTML = '';
+    filterChipsWrap.appendChild(mk('all', '전체'));
+    pantryBeans().forEach(b => filterChipsWrap.appendChild(mk(b.id, b.name)));
+    filterChipsWrap.appendChild(mk('__custom__', '직접 조합'));
+    if (pageFilter !== 'all' && pageFilter !== '__custom__' && !beanById(pageFilter)) pageFilter = 'all';
+  }
   function renderLogs() {
+    renderFilterChips();
     listEl.innerHTML = '';
-    filterChips.forEach(c => c.classList.toggle('active', c.dataset.filter === pageFilter));
+    Array.from(document.querySelectorAll('#log-filter-chips .chip')).forEach(c => {
+      const on = c.dataset.filter === pageFilter;
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
     const customCombos = [];
     logs.forEach(l => {
-      const k = logComboKey(l);
-      if (k && !customCombos.includes(k)) customCombos.push(k);
+      const k = comboOf(l);
+      if (isCustomLog(l) && k && !customCombos.includes(k)) customCombos.push(k);
     });
     if (comboFilter && !customCombos.includes(comboFilter)) comboFilter = null;
     const isCustomPage = pageFilter === '__custom__';
@@ -3310,20 +3737,21 @@ function initBrewLogs() {
       comboFilterEl.innerHTML = '';
     }
     const shown = pageFilter === 'all' ? logs
-      : isCustomPage ? logs.filter(l => logComboKey(l) && (!comboFilter || logComboKey(l) === comboFilter))
-      : logs.filter(l => l.bean === pageFilter);
+      : isCustomPage ? logs.filter(l => isCustomLog(l) && (!comboFilter || comboOf(l) === comboFilter))
+      : logs.filter(l => l.beanId === pageFilter || (!l.beanId && l.bean === (beanById(pageFilter) || {}).name));
     pageCountEl.textContent = pageFilter === 'all' ? `총 ${logs.length}건` : `${shown.length}건 / 총 ${logs.length}건`;
-    saveCountEl.innerHTML = `<b>내 추출 기록</b> · 저장된 기록 ${logs.length}건 · 기록은 이 기기 브라우저(localStorage)에만 저장돼`;
+    saveCountEl.innerHTML = `<b>내 추출 기록</b> · 저장된 기록 ${logs.length}건 · 기록은 Firebase 클라우드에 자동 저장돼`;
     if (!logs.length) {
-      listEl.appendChild(emptyNote('아직 기록이 없어. 계산기에서 추출 후 기록을 저장해 봐.'));
+      const msg = Cloud.state === 'loading' ? '클라우드에서 기록을 불러오는 중…' : '아직 기록이 없어. 계산기에서 추출 후 기록을 저장해 봐.';
+      listEl.appendChild(emptyNote(msg));
       disarmClear();
       renderCalcLogs();
       return;
     }
     if (!shown.length) {
       const msg = isCustomPage
-        ? (comboFilter ? `${comboFilter} 기록이 없어.` : '성향별 기록이 없어. 계산기에서 배전도·가공을 골라 저장해 봐.')
-        : `${pageFilter} 기록이 없어.`;
+        ? (comboFilter ? `${comboFilter} 기록이 없어.` : '직접 조합 기록이 없어. 계산기에서 배전도·가공을 직접 골라 저장해 봐.')
+        : `${(beanById(pageFilter) || {}).name || pageFilter} 기록이 없어.`;
       listEl.appendChild(emptyNote(msg));
       renderCalcLogs();
       return;
@@ -3332,6 +3760,28 @@ function initBrewLogs() {
     renderCalcLogs();
   }
   window.__renderCalcLogs = renderCalcLogs;
+  window.__renderLogFilters = renderFilterChips;
+  window.__brewStore = {
+    getLogs: () => logs,
+    replaceLogs: (next) => {
+      logs = Array.isArray(next) ? next.map(upgradeLegacyLog) : [];
+      editingId = null;
+      persist();
+      renderLogs();
+    },
+    getPending: () => pending,
+    getRev: () => logsRev,
+    clearPendingIfRev: (rev) => {
+      if (rev !== logsRev) return false;
+      pending = {};
+      savePending();
+      return true;
+    },
+    refreshForBeans: () => {
+      renderFilterChips();
+      renderLogs();
+    }
+  };
 
   ratingChips.forEach(chip => {
     chip.addEventListener('click', () => {
@@ -3345,36 +3795,53 @@ function initBrewLogs() {
     const now = new Date();
     const p2 = n => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
-    const isCustom = state.bean === 'custom';
+    const isCustom = state.beanId === 'custom' || !beanById(state.beanId);
+    const selBean = isCustom ? null : beanById(state.beanId);
+    const plan = window.__lastPlan;
     const modeLabel = state.mode === 'ice' ? 'ICE' : state.mode === 'overnight' ? '전날밤' : 'HOT';
-    const volumeLabel = state.mode === 'overnight'
-      ? `${state.ml}ml (전날밤 1:${state.overnightRatio} → 1:${state.ratio})`
-      : `${state.ml}ml (1:${state.ratio})`;
+    const roast = CUSTOM_ROASTS[state.roast] || CUSTOM_ROASTS.light;
+    const proc = CUSTOM_PROCESSES[state.process] || CUSTOM_PROCESSES.washed;
+    const mKey = state.mode === 'overnight' ? 'basic' : normalizeMethod(state.method, state.roast, state.process);
+    const methodLabel = (CUSTOM_METHODS[mKey] || CUSTOM_METHODS.basic).short;
+    const combo = customComboKey(state.roast, state.process);
+    let customName = '';
+    let beanName = selBean ? selBean.name : combo;
+    if (isCustom && beanNameEl) {
+      customName = beanNameEl.value.trim().replace(/\s+/g, ' ');
+      if (customName) beanName = customName;
+    }
     const entry = {
       id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
       date: stamp,
-      bean: '',
+      bean: beanName,
+      beanId: selBean ? selBean.id : 'custom',
+      roaster: selBean ? (selBean.roaster || '') : '',
+      roastKey: roast.key,
+      processKey: proc.key,
+      roastLabel: roast.label,
+      processLabel: proc.label,
       mode: modeLabel,
-      volume: volumeLabel,
-      rating: rating,
+      methodLabel: methodLabel,
+      ratio: state.ratio,
+      overnightRatio: state.mode === 'overnight' ? state.overnightRatio : null,
+      coffeeG: plan ? Number(plan.doseText) : null,
+      waterMl: state.ml,
+      temp: plan ? plan.bean.temp : '',
+      dial: window.__lastDial || null,
       time: timerSec > 0 ? fmtSec(timerSec) : '',
+      goalTime: plan ? `${fmtSec(plan.goalMin)}~${fmtSec(plan.goalMax)}` : '',
+      rating: rating,
       memo: memoEl.value.trim()
     };
     if (isCustom) {
-      const combo = customComboKey(state.roast, state.process);
-      const methodLabel = state.method !== 'basic' && CUSTOM_METHODS[state.method] ? CUSTOM_METHODS[state.method].logLabel : '';
-      const comboWithMethod = methodLabel ? `${combo} · ${methodLabel}` : combo;
-      const customName = beanNameEl ? beanNameEl.value.trim().replace(/\s+/g, ' ') : '';
       entry.combo = combo;
-      if (methodLabel) entry.method = methodLabel;
-      entry.bean = customName ? `${customName} (${comboWithMethod})` : comboWithMethod;
       if (customName) entry.beanName = customName;
-    } else {
-      entry.bean = BEANS[state.bean].label;
     }
     logs.unshift(entry);
+    markPending(entry.id, 'upsert');
     persist();
     renderLogs();
+    pushLogsToCloud();
     memoEl.value = '';
     if (isCustom && beanNameEl) beanNameEl.value = '';
     showSaveMsg(`저장됨 ✓ · ${stamp} · ${entry.bean} ${modeLabel} ${state.ml}ml${state.mode === 'overnight' ? ` (전날밤 1:${state.overnightRatio} → 1:${state.ratio})` : ` (1:${state.ratio})`} · ${rating} — 추출 기록에 추가됨 (총 ${logs.length}건)`);
@@ -3389,10 +3856,14 @@ function initBrewLogs() {
       clearTimer = setTimeout(disarmClear, 4000);
       return;
     }
+    logs.forEach(x => { pending[x.id] = 'delete'; });
     logs = [];
+    savePending();
+    logsRev += 1;
     persist();
     disarmClear();
     renderLogs();
+    pushLogsToCloud();
   });
 
   gotoLogsBtn.addEventListener('click', () => {
@@ -3404,13 +3875,15 @@ function initBrewLogs() {
     if (item) item.click();
     window.scrollTo({ top: 0 });
   });
-  filterChips.forEach(chip => {
-    chip.addEventListener('click', () => {
+  if (filterChipsWrap) {
+    filterChipsWrap.addEventListener('click', e => {
+      const chip = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!chip || !filterChipsWrap.contains(chip)) return;
       pageFilter = chip.dataset.filter;
       if (pageFilter !== '__custom__') comboFilter = null;
       renderLogs();
     });
-  });
+  }
 
   paintRating();
   persist();
@@ -4182,6 +4655,7 @@ function initWine() {
   if (!wineMemos || typeof wineMemos !== 'object' || Array.isArray(wineMemos)) wineMemos = {};
   function persistWineLogs() { try { localStorage.setItem('wine_logs', JSON.stringify(wineLogs)); } catch (e) {} }
   function persistWineMemos() { try { localStorage.setItem('wine_memos', JSON.stringify(wineMemos)); } catch (e) {} }
+  const memoViews = [];
 
   const tastingList = document.getElementById('tasting-list');
   const tastingCountEl = document.getElementById('tasting-count');
@@ -4249,6 +4723,7 @@ function initWine() {
       }
       wineMemos[w.name] = v;
       persistWineMemos();
+      if (window.CloudSync) window.CloudSync.pushWineMemos();
       memoInput.blur();
       showView();
       flashStatus('저장됨 ✓', true);
@@ -4264,6 +4739,7 @@ function initWine() {
     const deleteMemo = () => {
       wineMemos[w.name] = '';
       persistWineMemos();
+      if (window.CloudSync) window.CloudSync.pushWineMemos();
       memoInput.value = '';
       showView();
       flashStatus('메모 삭제됨', true);
@@ -4276,8 +4752,19 @@ function initWine() {
       if (e.pointerType === 'touch') saveMemo();
     });
     showView();
+    memoViews.push(showView);
     tastingList.appendChild(card);
   });
+  window.__wineMemoStore = {
+    get: () => wineMemos,
+    applyRemote: (next) => {
+      const src = (next && typeof next === 'object' && !Array.isArray(next)) ? next : {};
+      Object.keys(wineMemos).forEach(k => { if (!(k in src)) delete wineMemos[k]; });
+      Object.keys(src).forEach(k => { wineMemos[k] = src[k] == null ? '' : String(src[k]); });
+      persistWineMemos();
+      memoViews.forEach(fn => fn());
+    }
+  };
 
   const WL_AROMAS = ['🍒 붉은 과일', '🫐 검은 과일', '🍫 초콜릿·오크', '🌶️ 향신료·후추', '🌿 허브·삼나무', '🍯 바닐라·바디', '🍋 상큼한 산미'];
   const WL_AIRS = ['바로', '30분', '1시간', '2시간+'];
@@ -4850,6 +5337,264 @@ function initMaps() {
     wire(wineMap, document.getElementById('wine-map-chips'), document.getElementById('wine-map-caption'), [...WINE_EU_PINS, ...WINE_PINS].map(p => ({ ...p, chipClass: 'c-wine' })), 'wine');
   }
 }
+/* ============================================================
+   CloudSync — coffee_wine/main 읽기 · 병합 · 쓰기
+   ============================================================ */
+function setCloudStatus(stateName, text) {
+  ['cloud-status', 'cloud-status-wine'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.dataset.state = stateName;
+    el.textContent = text;
+  });
+}
+
+function normalizeBean(b) {
+  if (!b || typeof b !== 'object') return null;
+  const name = String(b.name || '').trim();
+  if (!name) return null;
+  return {
+    id: String(b.id || name),
+    name: name,
+    roaster: String(b.roaster || ''),
+    roast: normRoastKey(b.roast),
+    process: normProcessKey(b.process),
+    note: String(b.note || ''),
+    active: b.active !== false
+  };
+}
+
+const CloudSync = (function () {
+  let retryTimer = null;
+  const SYNCED_KEY = 'coffee_cloud_synced_v1';
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function isFirstSync() {
+    try { return localStorage.getItem(SYNCED_KEY) !== '1'; } catch (e) { return true; }
+  }
+  function markSynced() {
+    try { localStorage.setItem(SYNCED_KEY, '1'); } catch (e) {}
+  }
+
+  /* 원격 기록 + 이 기기의 대기 변경(upsert/delete) 합치기 */
+  function rebaseLogs(remoteLogs, localLogs, pending) {
+    let out = (remoteLogs || []).slice();
+    const localById = {};
+    (localLogs || []).forEach(l => { if (l && l.id) localById[l.id] = l; });
+    const pend = pending || {};
+    Object.keys(pend).forEach(id => {
+      const act = pend[id];
+      if (act === 'delete') {
+        out = out.filter(l => l.id !== id);
+      } else if (act === 'upsert' && localById[id]) {
+        const idx = out.findIndex(l => l.id === id);
+        if (idx >= 0) out[idx] = localById[id];
+        else out.unshift(localById[id]);
+      }
+    });
+    return out;
+  }
+
+  function updateLocalBeanUi() {
+    saveBeansCache(Cloud.beans);
+    if (state.beanId !== 'custom' && beanById(state.beanId)) applyBeanToState(state.beanId);
+    renderBeanChips();
+    if (window.__brewStore && window.__brewStore.refreshForBeans) window.__brewStore.refreshForBeans();
+    render();
+  }
+
+  function applyRemoteBeans(remoteBeans) {
+    if (!Array.isArray(remoteBeans) || !remoteBeans.length) return;
+    const list = remoteBeans.map(normalizeBean).filter(Boolean);
+    if (list.length) Cloud.beans = list;
+  }
+
+  async function pushField(field, value) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const payload = { [field]: value, updatedAt: new Date().toISOString() };
+        if (!Cloud.exists) {
+          await fsCommitFields(payload, Object.keys(payload), null, true);
+          Cloud.exists = true;
+          return true;
+        }
+        await fsCommitFields(payload, Object.keys(payload), Cloud.updateTime, false);
+        return true;
+      } catch (e) {
+        try {
+          const doc = await fsGetDoc();
+          if (doc) {
+            Cloud.updateTime = doc.updateTime;
+            Cloud.exists = true;
+            continue;
+          }
+          Cloud.exists = false;
+        } catch (_) {}
+        await sleep(250);
+      }
+    }
+    return false;
+  }
+
+  async function pushLogs() {
+    const store = window.__brewStore;
+    if (!store) return false;
+    const rev = store.getRev ? store.getRev() : 0;
+    setCloudStatus('saving', '☁️ 클라우드 저장 중…');
+    let ok = false;
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      try {
+        const payload = { brewLogs: store.getLogs(), updatedAt: new Date().toISOString() };
+        if (!Cloud.exists) {
+          await fsCommitFields(payload, Object.keys(payload), null, true);
+          Cloud.exists = true;
+          ok = true;
+          break;
+        }
+        await fsCommitFields(payload, Object.keys(payload), Cloud.updateTime, false);
+        ok = true;
+      } catch (e) {
+        try {
+          const doc = await fsGetDoc();
+          if (doc) {
+            Cloud.updateTime = doc.updateTime;
+            Cloud.exists = true;
+            // 그사이 다른 기기가 바꿨다 — 원격을 기준으로 이 기기의 대기 변경만 다시 얹는다
+            const remote = (Array.isArray(doc.data.brewLogs) ? doc.data.brewLogs : []).map(upgradeLegacyLog).filter(Boolean);
+            const rebased = rebaseLogs(remote, store.getLogs(), store.getPending ? store.getPending() : {});
+            store.replaceLogs(rebased);
+            continue;
+          }
+          Cloud.exists = false;
+        } catch (_) {}
+        await sleep(250);
+      }
+    }
+    if (ok) {
+      if (store.clearPendingIfRev) store.clearPendingIfRev(rev);
+      markSynced();
+      setCloudStatus('synced', '☁️ 클라우드 동기화됨');
+    } else {
+      setCloudStatus('offline', '⚠️ 클라우드 저장 실패 · 이 기기에 저장돼');
+    }
+    return ok;
+  }
+
+  async function pushWineMemos() {
+    if (!window.__wineMemoStore) return false;
+    const memos = window.__wineMemoStore.get();
+    setCloudStatus('saving', '☁️ 클라우드 저장 중…');
+    const ok = await pushField('wineMemos', memos);
+    if (ok) setCloudStatus('synced', '☁️ 클라우드 동기화됨');
+    else setCloudStatus('offline', '⚠️ 클라우드 저장 실패 · 이 기기에 저장돼');
+    return ok;
+  }
+
+  function mergeLogs(remoteLogs, localLogs) {
+    const seen = new Set((remoteLogs || []).map(l => l && l.id));
+    const localOnly = (localLogs || []).filter(l => l && !seen.has(l.id));
+    return { merged: localOnly.concat(remoteLogs || []), localOnly: localOnly };
+  }
+
+  function applyDoc(doc) {
+    Cloud.updateTime = doc.updateTime || null;
+    Cloud.exists = true;
+    const data = doc.data || {};
+    applyRemoteBeans(data.beans);
+
+    const remoteLogs = (Array.isArray(data.brewLogs) ? data.brewLogs : []).map(upgradeLegacyLog).filter(Boolean);
+    const localLogs = window.__brewStore ? window.__brewStore.getLogs() : [];
+    const pending = (window.__brewStore && window.__brewStore.getPending) ? window.__brewStore.getPending() : {};
+    let mergedLogs;
+    let needPushLogs = false;
+    if (isFirstSync()) {
+      // 최초 동기화: 이 기기의 localStorage에만 있던 기록을 유실 없이 위로 올린다
+      const remoteIds = new Set(remoteLogs.map(l => l.id));
+      const localOnly = localLogs.filter(l => l && !remoteIds.has(l.id));
+      mergedLogs = localOnly.concat(remoteLogs);
+      needPushLogs = localOnly.length > 0;
+      if (window.__brewStore && localOnly.length) {
+        localOnly.forEach(l => { pending[l.id] = 'upsert'; });
+      }
+    } else {
+      mergedLogs = rebaseLogs(remoteLogs, localLogs, pending);
+      needPushLogs = Object.keys(pending).length > 0;
+    }
+    window.__brewStore.replaceLogs(mergedLogs);
+
+    const remoteMemos = (data.wineMemos && typeof data.wineMemos === 'object' && !Array.isArray(data.wineMemos)) ? data.wineMemos : {};
+    const localMemos = window.__wineMemoStore ? window.__wineMemoStore.get() : {};
+    const mergedMemos = Object.assign({}, localMemos);
+    Object.keys(remoteMemos).forEach(k => { mergedMemos[k] = remoteMemos[k] == null ? '' : String(remoteMemos[k]); });
+    const localOnlyMemos = Object.keys(localMemos).filter(k => !(k in remoteMemos));
+    window.__wineMemoStore.applyRemote(mergedMemos);
+
+    Cloud.state = 'synced';
+    markSynced();
+    updateLocalBeanUi();
+
+    if (needPushLogs) pushLogs();
+    if (localOnlyMemos.length) pushWineMemos();
+    setCloudStatus('synced', '☁️ 클라우드 동기화됨');
+  }
+
+  async function start() {
+    Cloud.state = 'loading';
+    setCloudStatus('loading', '☁️ 클라우드 불러오는 중…');
+    try {
+      const doc = await fsGetDoc();
+      const localLogs = window.__brewStore ? window.__brewStore.getLogs() : [];
+      const localMemos = window.__wineMemoStore ? window.__wineMemoStore.get() : {};
+      if (!doc) {
+        const seedLogs = mergeLogs(CLOUD_SEED_LOGS.slice(), localLogs).merged;
+        const payload = {
+          beans: CLOUD_SEED_BEANS.map(b => Object.assign({}, b)),
+          brewLogs: seedLogs,
+          wineMemos: Object.assign({}, localMemos),
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          await fsCommitFields(payload, Object.keys(payload), null, true);
+          Cloud.exists = true;
+          Cloud.beans = payload.beans;
+          saveBeansCache(Cloud.beans);
+          window.__brewStore.replaceLogs(payload.brewLogs);
+          window.__wineMemoStore.applyRemote(payload.wineMemos);
+          Cloud.state = 'synced';
+          markSynced();
+          updateLocalBeanUi();
+          setCloudStatus('synced', '☁️ 클라우드 동기화됨');
+          return;
+        } catch (e) {
+          const again = await fsGetDoc();
+          if (!again) throw e;
+          applyDoc(again);
+          return;
+        }
+      }
+      applyDoc(doc);
+    } catch (e) {
+      Cloud.state = 'offline';
+      setCloudStatus('offline', '⚠️ 클라우드 연결 실패 · 이 기기에만 저장돼');
+      if (!retryTimer) {
+        retryTimer = setTimeout(() => { retryTimer = null; if (Cloud.state === 'offline') start(); }, 15000);
+      }
+    }
+  }
+
+  return {
+    start: start,
+    pushLogs: pushLogs,
+    pushWineMemos: pushWineMemos,
+    applyDoc: applyDoc,
+    isReady: () => Cloud.state === 'synced'
+  };
+})();
+
+function startCloudSync() { CloudSync.start(); }
+window.CloudSync = CloudSync;
+window.Cloud = Cloud;
+
 init();
 </script>
 </body>
